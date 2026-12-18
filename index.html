@@ -244,7 +244,6 @@
             { id: 3, kat: 'Sosial Umat', tgl: 'Desember 2026', penulis: 'Seksi Pemberdayaan', judul: 'Gerakan Beras Barokah & Jum\'at Berkah Warga Cigending', ringkasan: 'Sinergi sedekah pangan untuk keluarga mustahik dan lansia di lingkungan RW 09.', isi: ['Melalui program Beras Barokah dan Jum\'at Berkah, donasi warga disalurkan rutin setiap pekan kepada keluarga yang membutuhkan dan jamaah sholat Jum\'at.'] }
         ];
 
-        // Data Agenda & Kegiatan dengan foto (bisa ganti URL foto dengan foto asli masjid Anda)
         const agendaData = [
             {
                 kategori: 'Kajian Rutin',
@@ -400,33 +399,41 @@
                                 </div>
                             </div>
 
+                            <!-- 1 KOTAK TERPADU: SALDO PEMBANGUNAN & REKENING RESMI -->
                             <div class="lg:col-span-5 bg-white text-slate-900 p-6 rounded-xl shadow-xl space-y-4">
-                                <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                                <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-4">
                                     <div>
-                                        <span class="text-[11px] font-bold uppercase text-slate-500">Saldo Pembangunan</span>
-                                        <div class="text-2xl font-extrabold font-mono text-slate-900">${rp(kasState.saldo)}</div>
+                                        <span class="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Saldo Pembangunan & Donasi</span>
+                                        <div class="text-3xl font-extrabold font-mono text-slate-900 mt-1">${rp(kasState.saldo)}</div>
                                     </div>
-                                    <span class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">Live Sheets</span>
+                                    <span class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200 shrink-0">Live Sheets</span>
                                 </div>
-                                <div class="flex items-center justify-between text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                    <div><span class="text-slate-500 block">BSI a.n. MESJID AL-BAROKAH</span><b class="font-mono text-sm text-emerald-700">7302 811 959</b></div>
-                                    <button onclick="copyText('7302811959','Rekening BSI')" class="px-3 py-1.5 rounded bg-slate-900 text-white font-bold">Salin</button>
+                                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 flex items-center justify-between gap-3">
+                                    <div>
+                                        <span class="text-[11px] font-medium text-slate-500 block">Bank Syariah Indonesia (BSI) • a.n. MESJID AL-BAROKAH</span>
+                                        <b class="font-mono text-base text-emerald-700 tracking-wide">7302 811 959</b>
+                                    </div>
+                                    <button onclick="copyText('7302811959','Rekening BSI')" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">Salin</button>
                                 </div>
-                                <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-lg flex items-center justify-between">
-                                    <span class="text-xs font-bold text-amber-900">🌙 Ramadhan 1448 H</span>
-                                    <span id="ramadhan-countdown" class="font-mono text-xs font-extrabold text-amber-800">-- Hr -- Jm -- Mnt -- Dtk</span>
-                                </div>
+                                <button onclick="goTab('kas')" class="w-full py-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors">
+                                    Lihat Rincian Mutasi Kas →
+                                </button>
                             </div>
                         </div>
                     </section>
 
-                    <!-- BAR CUACA, JAM & TANGGAL HIJRIAH -->
-                    <section class="bg-[#EAE6DC]/70 border-b border-stone-300/70">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                            <div class="flex items-center gap-4">
+                    <!-- BAR WAKTU TERPADU: CUACA, JAM WIB, TANGGAL, HIJRIAH & COUNTDOWN RAMADHAN -->
+                    <section class="bg-[#EAE6DC]/80 border-b border-stone-300/80">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                            <div class="flex flex-wrap items-center gap-3">
                                 <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
-                                <span class="text-stone-400">|</span>
+                                <span class="text-stone-400 hidden sm:inline">|</span>
                                 <span class="font-semibold text-slate-700">WIB: <b id="live-clock" class="font-mono">00:00:00</b></span>
+                                <span class="text-stone-400 hidden sm:inline">|</span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                                    <span>🌙 Ramadhan 1448 H:</span>
+                                    <span id="ramadhan-countdown" class="font-mono">-- Hr -- Jm -- Mnt -- Dtk</span>
+                                </span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span id="date-today-label" class="text-slate-600 font-medium">Hari Ini</span>
@@ -530,26 +537,6 @@
 
                             <!-- Kolom Kanan: Sidebar Widget Khas WordPress -->
                             <aside class="lg:col-span-4 space-y-6 reveal reveal-delay-2">
-                                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs">
-                                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">
-                                        Donasi & Rekening Resmi
-                                    </h3>
-                                    <div class="bg-slate-900 text-white p-4 rounded-lg mb-3">
-                                        <span class="text-[11px] font-bold uppercase text-emerald-400 block">Saldo Dana Pembangunan</span>
-                                        <span class="text-2xl font-extrabold font-mono">${rp(kasState.saldo)}</span>
-                                    </div>
-                                    <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-lg flex items-center justify-between gap-2">
-                                        <div class="text-xs">
-                                            <span class="text-slate-600 block">BSI a.n. MESJID AL-BAROKAH</span>
-                                            <b class="font-mono text-sm text-emerald-800">7302 811 959</b>
-                                        </div>
-                                        <button onclick="copyText('7302811959','Rekening BSI')" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">Salin</button>
-                                    </div>
-                                    <button onclick="goTab('kas')" class="mt-3 w-full py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200">
-                                        Lihat Laporan Mutasi Kas →
-                                    </button>
-                                </div>
-
                                 <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs">
                                     <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">
                                         Agenda Terdekat
