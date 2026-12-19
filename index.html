@@ -31,6 +31,59 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        /* Animasi goyang lembut (wiggle) saat disentuh / hover */
+        @keyframes wiggleSoft {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-2.5deg) scale(1.03); }
+            50% { transform: rotate(2.5deg) scale(1.03); }
+            75% { transform: rotate(-1.5deg) scale(1.02); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .nav-wiggle:hover,
+        .nav-wiggle:active {
+            animation: wiggleSoft 0.4s ease-in-out;
+        }
+
+        /* Pop-up Sub-menu Bergulir ke Bawah */
+        .nav-dropdown {
+            position: relative;
+        }
+        .nav-popup {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.97);
+            transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s;
+            pointer-events: none;
+        }
+        .nav-dropdown:hover .nav-popup,
+        .nav-dropdown:focus-within .nav-popup,
+        .nav-dropdown.open .nav-popup {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .nav-popup-item {
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+        .nav-popup-item:hover {
+            transform: translateX(4px);
+            background-color: #ECFDF5;
+            color: #047857;
+        }
+
+        /* Mobile accordion sub-menu */
+        .mobile-sub {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease-out, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .mobile-sub.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+
         /* Animasi gulir ke bawah (Scroll Reveal) */
         .reveal {
             opacity: 0;
@@ -65,10 +118,10 @@
         </div>
     </div>
 
-    <!-- HEADER WEBSITE STANDAR -->
+    <!-- HEADER WEBSITE DENGAN POP-UP SUB-MENU -->
     <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-6">
-            <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0">
+            <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0 nav-wiggle">
                 <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
                     <i data-lucide="landmark" class="w-5 h-5"></i>
                 </div>
@@ -78,31 +131,116 @@
                 </div>
             </button>
 
-            <nav class="hidden lg:flex items-center gap-8 text-sm font-semibold text-slate-600">
-                <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link hover:text-emerald-600 transition-colors">Beranda</button>
-                <button id="nav-agenda" onclick="goTab('agenda')" class="nav-link hover:text-emerald-600 transition-colors">Agenda</button>
-                <button id="nav-layanan" onclick="goTab('layanan')" class="nav-link hover:text-emerald-600 transition-colors">Layanan Umat</button>
-                <button id="nav-kas" onclick="goTab('kas')" class="nav-link hover:text-emerald-600 transition-colors">Laporan & Donasi</button>
-                <button id="nav-profil" onclick="goTab('profil')" class="nav-link hover:text-emerald-600 transition-colors">Tentang Kami</button>
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+                <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors">Beranda</button>
+
+                <!-- Dropdown Agenda -->
+                <div class="nav-dropdown">
+                    <button id="nav-agenda" onclick="goTab('agenda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Agenda</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
+                        <div class="bg-white rounded-xl border border-stone-200 shadow-xl p-2 space-y-0.5 max-h-72 overflow-y-auto">
+                            <button onclick="goTab('agenda')" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Semua Agenda & Dokumentasi</button>
+                            <button onclick="goTab('agenda')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Kajian Tahsin Al-Qur'an</button>
+                            <button onclick="goTab('agenda')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Pengajian Yasin & Tausiyah</button>
+                            <button onclick="goTab('agenda')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Diskusi Fiqih Keseharian</button>
+                            <button onclick="goTab('agenda')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Pengajian Anak-Anak (TPA)</button>
+                            <button onclick="goTab('agenda')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Berbagi Jum'at Berkah</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown Layanan Umat -->
+                <div class="nav-dropdown">
+                    <button id="nav-layanan" onclick="goTab('layanan')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Layanan Umat</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
+                        <div class="bg-white rounded-xl border border-stone-200 shadow-xl p-2 space-y-0.5 max-h-72 overflow-y-auto">
+                            <button onclick="goTab('layanan','qurban')" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Tabungan Qurban Terencana</button>
+                            <button onclick="goTab('layanan','zakat')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Kalkulator Zakat Maal & Fitrah</button>
+                            <button onclick="goTab('layanan','beras')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Program Beras Barokah</button>
+                            <button onclick="goTab('layanan','jumat')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Program Jum'at Berkah</button>
+                            <button onclick="goTab('layanan','infaq')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Infaq & Shodaqoh</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown Laporan & Donasi -->
+                <div class="nav-dropdown">
+                    <button id="nav-kas" onclick="goTab('kas')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Laporan & Donasi</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <div class="nav-popup absolute left-0 top-full pt-3 w-60 z-50">
+                        <div class="bg-white rounded-xl border border-stone-200 shadow-xl p-2 space-y-0.5">
+                            <button onclick="goTab('kas')" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Saldo & Mutasi Kas (Sheets)</button>
+                            <button onclick="copyText('7302811959','Rekening BSI')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Salin Rekening BSI</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dropdown Tentang Kami -->
+                <div class="nav-dropdown">
+                    <button id="nav-profil" onclick="goTab('profil')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Tentang Kami</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <div class="nav-popup absolute right-0 top-full pt-3 w-60 z-50">
+                        <div class="bg-white rounded-xl border border-stone-200 shadow-xl p-2 space-y-0.5">
+                            <button onclick="goTab('profil')" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Profil Masjid</button>
+                            <button onclick="goTab('profil')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Struktur Pengurus DKM</button>
+                            <button onclick="goTab('profil')" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Remaja Masjid</button>
+                        </div>
+                    </div>
+                </div>
             </nav>
 
             <div class="flex items-center gap-3">
-                <button onclick="goTab('kas')" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors">
+                <button onclick="goTab('kas')" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors nav-wiggle">
                     <span>Donasi Sekarang</span>
                 </button>
-                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50" aria-label="Buka menu">
+                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 nav-wiggle" aria-label="Buka menu">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
         </div>
 
-        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg">
-            <button onclick="goTab('beranda'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Beranda</button>
-            <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Agenda</button>
-            <button onclick="goTab('layanan'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Layanan Umat (Qurban & Zakat)</button>
-            <button onclick="goTab('kas'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Laporan & Donasi</button>
-            <button onclick="goTab('profil'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Tentang Kami</button>
-            <button onclick="goTab('kas'); tutupMobileMenu()" class="mt-2 block w-full text-center px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Donasi Sekarang</button>
+        <!-- MOBILE MENU DENGAN SUB-MENU BERGULIR (ACCORDION) -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg max-h-[80vh] overflow-y-auto">
+            <button onclick="goTab('beranda'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Beranda</button>
+
+            <div>
+                <button onclick="toggleMobileSub('msub-agenda')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">
+                    <span>Agenda</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+                <div id="msub-agenda" class="mobile-sub pl-4 space-y-1 border-l-2 border-emerald-200 ml-3">
+                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-bold text-emerald-700">Semua Agenda & Foto</button>
+                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Kajian Tahsin Al-Qur'an</button>
+                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Pengajian Yasin & Tausiyah</button>
+                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">TPA Anak-Anak</button>
+                </div>
+            </div>
+
+            <div>
+                <button onclick="toggleMobileSub('msub-layanan')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">
+                    <span>Layanan Umat</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+                <div id="msub-layanan" class="mobile-sub pl-4 space-y-1 border-l-2 border-emerald-200 ml-3">
+                    <button onclick="goTab('layanan','qurban'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-bold text-emerald-700">Tabungan Qurban</button>
+                    <button onclick="goTab('layanan','zakat'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Kalkulator Zakat</button>
+                    <button onclick="goTab('layanan','beras'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Beras Barokah</button>
+                    <button onclick="goTab('layanan','jumat'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Jum'at Berkah</button>
+                    <button onclick="goTab('layanan','infaq'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Infaq & Shodaqoh</button>
+                </div>
+            </div>
+
+            <button onclick="goTab('kas'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Laporan & Donasi</button>
+            <button onclick="goTab('profil'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Tentang Kami</button>
+            <button onclick="goTab('kas'); tutupMobileMenu()" class="mt-2 block w-full text-center px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm nav-wiggle">Donasi Sekarang</button>
         </div>
     </header>
 
@@ -121,11 +259,11 @@
                     Portal resmi informasi ibadah, edukasi keislaman, dan transparansi donasi umat untuk warga RW 09 Cigending dan masyarakat umum.
                 </p>
                 <div class="flex flex-wrap gap-2.5 mt-5">
-                    <a href="https://instagram.com/remajamasjid_albarokah2025" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white text-xs font-bold hover:opacity-90">
+                    <a href="https://instagram.com/remajamasjid_albarokah2025" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white text-xs font-bold hover:opacity-90 nav-wiggle">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                         <span>Instagram</span>
                     </a>
-                    <a href="https://www.tiktok.com/@remajamasjidalbarokah09" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold hover:bg-slate-700">
+                    <a href="https://www.tiktok.com/@remajamasjidalbarokah09" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold hover:bg-slate-700 nav-wiggle">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
                         <span>TikTok</span>
                     </a>
@@ -305,6 +443,7 @@
 
         function rp(n) { const num = Number(n || 0); return (num < 0 ? '-Rp ' : 'Rp ') + Math.abs(num).toLocaleString('id-ID'); }
         function tutupMobileMenu() { document.getElementById('mobile-menu').classList.add('hidden'); }
+        function toggleMobileSub(id) { document.getElementById(id)?.classList.toggle('open'); }
         function toast(msg) {
             const box = document.getElementById('toast-box');
             const el = document.createElement('div');
@@ -346,7 +485,7 @@
             if (layananSub) activeLayanan = layananSub;
             ['beranda', 'agenda', 'layanan', 'kas', 'profil'].forEach(t => {
                 const d = document.getElementById(`nav-${t}`);
-                if (d) d.className = t === tab ? 'nav-link nav-link-active' : 'nav-link hover:text-emerald-600 transition-colors';
+                if (d) d.className = t === tab ? 'nav-link nav-wiggle nav-link-active inline-flex items-center gap-1' : 'nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1';
             });
             renderView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -394,8 +533,8 @@
                                     Menghubungkan jamaah dan masyarakat umum dengan agenda kegiatan rutin, literasi ibadah, program tabungan qurban, serta laporan keuangan pembangunan masjid yang transparan.
                                 </p>
                                 <div class="flex flex-wrap gap-3 pt-2">
-                                    <button onclick="goTab('kas')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Salurkan Donasi</button>
-                                    <button onclick="goTab('agenda')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20">Lihat Agenda</button>
+                                    <button onclick="goTab('kas')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Salurkan Donasi</button>
+                                    <button onclick="goTab('agenda')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Lihat Agenda</button>
                                 </div>
                             </div>
 
@@ -413,9 +552,9 @@
                                         <span class="text-[11px] font-medium text-slate-500 block">Bank Syariah Indonesia (BSI) • a.n. MESJID AL-BAROKAH</span>
                                         <b class="font-mono text-base text-emerald-700 tracking-wide">7302 811 959</b>
                                     </div>
-                                    <button onclick="copyText('7302811959','Rekening BSI')" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">Salin</button>
+                                    <button onclick="copyText('7302811959','Rekening BSI')" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 nav-wiggle">Salin</button>
                                 </div>
-                                <button onclick="goTab('kas')" class="w-full py-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors">
+                                <button onclick="goTab('kas')" class="w-full py-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors nav-wiggle">
                                     Lihat Rincian Mutasi Kas →
                                 </button>
                             </div>
@@ -471,8 +610,8 @@
                                 <h2 class="text-2xl font-extrabold text-slate-900">Agenda & Kegiatan Masjid</h2>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button onclick="slideAgenda(-1)" class="w-9 h-9 rounded-lg bg-white border border-stone-300 hover:bg-emerald-50 hover:border-emerald-500 flex items-center justify-center text-slate-700 font-bold" aria-label="Geser kiri">‹</button>
-                                <button onclick="slideAgenda(1)" class="w-9 h-9 rounded-lg bg-white border border-stone-300 hover:bg-emerald-50 hover:border-emerald-500 flex items-center justify-center text-slate-700 font-bold" aria-label="Geser kanan">›</button>
+                                <button onclick="slideAgenda(-1)" class="w-9 h-9 rounded-lg bg-white border border-stone-300 hover:bg-emerald-50 hover:border-emerald-500 flex items-center justify-center text-slate-700 font-bold nav-wiggle" aria-label="Geser kiri">‹</button>
+                                <button onclick="slideAgenda(1)" class="w-9 h-9 rounded-lg bg-white border border-stone-300 hover:bg-emerald-50 hover:border-emerald-500 flex items-center justify-center text-slate-700 font-bold nav-wiggle" aria-label="Geser kanan">›</button>
                                 <button onclick="goTab('agenda')" class="ml-2 text-xs font-bold text-emerald-700 hover:underline">Lihat Semua →</button>
                             </div>
                         </div>
@@ -525,7 +664,7 @@
                                             <h3 class="font-bold text-xl text-slate-900 leading-snug hover:text-emerald-700 cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3>
                                             <p class="text-sm text-slate-600 mt-2 leading-relaxed">${a.ringkasan}</p>
                                             <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                                                <button onclick="bukaModalArtikel(${a.id})" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline">
+                                                <button onclick="bukaModalArtikel(${a.id})" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline nav-wiggle">
                                                     <span>Baca Selengkapnya</span>
                                                     <span aria-hidden="true">→</span>
                                                 </button>
@@ -558,9 +697,9 @@
                                         Layanan & Program
                                     </h3>
                                     <div class="space-y-2 text-sm">
-                                        <button onclick="goTab('layanan','qurban')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200 transition-colors">Tabungan Qurban Terencana →</button>
-                                        <button onclick="goTab('layanan','zakat')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200 transition-colors">Kalkulator Zakat Maal & Fitrah →</button>
-                                        <button onclick="goTab('layanan','beras')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200 transition-colors">Program Beras Barokah →</button>
+                                        <button onclick="goTab('layanan','qurban')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200 transition-colors nav-wiggle">Tabungan Qurban Terencana →</button>
+                                        <button onclick="goTab('layanan','zakat')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200 transition-colors nav-wiggle">Kalkulator Zakat Maal & Fitrah →</button>
+                                        <button onclick="goTab('layanan','beras')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200 transition-colors nav-wiggle">Program Beras Barokah →</button>
                                     </div>
                                 </div>
                             </aside>
@@ -645,7 +784,7 @@
                                     <div id="q-kurang" class="text-2xl font-extrabold text-amber-900 font-mono mt-1">Rp 0</div>
                                 </div>
                             </div>
-                            <button onclick="bukaModalQurban()" class="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+                            <button onclick="bukaModalQurban()" class="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">
                                 Daftar Tabungan Qurban →
                             </button>
                         </div>`;
@@ -684,8 +823,8 @@
                             <h3 class="font-bold text-xl text-slate-900">${item.title}</h3>
                             <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">${item.desc}</p>
                             <div class="flex flex-wrap gap-3 pt-2">
-                                <a href="https://wa.me/${WA_ADMIN_MASJID}?text=${encodeURIComponent(item.wa)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Konfirmasi via WhatsApp DKM</a>
-                                <button onclick="copyText('7302811959','No. Rekening BSI')" class="px-5 py-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm border border-slate-200">Salin Rekening BSI</button>
+                                <a href="https://wa.me/${WA_ADMIN_MASJID}?text=${encodeURIComponent(item.wa)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Konfirmasi via WhatsApp DKM</a>
+                                <button onclick="copyText('7302811959','No. Rekening BSI')" class="px-5 py-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm border border-slate-200 nav-wiggle">Salin Rekening BSI</button>
                             </div>
                         </div>`;
                 }
@@ -698,7 +837,7 @@
                         </div>
                         <div class="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-stone-300 mb-8 text-sm">
                             ${tabs.map(t => `
-                                <button onclick="goTab('layanan','${t.id}')" class="pb-3 whitespace-nowrap font-bold transition-colors ${activeLayanan === t.id ? 'text-emerald-700 border-b-2 border-emerald-700' : 'text-slate-500 hover:text-slate-900'}">${t.label}</button>
+                                <button onclick="goTab('layanan','${t.id}')" class="pb-3 whitespace-nowrap font-bold transition-colors nav-wiggle ${activeLayanan === t.id ? 'text-emerald-700 border-b-2 border-emerald-700' : 'text-slate-500 hover:text-slate-900'}">${t.label}</button>
                             `).join('')}
                         </div>
                         ${body}
@@ -730,7 +869,7 @@
                                 <div class="text-xl font-extrabold text-slate-900 mt-0.5 font-mono">7302 811 959</div>
                                 <span class="text-xs text-slate-600">a.n. MESJID AL-BAROKAH</span>
                             </div>
-                            <button onclick="copyText('7302811959','No. Rekening BSI')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Salin Rekening</button>
+                            <button onclick="copyText('7302811959','No. Rekening BSI')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Salin Rekening</button>
                         </div>
                         <div class="bg-white border border-stone-200 rounded-xl overflow-hidden shadow-xs reveal">
                             <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 font-bold text-slate-900">Mutasi Keuangan Pembangunan (Google Sheets)</div>
