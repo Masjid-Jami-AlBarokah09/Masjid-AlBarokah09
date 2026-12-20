@@ -93,7 +93,7 @@
             opacity: 0;
         }
         .mobile-sub.open {
-            max-height: 450px;
+            max-height: 600px;
             opacity: 1;
         }
 
@@ -147,20 +147,28 @@
             <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
                 <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors">Beranda</button>
 
-                <!-- Dropdown Agenda -->
+                <!-- Dropdown Program & Agenda (Rutinan vs PHBI) -->
                 <div class="nav-dropdown" data-dd="agenda">
                     <button id="nav-agenda" type="button" onclick="toggleDesktopDropdown(event, 'agenda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
-                        <span>Agenda</span>
+                        <span>Program & Agenda</span>
                         <i data-lucide="chevron-down" class="w-4 h-4 chev-icon"></i>
                     </button>
-                    <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
-                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-0.5 max-h-72 overflow-y-auto">
-                            <button onclick="goTab('agenda'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Semua Agenda & Dokumentasi</button>
-                            <button onclick="goTab('agenda'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Kajian Tahsin Al-Qur'an</button>
-                            <button onclick="goTab('agenda'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Pengajian Yasin & Tausiyah</button>
-                            <button onclick="goTab('agenda'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Diskusi Fiqih Keseharian</button>
-                            <button onclick="goTab('agenda'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Pengajian Anak-Anak (TPA)</button>
-                            <button onclick="goTab('agenda'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Berbagi Jum'at Berkah</button>
+                    <div class="nav-popup absolute left-0 top-full pt-3 w-72 z-50">
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-1 max-h-[75vh] overflow-y-auto">
+                            <button onclick="goTab('agenda', null, 'semua'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs font-extrabold text-slate-900 block border-b border-slate-100">Semua Program & Agenda</button>
+                            
+                            <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Rutinan (Mingguan)</div>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Kajian Tahsin Al-Qur'an</button>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Pengajian Yasin & Kajian Malam Jum'at</button>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Diskusi Fiqih Keseharian</button>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Pengajian Anak-Anak (TPA)</button>
+
+                            <div class="px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 border-t border-slate-100 mt-1">PHBI (Hari Besar Islam)</div>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Idul Adha & Qurban</button>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Idul Fitri & Zakat</button>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Kajian Nuzulul Qur'an</button>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Kajian Rajaban (Isra' Mi'raj)</button>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Kajian Hari Besar Islam Lainnya</button>
                         </div>
                     </div>
                 </div>
@@ -228,13 +236,15 @@
 
             <div>
                 <button onclick="toggleMobileSub('msub-agenda')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">
-                    <span>Agenda</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    <span>Program & Agenda</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
                 </button>
                 <div id="msub-agenda" class="mobile-sub pl-4 space-y-1 border-l-2 border-emerald-200 ml-3">
-                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-bold text-emerald-700">Semua Agenda & Foto</button>
-                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Kajian Tahsin Al-Qur'an</button>
-                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Pengajian Yasin & Tausiyah</button>
-                    <button onclick="goTab('agenda'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">TPA Anak-Anak</button>
+                    <button onclick="goTab('agenda', null, 'semua'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-bold text-slate-800">Semua Program & Agenda</button>
+                    <div class="px-3 pt-1 text-[10px] font-bold uppercase text-emerald-700">Rutinan (Mingguan)</div>
+                    <button onclick="goTab('agenda', null, 'rutinan'); tutupMobileMenu()" class="block w-full text-left px-3 py-1 text-xs text-slate-600">• Kajian Tahsin, Yasin, Diskusi & TPA</button>
+                    <div class="px-3 pt-2 text-[10px] font-bold uppercase text-amber-700">PHBI (Hari Besar Islam)</div>
+                    <button onclick="goTab('agenda', null, 'phbi'); tutupMobileMenu()" class="block w-full text-left px-3 py-1 text-xs text-slate-600">• Idul Adha, Qurban, Idul Fitri & Zakat</button>
+                    <button onclick="goTab('agenda', null, 'phbi'); tutupMobileMenu()" class="block w-full text-left px-3 py-1 text-xs text-slate-600">• Kajian Nuzulul Qur'an & Rajaban</button>
                 </div>
             </div>
 
@@ -287,9 +297,9 @@
                 <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Navigasi Cepat</h4>
                 <ul class="space-y-2.5 text-sm text-slate-400">
                     <li><button onclick="goTab('beranda')" class="hover:text-emerald-400">Beranda</button></li>
-                    <li><button onclick="goTab('agenda')" class="hover:text-emerald-400">Agenda & Kegiatan Masjid</button></li>
+                    <li><button onclick="goTab('agenda', null, 'rutinan')" class="hover:text-emerald-400">Program Rutinan Mingguan</button></li>
+                    <li><button onclick="goTab('agenda', null, 'phbi')" class="hover:text-emerald-400">Program PHBI (Hari Besar Islam)</button></li>
                     <li><button onclick="goTab('layanan','qurban')" class="hover:text-emerald-400">Tabungan Qurban Terencana</button></li>
-                    <li><button onclick="goTab('layanan','zakat')" class="hover:text-emerald-400">Kalkulator Zakat</button></li>
                     <li><button onclick="goTab('kas')" class="hover:text-emerald-400">Laporan Kas & Donasi</button></li>
                 </ul>
             </div>
@@ -384,6 +394,7 @@
 
         let activeTab = 'beranda';
         let activeLayanan = 'qurban';
+        let activeAgendaFilter = 'semua'; // 'semua' | 'rutinan' | 'phbi'
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
         let hijriDateStr = '9 Rajab 1448 H';
@@ -396,8 +407,10 @@
         ];
 
         const agendaData = [
+            // === PROGRAM RUTINAN (MINGGUAN) ===
             {
-                kategori: 'Kajian Rutin',
+                tipe: 'rutinan',
+                kategori: 'Rutinan Mingguan',
                 hari: 'Setiap Rabu • 13.00 WIB',
                 judul: 'Kajian Tahsin Al-Qur\'an',
                 pemateri: 'Siti Parlina, S.Pd',
@@ -405,36 +418,101 @@
                 foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80'
             },
             {
-                kategori: 'Majelis Ilmu',
+                tipe: 'rutinan',
+                kategori: 'Rutinan Mingguan',
                 hari: 'Malam Jum\'at • Ba\'da Maghrib',
-                judul: 'Pengajian Yasin & Tausiyah',
+                judul: 'Pengajian Yasin & Kajian Malam Jum\'at',
                 pemateri: 'Seksi Dakwah DKM',
-                ket: 'Pembacaan Surah Yasin, dzikir bersama, dan kajian kitab Riyadhus Shalihin.',
+                ket: 'Pembacaan Surah Yasin, dzikir bersama, dan tausiyah rutin setiap malam Jum\'at.',
                 foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80'
             },
             {
-                kategori: 'Diskusi Warga',
-                hari: 'Ba\'da Maghrib • Pekanan',
+                tipe: 'rutinan',
+                kategori: 'Rutinan Mingguan',
+                hari: 'Pekanan • Ba\'da Maghrib',
                 judul: 'Diskusi Fiqih Keseharian',
                 pemateri: 'Pengurus DKM',
-                ket: 'Tanya jawab fiqih ibadah, muamalah, dan adab bertetangga bersama jamaah.',
+                ket: 'Forum diskusi dan tanya jawab fiqih ibadah, muamalah, serta adab bertetangga.',
                 foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80'
             },
             {
-                kategori: 'Pendidikan Anak',
+                tipe: 'rutinan',
+                kategori: 'Rutinan Mingguan',
                 hari: 'Senin – Jum\'at • 16.00 WIB',
                 judul: 'Pengajian Anak-Anak (TPA)',
                 pemateri: 'Tim Pengajar TPA',
                 ket: 'Belajar Iqra/Al-Qur\'an, hafalan surat pendek, doa harian, dan praktik ibadah.',
                 foto: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80'
             },
+            // === PROGRAM PHBI (HARI BESAR ISLAM) ===
             {
-                kategori: 'Sosial Umat',
-                hari: 'Setiap Jum\'at • Ba\'da Sholat Jum\'at',
-                judul: 'Berbagi Jum\'at Berkah',
+                tipe: 'phbi',
+                kategori: 'PHBI',
+                hari: '10 Dzulhijjah (Tahunan)',
+                judul: 'Idul Adha & Sholat Ied',
+                pemateri: 'DKM & Panitia PHBI',
+                ket: 'Pelaksanaan Sholat Idul Adha berjamaah dan khutbah Hari Raya Qurban di Masjid Al-Barokah 09.',
+                foto: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                tipe: 'phbi',
+                kategori: 'PHBI',
+                hari: '10 – 13 Dzulhijjah',
+                judul: 'Penyembelihan & Distribusi Qurban',
+                pemateri: 'Panitia Qurban RW 09',
+                ket: 'Pengelolaan Tabungan Qurban, penyembelihan hewan qurban, serta penyaluran daging ke warga.',
+                foto: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80',
+                aksiLabel: 'Daftar Tabungan Qurban →',
+                aksiTab: 'layanan',
+                aksiSub: 'qurban'
+            },
+            {
+                tipe: 'phbi',
+                kategori: 'PHBI',
+                hari: '1 Syawal (Tahunan)',
+                judul: 'Idul Fitri & Sholat Ied',
+                pemateri: 'DKM & Panitia PHBI',
+                ket: 'Sholat Idul Fitri berjamaah, khutbah, serta halal bihalal silaturahmi antar warga RW 09.',
+                foto: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                tipe: 'phbi',
+                kategori: 'PHBI',
+                hari: 'Ramadhan (Tahunan)',
+                judul: 'Zakat Fitrah & Zakat Maal',
+                pemateri: 'UPZ Al-Barokah 09',
+                ket: 'Penerimaan dan pendistribusian zakat fitrah serta zakat maal bagi mustahik di RW 09.',
+                foto: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80',
+                aksiLabel: 'Buka Kalkulator Zakat →',
+                aksiTab: 'layanan',
+                aksiSub: 'zakat'
+            },
+            {
+                tipe: 'phbi',
+                kategori: 'PHBI',
+                hari: '17 Ramadhan (Tahunan)',
+                judul: 'Kajian Nuzulul Qur\'an',
+                pemateri: 'Seksi Dakwah & Mubaligh',
+                ket: 'Peringatan turunnya Al-Qur\'an dengan khataman, tausiyah, dan doa bersama di bulan Ramadhan.',
+                foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                tipe: 'phbi',
+                kategori: 'PHBI',
+                hari: '27 Rajab (Tahunan)',
+                judul: 'Kajian Rajaban (Isra\' Mi\'raj)',
+                pemateri: 'Seksi Dakwah & Mubaligh',
+                ket: 'Tausiyah hikmah Isra\' Mi\'raj Nabi Muhammad SAW serta penguatan kualitas sholat berjamaah.',
+                foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                tipe: 'phbi',
+                kategori: 'PHBI',
+                hari: 'Sesuai Kalender Hijriah',
+                judul: 'Kajian Hari Besar Islam Lainnya',
                 pemateri: 'DKM & Remaja Masjid',
-                ket: 'Pembagian paket nasi box dan minuman segar untuk jamaah dan warga sekitar.',
-                foto: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80'
+                ket: 'Rangkaian tabligh akbar seperti Maulid Nabi Muhammad SAW, Tahun Baru Islam (1 Muharram), dan lainnya.',
+                foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80'
             }
         ];
 
@@ -509,9 +587,10 @@
             items.forEach(item => observer.observe(item));
         }
 
-        function goTab(tab, layananSub = null) {
+        function goTab(tab, layananSub = null, agendaFilter = null) {
             activeTab = tab;
             if (layananSub) activeLayanan = layananSub;
+            if (agendaFilter) activeAgendaFilter = agendaFilter;
             ['beranda', 'agenda', 'layanan', 'kas', 'profil'].forEach(t => {
                 const d = document.getElementById(`nav-${t}`);
                 if (d) d.className = t === tab ? 'nav-link nav-wiggle nav-link-active inline-flex items-center gap-1' : 'nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1';
@@ -537,6 +616,29 @@
             return { key: 'Fajr', label: 'Subuh (Besok)', time: jadwalSholat.Fajr, countdown: 'Menjelang fajar' };
         }
 
+        function renderAgendaCard(a, idx = 0) {
+            const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
+            const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
+            return `
+                <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all reveal reveal-delay-${(idx % 3) + 1} flex flex-col">
+                    <div class="relative h-48 bg-slate-200 overflow-hidden">
+                        <img src="${a.foto}" alt="${a.judul}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold ${textAccent} uppercase">${a.hari}</span>
+                            <h3 class="font-bold text-xl text-slate-900 mt-1.5">${a.judul}</h3>
+                            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${a.ket}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                            <span class="font-semibold text-slate-500">Pengampu: <span class="text-slate-700">${a.pemateri}</span></span>
+                            ${a.aksiLabel ? `<button onclick="goTab('${a.aksiTab}','${a.aksiSub}')" class="font-bold text-emerald-700 hover:underline shrink-0">${a.aksiLabel}</button>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
         function renderView() {
             const main = document.getElementById('app-main');
             if (activeTab === 'beranda') {
@@ -559,11 +661,12 @@
                                     Portal Informasi, Edukasi & Donasi Terpercaya
                                 </h1>
                                 <p class="text-slate-300 text-base leading-relaxed max-w-2xl">
-                                    Menghubungkan jamaah dan masyarakat umum dengan agenda kegiatan rutin, literasi ibadah, program tabungan qurban, serta laporan keuangan pembangunan masjid yang transparan.
+                                    Menghubungkan jamaah dan masyarakat umum dengan program rutinan mingguan, peringatan hari besar Islam (PHBI), literasi ibadah, tabungan qurban, serta laporan kas yang transparan.
                                 </p>
                                 <div class="flex flex-wrap gap-3 pt-2">
                                     <button onclick="goTab('kas')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Salurkan Donasi</button>
-                                    <button onclick="goTab('agenda')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Lihat Agenda</button>
+                                    <button onclick="goTab('agenda', null, 'rutinan')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Program Rutinan</button>
+                                    <button onclick="goTab('agenda', null, 'phbi')" class="px-6 py-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-sm border border-amber-400/30 nav-wiggle">Program PHBI</button>
                                 </div>
                             </div>
 
@@ -635,26 +738,29 @@
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
                         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
                             <div>
-                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Dokumentasi & Jadwal</span>
-                                <h2 class="text-2xl font-extrabold text-slate-900">Agenda & Kegiatan Masjid</h2>
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Rutinan Mingguan & PHBI</span>
+                                <h2 class="text-2xl font-extrabold text-slate-900">Program & Kegiatan Masjid</h2>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button onclick="slideAgenda(-1)" class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-500 flex items-center justify-center text-slate-700 font-bold nav-wiggle shadow-2xs" aria-label="Geser kiri">‹</button>
                                 <button onclick="slideAgenda(1)" class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-500 flex items-center justify-center text-slate-700 font-bold nav-wiggle shadow-2xs" aria-label="Geser kanan">›</button>
-                                <button onclick="goTab('agenda')" class="ml-2 text-xs font-bold text-emerald-700 hover:underline">Lihat Semua →</button>
+                                <button onclick="goTab('agenda', null, 'semua')" class="ml-2 text-xs font-bold text-emerald-700 hover:underline">Lihat Semua →</button>
                             </div>
                         </div>
 
                         <div id="agenda-slider" class="agenda-scroll flex gap-5 overflow-x-auto no-scrollbar pb-2">
-                            ${agendaData.map(a => `
+                            ${agendaData.map(a => {
+                                const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
+                                const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
+                                return `
                                 <div class="agenda-card min-w-[290px] sm:min-w-[330px] max-w-[330px] bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all shrink-0 flex flex-col">
                                     <div class="relative h-44 bg-slate-200 overflow-hidden">
                                         <img src="${a.foto}" alt="${a.judul}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
-                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold shadow">${a.kategori}</span>
+                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
                                     </div>
                                     <div class="p-5 flex-grow flex flex-col justify-between">
                                         <div>
-                                            <span class="text-[11px] font-bold text-emerald-700 uppercase block">${a.hari}</span>
+                                            <span class="text-[11px] font-bold ${textAccent} uppercase block">${a.hari}</span>
                                             <h3 class="font-bold text-lg text-slate-900 mt-1">${a.judul}</h3>
                                             <p class="text-xs text-slate-600 mt-2 leading-relaxed">${a.ket}</p>
                                         </div>
@@ -662,8 +768,8 @@
                                             Pengampu: <span class="text-slate-700">${a.pemateri}</span>
                                         </div>
                                     </div>
-                                </div>
-                            `).join('')}
+                                </div>`;
+                            }).join('')}
                         </div>
                     </section>
 
@@ -677,7 +783,7 @@
                                         <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Literasi & Kabar Terbaru</span>
                                         <h2 class="text-2xl font-extrabold text-slate-900">Artikel Edukasi & Informasi</h2>
                                     </div>
-                                    <button onclick="goTab('agenda')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Agenda →</button>
+                                    <button onclick="goTab('agenda', null, 'semua')" class="text-xs font-bold text-emerald-700 hover:underline">Lihat Agenda →</button>
                                 </div>
 
                                 <div class="space-y-5">
@@ -707,18 +813,16 @@
                             <aside class="lg:col-span-4 space-y-6 reveal reveal-delay-2">
                                 <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
                                     <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">
-                                        Agenda Terdekat
+                                        Kategori Program
                                     </h3>
-                                    <ul class="space-y-3 text-xs">
-                                        ${agendaData.slice(0, 3).map(k => `
-                                            <li class="border-b border-slate-100 pb-2.5 last:border-b-0 last:pb-0">
-                                                <span class="font-bold text-emerald-700 block">${k.hari}</span>
-                                                <span class="font-bold text-slate-900 text-sm block mt-0.5">${k.judul}</span>
-                                                <span class="text-slate-500">Pengampu: ${k.pemateri}</span>
-                                            </li>
-                                        `).join('')}
-                                    </ul>
-                                    <button onclick="goTab('agenda')" class="mt-3 text-xs font-bold text-emerald-700 hover:underline">Lihat semua agenda →</button>
+                                    <div class="space-y-2 text-sm">
+                                        <button onclick="goTab('agenda', null, 'rutinan')" class="w-full text-left px-3 py-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold border border-emerald-200/80 transition-colors nav-wiggle flex items-center justify-between">
+                                            <span>Rutinan Mingguan</span><span class="text-xs font-mono">4</span>
+                                        </button>
+                                        <button onclick="goTab('agenda', null, 'phbi')" class="w-full text-left px-3 py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold border border-amber-200/80 transition-colors nav-wiggle flex items-center justify-between">
+                                            <span>PHBI (Hari Besar Islam)</span><span class="text-xs font-mono">7</span>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
@@ -735,34 +839,45 @@
                         </div>
                     </section>`;
             } else if (activeTab === 'agenda') {
+                const rutinanList = agendaData.filter(a => a.tipe === 'rutinan');
+                const phbiList = agendaData.filter(a => a.tipe === 'phbi');
+
                 main.innerHTML = `
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                        <div class="border-b border-slate-200 pb-6 mb-8 reveal">
-                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Majelis Ilmu & Kegiatan</span>
-                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Agenda Masjid Jami' Al-Barokah 09</h2>
-                            <p class="text-sm text-slate-600 mt-2">Gulir ke bawah untuk melihat jadwal lengkap dan dokumentasi kegiatan terbuka untuk jamaah dan warga RW 09.</p>
+                        <div class="border-b border-slate-200 pb-6 mb-6 reveal">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Program Masjid Al-Barokah 09</span>
+                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Program Rutinan & PHBI</h2>
+                            <p class="text-sm text-slate-600 mt-2">Pilih kategori di bawah untuk melihat jadwal kajian rutinan mingguan atau rangkaian peringatan hari besar Islam (PHBI).</p>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            ${agendaData.map((a, idx) => `
-                                <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all reveal reveal-delay-${(idx % 3) + 1} flex flex-col">
-                                    <div class="relative h-48 bg-slate-200 overflow-hidden">
-                                        <img src="${a.foto}" alt="${a.judul}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
-                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-bold shadow">${a.kategori}</span>
-                                    </div>
-                                    <div class="p-6 flex-grow flex flex-col justify-between">
-                                        <div>
-                                            <span class="text-xs font-bold text-emerald-700 uppercase">${a.hari}</span>
-                                            <h3 class="font-bold text-xl text-slate-900 mt-1.5">${a.judul}</h3>
-                                            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${a.ket}</p>
-                                        </div>
-                                        <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-500">
-                                            Pengampu: <span class="text-slate-700">${a.pemateri}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            `).join('')}
+                        <!-- Filter Tab Interaktif -->
+                        <div class="flex flex-wrap items-center gap-3 mb-10">
+                            <button onclick="goTab('agenda', null, 'semua')" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors nav-wiggle ${activeAgendaFilter === 'semua' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">Semua Program</button>
+                            <button onclick="goTab('agenda', null, 'rutinan')" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors nav-wiggle ${activeAgendaFilter === 'rutinan' ? 'bg-emerald-600 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}">Rutinan Mingguan (${rutinanList.length})</button>
+                            <button onclick="goTab('agenda', null, 'phbi')" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors nav-wiggle ${activeAgendaFilter === 'phbi' ? 'bg-amber-600 text-white' : 'bg-white border border-amber-200 text-amber-800 hover:bg-amber-50'}">PHBI / Hari Besar Islam (${phbiList.length})</button>
                         </div>
+
+                        ${(activeAgendaFilter === 'semua' || activeAgendaFilter === 'rutinan') ? `
+                        <div class="mb-12">
+                            <div class="flex items-center gap-3 mb-5">
+                                <span class="w-1.5 h-6 rounded-full bg-emerald-600"></span>
+                                <h3 class="text-xl font-extrabold text-slate-900">Program Rutinan (Mingguan)</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                ${rutinanList.map((a, idx) => renderAgendaCard(a, idx)).join('')}
+                            </div>
+                        </div>` : ''}
+
+                        ${(activeAgendaFilter === 'semua' || activeAgendaFilter === 'phbi') ? `
+                        <div>
+                            <div class="flex items-center gap-3 mb-5">
+                                <span class="w-1.5 h-6 rounded-full bg-amber-600"></span>
+                                <h3 class="text-xl font-extrabold text-slate-900">Program PHBI (Peringatan Hari Besar Islam)</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                ${phbiList.map((a, idx) => renderAgendaCard(a, idx)).join('')}
+                            </div>
+                        </div>` : ''}
                     </div>`;
             } else if (activeTab === 'layanan') {
                 const tabs = [
