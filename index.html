@@ -173,15 +173,19 @@
                     </div>
                 </div>
 
-                <!-- Dropdown Layanan Umat -->
+                <!-- Dropdown Layanan Umat (+ Area Jamaah Khusus User) -->
                 <div class="nav-dropdown" data-dd="layanan">
                     <button id="nav-layanan" type="button" onclick="toggleDesktopDropdown(event, 'layanan')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
                         <span>Layanan Umat</span>
                         <i data-lucide="chevron-down" class="w-4 h-4 chev-icon"></i>
                     </button>
                     <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
-                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-0.5 max-h-72 overflow-y-auto">
-                            <button onclick="goTab('layanan','qurban'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Tabungan Qurban Terencana</button>
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-0.5 max-h-80 overflow-y-auto">
+                            <button onclick="goTab('layanan','akun'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-extrabold text-emerald-700 bg-emerald-50/70 border border-emerald-200/70 flex items-center gap-2 mb-1">
+                                <i data-lucide="user-circle" class="w-4 h-4"></i>
+                                <span>Area Jamaah (Khusus User)</span>
+                            </button>
+                            <button onclick="goTab('layanan','qurban'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-slate-800 block">Tabungan Qurban Terencana</button>
                             <button onclick="goTab('layanan','zakat'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Kalkulator Zakat Maal & Fitrah</button>
                             <button onclick="goTab('layanan','beras'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Program Beras Barokah</button>
                             <button onclick="goTab('layanan','jumat'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Program Jum'at Berkah</button>
@@ -253,7 +257,8 @@
                     <span>Layanan Umat</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
                 </button>
                 <div id="msub-layanan" class="mobile-sub pl-4 space-y-1 border-l-2 border-emerald-200 ml-3">
-                    <button onclick="goTab('layanan','qurban'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-bold text-emerald-700">Tabungan Qurban</button>
+                    <button onclick="goTab('layanan','akun'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-extrabold text-emerald-700">👤 Area Jamaah (Khusus User)</button>
+                    <button onclick="goTab('layanan','qurban'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs font-bold text-slate-700">Tabungan Qurban</button>
                     <button onclick="goTab('layanan','zakat'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Kalkulator Zakat</button>
                     <button onclick="goTab('layanan','beras'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Beras Barokah</button>
                     <button onclick="goTab('layanan','jumat'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Jum'at Berkah</button>
@@ -299,7 +304,7 @@
                     <li><button onclick="goTab('beranda')" class="hover:text-emerald-400">Beranda</button></li>
                     <li><button onclick="goTab('agenda', null, 'rutinan')" class="hover:text-emerald-400">Program Rutinan Mingguan</button></li>
                     <li><button onclick="goTab('agenda', null, 'phbi')" class="hover:text-emerald-400">Program PHBI (Hari Besar Islam)</button></li>
-                    <li><button onclick="goTab('layanan','qurban')" class="hover:text-emerald-400">Tabungan Qurban Terencana</button></li>
+                    <li><button onclick="goTab('layanan','akun')" class="hover:text-emerald-400">Area Jamaah (Khusus User)</button></li>
                     <li><button onclick="goTab('kas')" class="hover:text-emerald-400">Laporan Kas & Donasi</button></li>
                 </ul>
             </div>
@@ -393,12 +398,18 @@
         const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
 
         let activeTab = 'beranda';
-        let activeLayanan = 'qurban';
+        let activeLayanan = 'akun'; // 'akun' | 'qurban' | 'zakat' | 'beras' | 'jumat' | 'infaq'
         let activeAgendaFilter = 'semua'; // 'semua' | 'rutinan' | 'phbi'
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
-        let hijriDateStr = '9 Rajab 1448 H';
+        let hijriDateStr = '10 Rajab 1448 H';
         let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
+
+        /* State Area Jamaah (Khusus User) */
+        const USER_STORAGE_KEY = 'albarokah_user_session_v1';
+        let currentUser = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
+        let userQurbanRecord = null;
+        let userNoteKey = (wa) => `albarokah_user_notes_${wa}`;
 
         const artikelData = [
             { id: 1, kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu sebagai pusat ketenangan warga RW 09.', isi: ['Allah SWT berfirman dalam QS. At-Taubah ayat 18 bahwa orang-orang yang memakmurkan masjid-masjid Allah adalah mereka yang beriman kepada Allah dan hari akhir, mendirikan sholat, serta menunaikan zakat.', 'Mari ramaikan sholat berjamaah lima waktu, kajian rutin malam Jum\'at, dan kegiatan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
@@ -531,6 +542,61 @@
                 { nama: 'Remaja Masjid', anggota: ['Firdaus (Koord.)', 'Hisyam Nur Chairuddin', 'Sibab', 'Radella Bilqisthi Gunawan', 'Najmi Tsaqib Nurhasani'] }
             ]
         };
+
+        /* Normalisasi Nomor WA untuk pencocokan */
+        function normWA(str) {
+            let d = String(str || '').replace(/[^0-9]/g, '');
+            if (d.startsWith('62')) d = '0' + d.slice(2);
+            return d;
+        }
+
+        /* Login Area Jamaah (Cek ke Google Apps Script / Fallback Lokal) */
+        async function loginAreaJamaah(e) {
+            e.preventDefault();
+            const namaInput = document.getElementById('user-login-nama').value.trim();
+            const waInput = normWA(document.getElementById('user-login-wa').value.trim());
+            const btn = document.getElementById('btn-user-login');
+            if (!waInput || waInput.length < 9) { toast('Masukkan nomor WhatsApp yang valid.'); return; }
+
+            btn.disabled = true; btn.textContent = 'Mencocokkan data...';
+            userQurbanRecord = null;
+            try {
+                // Coba tarik data pribadi dari Apps Script (jika doGet sudah mendukung ?wa=)
+                const res = await fetch(`${QURBAN_APPS_SCRIPT_URL}?action=cekUser&wa=${encodeURIComponent(waInput)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.found) userQurbanRecord = data.record || data;
+                }
+            } catch (err) {
+                // Abaikan jika endpoint belum mengembalikan JSON/CORS, lanjut mode lokal
+            }
+
+            currentUser = {
+                nama: (userQurbanRecord && userQurbanRecord.namaPendaftar) || namaInput || 'Jamaah Al-Barokah',
+                wa: waInput,
+                loginAt: new Date().toLocaleDateString('id-ID')
+            };
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
+            toast(`Selamat datang, ${currentUser.nama}!`);
+            renderView();
+        }
+
+        function logoutAreaJamaah() {
+            currentUser = null;
+            userQurbanRecord = null;
+            localStorage.removeItem(USER_STORAGE_KEY);
+            toast('Anda telah keluar dari Area Jamaah.');
+            renderView();
+        }
+
+        function simpanCatatanUser(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            const targetInfaq = document.getElementById('un-infaq').value.trim();
+            const pengingat = document.getElementById('un-pengingat').value.trim();
+            localStorage.setItem(userNoteKey(currentUser.wa), JSON.stringify({ targetInfaq, pengingat }));
+            toast('Catatan pribadi tersimpan di perangkat Anda.');
+        }
 
         /* Kontrol Pop-up Dropdown Desktop (Klik & Tutup Otomatis) */
         function toggleDesktopDropdown(e, name) {
@@ -665,7 +731,7 @@
                                 </p>
                                 <div class="flex flex-wrap gap-3 pt-2">
                                     <button onclick="goTab('kas')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Salurkan Donasi</button>
-                                    <button onclick="goTab('agenda', null, 'rutinan')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Program Rutinan</button>
+                                    <button onclick="goTab('layanan','akun')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Area Jamaah</button>
                                     <button onclick="goTab('agenda', null, 'phbi')" class="px-6 py-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-sm border border-amber-400/30 nav-wiggle">Program PHBI</button>
                                 </div>
                             </div>
@@ -693,7 +759,7 @@
                         </div>
                     </section>
 
-                    <!-- BAR WAKTU TERPADU: CUACA, JAM WIB, TANGGAL, HIJRIAH & COUNTDOWN RAMADHAN -->
+                    <!-- BAR WAKTU TERPADU -->
                     <section class="bg-white/80 backdrop-blur-sm border-b border-slate-200/80">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
                             <div class="flex flex-wrap items-center gap-3">
@@ -734,7 +800,7 @@
                         </div>
                     </section>
 
-                    <!-- AGENDA & KEGIATAN BERGULIR DENGAN FOTO -->
+                    <!-- AGENDA & KEGIATAN BERGULIR -->
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
                         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
                             <div>
@@ -773,10 +839,9 @@
                         </div>
                     </section>
 
-                    <!-- FORMAT WORDPRESS: KONTEN UTAMA (KIRI) + SIDEBAR WIDGET (KANAN) -->
+                    <!-- ARTIKEL + SIDEBAR -->
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                            <!-- Kolom Kiri: Daftar Artikel / Postingan Blog -->
                             <div class="lg:col-span-8 space-y-6 reveal">
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-emerald-600 pb-3">
                                     <div>
@@ -809,8 +874,17 @@
                                 </div>
                             </div>
 
-                            <!-- Kolom Kanan: Sidebar Widget Khas WordPress -->
                             <aside class="lg:col-span-4 space-y-6 reveal reveal-delay-2">
+                                <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
+                                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">
+                                        Area Jamaah (Khusus User)
+                                    </h3>
+                                    <p class="text-xs text-slate-600 mb-3 leading-relaxed">Masuk dengan nomor WhatsApp Anda untuk cek status pribadi tabungan qurban dan catatan infaq rutin.</p>
+                                    <button onclick="goTab('layanan','akun')" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs nav-wiggle">
+                                        ${currentUser ? `Buka Akun (${currentUser.nama}) →` : 'Masuk Area Jamaah →'}
+                                    </button>
+                                </div>
+
                                 <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
                                     <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">
                                         Kategori Program
@@ -822,17 +896,6 @@
                                         <button onclick="goTab('agenda', null, 'phbi')" class="w-full text-left px-3 py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold border border-amber-200/80 transition-colors nav-wiggle flex items-center justify-between">
                                             <span>PHBI (Hari Besar Islam)</span><span class="text-xs font-mono">7</span>
                                         </button>
-                                    </div>
-                                </div>
-
-                                <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
-                                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">
-                                        Layanan & Program
-                                    </h3>
-                                    <div class="space-y-2 text-sm">
-                                        <button onclick="goTab('layanan','qurban')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200/80 transition-colors nav-wiggle">Tabungan Qurban Terencana →</button>
-                                        <button onclick="goTab('layanan','zakat')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200/80 transition-colors nav-wiggle">Kalkulator Zakat Maal & Fitrah →</button>
-                                        <button onclick="goTab('layanan','beras')" class="w-full text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-800 hover:text-emerald-800 font-semibold border border-slate-200/80 transition-colors nav-wiggle">Program Beras Barokah →</button>
                                     </div>
                                 </div>
                             </aside>
@@ -850,7 +913,6 @@
                             <p class="text-sm text-slate-600 mt-2">Pilih kategori di bawah untuk melihat jadwal kajian rutinan mingguan atau rangkaian peringatan hari besar Islam (PHBI).</p>
                         </div>
 
-                        <!-- Filter Tab Interaktif -->
                         <div class="flex flex-wrap items-center gap-3 mb-10">
                             <button onclick="goTab('agenda', null, 'semua')" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors nav-wiggle ${activeAgendaFilter === 'semua' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">Semua Program</button>
                             <button onclick="goTab('agenda', null, 'rutinan')" class="px-4 py-2 rounded-lg text-sm font-bold transition-colors nav-wiggle ${activeAgendaFilter === 'rutinan' ? 'bg-emerald-600 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'}">Rutinan Mingguan (${rutinanList.length})</button>
@@ -881,11 +943,89 @@
                     </div>`;
             } else if (activeTab === 'layanan') {
                 const tabs = [
+                    { id: 'akun', label: '👤 Area Jamaah (Khusus User)' },
                     { id: 'qurban', label: 'Tabungan Qurban' }, { id: 'zakat', label: 'Kalkulator Zakat' },
                     { id: 'beras', label: 'Beras Barokah' }, { id: 'jumat', label: 'Jum\'at Berkah' }, { id: 'infaq', label: 'Infaq & Shodaqoh' }
                 ];
                 let body = '';
-                if (activeLayanan === 'qurban') {
+                if (activeLayanan === 'akun') {
+                    if (!currentUser) {
+                        body = `
+                            <div class="max-w-lg bg-white p-6 sm:p-8 rounded-xl border border-slate-200/80 shadow-xs space-y-5 reveal">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                        <i data-lucide="user-circle" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-xl text-slate-900">Masuk Area Jamaah</h3>
+                                        <p class="text-xs text-slate-500">Khusus User • Data pribadi tersimpan & terpisah dari warga lain</p>
+                                    </div>
+                                </div>
+                                <form onsubmit="loginAreaJamaah(event)" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+                                        <input id="user-login-nama" type="text" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Terdaftar *</label>
+                                        <input id="user-login-wa" type="tel" required placeholder="081234567890" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold" />
+                                    </div>
+                                    <button id="btn-user-login" type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">
+                                        Masuk ke Dashboard Pribadi →
+                                    </button>
+                                </form>
+                            </div>`;
+                    } else {
+                        const savedNote = JSON.parse(localStorage.getItem(userNoteKey(currentUser.wa)) || '{"targetInfaq":"","pengingat":""}');
+                        const waConfirmMsg = `Assalamu'alaikum Panitia Qurban Al-Barokah 09,\nSaya ${currentUser.nama} (${currentUser.wa}) ingin konfirmasi setoran/cek status Tabungan Qurban saya.`;
+                        body = `
+                            <div class="space-y-6 reveal">
+                                <div class="bg-slate-900 text-white p-6 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                                    <div>
+                                        <span class="text-xs font-bold uppercase text-emerald-400">Area Jamaah • Khusus User</span>
+                                        <h3 class="text-2xl font-extrabold mt-1">Assalamu'alaikum, ${currentUser.nama}</h3>
+                                        <p class="text-xs text-slate-300 mt-1 font-mono">No. WA: ${currentUser.wa}</p>
+                                    </div>
+                                    <button onclick="logoutAreaJamaah()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 nav-wiggle">Keluar Akun</button>
+                                </div>
+
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
+                                        <h4 class="font-bold text-base text-slate-900 border-b border-slate-200 pb-2">Status Tabungan Qurban Pribadi</h4>
+                                        ${userQurbanRecord ? `
+                                            <div class="grid grid-cols-2 gap-3 text-xs">
+                                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Hewan Qurban</span><b class="text-slate-900 text-sm">${userQurbanRecord.jenisHewan || '-'}</b></div>
+                                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Target Harga</span><b class="text-emerald-700 text-sm font-mono">${rp(userQurbanRecord.harga)}</b></div>
+                                                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200"><span class="text-emerald-700 block">Sudah Disetor</span><b class="text-emerald-800 text-sm font-mono">${rp(userQurbanRecord.terkumpul || 0)}</b></div>
+                                                <div class="p-3 rounded-lg bg-amber-50 border border-amber-200"><span class="text-amber-800 block">Sisa Kekurangan</span><b class="text-amber-900 text-sm font-mono">${rp(userQurbanRecord.sisa || 0)}</b></div>
+                                            </div>
+                                        ` : `
+                                            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-600 leading-relaxed">
+                                                Belum ada data Tabungan Qurban otomatis yang terdeteksi untuk nomor <b>${currentUser.wa}</b>. Anda dapat mendaftar sekarang atau konfirmasi langsung ke Panitia Qurban.
+                                            </div>
+                                        `}
+                                        <div class="flex flex-wrap gap-2.5 pt-1">
+                                            <a href="https://wa.me/${WA_PANITIA_QURBAN}?text=${encodeURIComponent(waConfirmMsg)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs nav-wiggle">Konfirmasi Setoran WA</a>
+                                            <button onclick="goTab('layanan','qurban')" class="px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 nav-wiggle">Daftar / Simulasi Qurban</button>
+                                        </div>
+                                    </div>
+
+                                    <form onsubmit="simpanCatatanUser(event)" class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
+                                        <h4 class="font-bold text-base text-slate-900 border-b border-slate-200 pb-2">Catatan Ibadah & Target Pribadi</h4>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Target Infaq / Shodaqoh Bulanan</label>
+                                            <input id="un-infaq" type="text" value="${savedNote.targetInfaq || ''}" placeholder="Contoh: Rp 100.000 / bulan" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Pengingat Kajian / Catatan Pribadi</label>
+                                            <textarea id="un-pengingat" rows="3" placeholder="Contoh: Ikut Kajian Tahsin hari Rabu jam 13.00" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">${savedNote.pengingat || ''}</textarea>
+                                        </div>
+                                        <button type="submit" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs nav-wiggle">Simpan Catatan Pribadi</button>
+                                    </form>
+                                </div>
+                            </div>`;
+                    }
+                } else if (activeLayanan === 'qurban') {
                     body = `
                         <div class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200/80 shadow-2xs space-y-6 reveal">
                             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
@@ -976,8 +1116,8 @@
                 main.innerHTML = `
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                         <div class="border-b border-slate-200 pb-6 mb-6 reveal">
-                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Layanan Publik & Sosial</span>
-                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Layanan Umat & Program</h2>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Layanan Publik & Khusus User</span>
+                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Layanan Umat & Area Jamaah</h2>
                         </div>
                         <div class="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-slate-200 mb-8 text-sm">
                             ${tabs.map(t => `
