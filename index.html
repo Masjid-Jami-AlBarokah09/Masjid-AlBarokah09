@@ -86,7 +86,8 @@
         .mobile-sub { max-height: 0; overflow: hidden; transition: max-height 0.35s ease-out, opacity 0.3s ease; opacity: 0; }
         .mobile-sub.open { max-height: 600px; opacity: 1; }
 
-        .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease-out, transform 0.65s ease-out; }
+        /* Sudah diperbaiki: elemen langsung terlihat dan tidak tergeser/transparan */
+        .reveal { opacity: 1; transform: translateY(0); transition: opacity 0.65s ease-out, transform 0.65s ease-out; }
         .reveal.visible { opacity: 1; transform: translateY(0); }
         .reveal-delay-1 { transition-delay: 0.1s; }
         .reveal-delay-2 { transition-delay: 0.2s; }
@@ -453,40 +454,44 @@
                     const cmsData = await res.json();
                     const temaList = ['emerald', 'amber', 'teal', 'indigo', 'slate'];
                     if (Array.isArray(cmsData) && cmsData.length > 0) {
-                        artikelData = cmsData.map((item, idx) => {
-                            const kat = String(item['Kategori'] || 'Informasi').trim();
-                            const katLower = kat.toLowerCase();
-                            let tema = temaList[idx % temaList.length];
-                            if (katLower.includes('pengumuman')) tema = 'emerald';
-                            else if (katLower.includes('kajian')) tema = 'teal';
-                            else if (katLower.includes('kegiatan')) tema = 'amber';
-                            else if (katLower.includes('laporan')) tema = 'indigo';
+                        const mapped = cmsData
+                            .filter(item => item && (item['Judul'] || item['judul']))
+                            .map((item, idx) => {
+                                const kat = String(item['Kategori'] || item['kategori'] || 'Informasi').trim();
+                                const katLower = kat.toLowerCase();
+                                let tema = temaList[idx % temaList.length];
+                                if (katLower.includes('pengumuman')) tema = 'emerald';
+                                else if (katLower.includes('kajian')) tema = 'teal';
+                                else if (katLower.includes('kegiatan')) tema = 'amber';
+                                else if (katLower.includes('laporan')) tema = 'indigo';
 
-                            const rawImg = String(item['Link Gambar'] || '').trim();
-                            const validImg = rawImg.startsWith('http') ? rawImg : '';
-                            const isiRaw = String(item['Isi Artikel'] || item['Ringkasan'] || '');
-                            return {
-                                id: item['ID'] || (idx + 1),
-                                kat,
-                                tgl: String(item['Tanggal'] || 'Terbaru'),
-                                penulis: 'DKM Al-Barokah 09',
-                                judul: String(item['Judul'] || 'Artikel Masjid'),
-                                ringkasan: String(item['Ringkasan'] || ''),
-                                gambar: validImg,
-                                isi: isiRaw.split(/\n+/).filter(Boolean),
-                                tema
-                            };
-                        });
+                                const rawImg = String(item['Link Gambar'] || item['gambar'] || '').trim();
+                                const validImg = rawImg.startsWith('http') ? rawImg : '';
+                                const isiRaw = String(item['Isi Artikel'] || item['isi'] || item['Ringkasan'] || '');
+                                return {
+                                    id: item['ID'] || (idx + 1),
+                                    kat,
+                                    tgl: String(item['Tanggal'] || item['tanggal'] || 'Terbaru'),
+                                    penulis: 'DKM Al-Barokah 09',
+                                    judul: String(item['Judul'] || item['judul'] || 'Artikel Masjid'),
+                                    ringkasan: String(item['Ringkasan'] || item['ringkasan'] || ''),
+                                    gambar: validImg,
+                                    isi: isiRaw.split(/\n+/).filter(Boolean),
+                                    tema
+                                };
+                            });
+                        if (mapped.length > 0) artikelData = mapped;
                     }
                 }
             } catch (e) {}
 
-            // 3. Load tab KAJIAN (Rutinan & PHBI)
+            // 3. Load tab KAJIAN (Rutinan & PHBI) dengan filter pengaman agar angka kas tidak masuk
             try {
                 const json = await fetchSheetTab('KAJIAN');
                 const rows = [];
                 (json.table.rows || []).forEach(r => {
                     const tipeRaw = (r.c[0]?.v ? String(r.c[0].v) : '').trim().toLowerCase();
+                    if (tipeRaw !== 'rutinan' && tipeRaw !== 'phbi') return;
                     const judul = (r.c[3]?.v ? String(r.c[3].v) : '').trim();
                     if (!judul || judul.toLowerCase() === 'judul') return;
                     const tipe = tipeRaw === 'phbi' ? 'phbi' : 'rutinan';
