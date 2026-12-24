@@ -324,14 +324,19 @@
         </div>
     </div>
 
-    <!-- MODAL ARTIKEL (BACKGROUND BERUBAH SESUAI TEMA JUDUL + DUKUNGAN GAMBAR DARI CMS) -->
-    <div id="artikel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) tutupModalArtikel()">
-        <div class="bg-white max-w-2xl w-full rounded-xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border border-slate-200">
-            <div id="ma-header" class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between transition-colors duration-500">
+    <!-- MODAL ARTIKEL (DENGAN TOMBOL FULL SCREEN + TEMA DINAMIS) -->
+    <div id="artikel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 transition-all duration-300" onclick="if(event.target===this) tutupModalArtikel()">
+        <div id="ma-box" class="bg-white max-w-2xl w-full rounded-xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border border-slate-200 transition-all duration-300">
+            <div id="ma-header" class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between transition-colors duration-500 shrink-0">
                 <span id="ma-kat" class="text-xs font-bold uppercase text-white/90">Edukasi</span>
-                <button onclick="tutupModalArtikel()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+                <div class="flex items-center gap-2">
+                    <button id="ma-btn-fs" type="button" onclick="toggleFullscreenArtikel()" title="Layar Penuh" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors">
+                        <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="tutupModalArtikel()" title="Tutup" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold transition-colors">✕</button>
+                </div>
             </div>
-            <div class="p-6 sm:p-8 overflow-y-auto space-y-4">
+            <div id="ma-body" class="p-6 sm:p-8 overflow-y-auto space-y-4">
                 <img id="ma-img" src="" alt="Gambar Artikel" class="hidden w-full max-h-80 object-cover rounded-lg border border-slate-200" />
                 <h3 id="ma-judul" class="text-2xl font-extrabold text-slate-900 leading-snug"></h3>
                 <p id="ma-meta" class="text-xs text-slate-500 border-b border-slate-200 pb-3"></p>
@@ -361,6 +366,7 @@
         let activeTab = 'beranda';
         let activeLayanan = 'qurban';
         let activeAgendaFilter = 'semua';
+        let isArtikelFullscreen = false;
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
         let hijriDateStr = '10 Rajab 1448 H';
@@ -1095,11 +1101,44 @@
             document.getElementById('zf-hasil-rp').textContent = rp(Math.round(kg * harga));
         }
 
+        function setFullscreenState(full) {
+            isArtikelFullscreen = full;
+            const modal = document.getElementById('artikel-modal');
+            const box = document.getElementById('ma-box');
+            const img = document.getElementById('ma-img');
+            const btn = document.getElementById('ma-btn-fs');
+            if (!modal || !box || !btn) return;
+
+            if (full) {
+                modal.classList.remove('p-4');
+                modal.classList.add('p-0');
+                box.classList.remove('max-w-2xl', 'rounded-xl', 'max-h-[85vh]', 'border');
+                box.classList.add('max-w-none', 'w-screen', 'h-screen', 'max-h-screen', 'rounded-none', 'border-0');
+                if (img) img.classList.replace('max-h-80', 'max-h-[60vh]');
+                btn.title = 'Kembali Normal';
+                btn.innerHTML = '<i data-lucide="minimize-2" class="w-4 h-4"></i>';
+            } else {
+                modal.classList.remove('p-0');
+                modal.classList.add('p-4');
+                box.classList.remove('max-w-none', 'w-screen', 'h-screen', 'max-h-screen', 'rounded-none', 'border-0');
+                box.classList.add('max-w-2xl', 'rounded-xl', 'max-h-[85vh]', 'border');
+                if (img) img.classList.replace('max-h-[60vh]', 'max-h-80');
+                btn.title = 'Layar Penuh';
+                btn.innerHTML = '<i data-lucide="maximize-2" class="w-4 h-4"></i>';
+            }
+            lucide.createIcons();
+        }
+
+        function toggleFullscreenArtikel() {
+            setFullscreenState(!isArtikelFullscreen);
+        }
+
         function bukaModalArtikel(id) {
             const a = artikelData.find(x => x.id === id); if (!a) return;
             const theme = bgThemeMap[a.tema] || bgThemeMap.emerald;
             setBodyTheme(a.tema);
-            document.getElementById('ma-header').className = `${theme.header} text-white px-6 py-4 flex items-center justify-between transition-colors duration-500`;
+            setFullscreenState(false);
+            document.getElementById('ma-header').className = `${theme.header} text-white px-6 py-4 flex items-center justify-between transition-colors duration-500 shrink-0`;
             document.getElementById('ma-kat').textContent = a.kat;
             document.getElementById('ma-judul').textContent = a.judul;
             document.getElementById('ma-meta').textContent = `${a.penulis} • ${a.tgl}`;
@@ -1116,8 +1155,10 @@
             document.getElementById('ma-isi').innerHTML = a.isi.map(p => `<p>${p}</p>`).join('');
             document.getElementById('artikel-modal').classList.remove('hidden');
         }
+
         function tutupModalArtikel() {
             document.getElementById('artikel-modal').classList.add('hidden');
+            setFullscreenState(false);
             setBodyTheme(null);
         }
 
