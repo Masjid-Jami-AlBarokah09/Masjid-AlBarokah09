@@ -473,8 +473,12 @@
                                 else if (katLower.includes('kegiatan')) tema = 'amber';
                                 else if (katLower.includes('laporan')) tema = 'indigo';
 
-                                const rawImg = String(item['Link Gambar'] || item['gambar'] || '').trim();
-                                const validImg = rawImg.startsWith('http') ? rawImg : FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                let rawImg = String(item['Link Gambar'] || item['gambar'] || '').trim();
+const driveMatch = rawImg.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawImg.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+if (rawImg.includes('drive.google.com') && driveMatch && driveMatch[1]) {
+    rawImg = `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+}
+const validImg = rawImg.startsWith('http') ? rawImg : FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
                                 const isiRaw = String(item['Isi Artikel'] || item['isi'] || item['Ringkasan'] || '');
                                 return {
                                     id: item['ID'] || (idx + 1),
