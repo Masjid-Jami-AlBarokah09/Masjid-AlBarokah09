@@ -363,6 +363,17 @@
             'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80'
         ];
 
+        // Konverter otomatis link share Google Drive -> direct image link
+        function convertDriveImgUrl(url) {
+            let clean = String(url || '').trim();
+            if (!clean) return '';
+            const driveMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (clean.includes('drive.google.com') && driveMatch && driveMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+            }
+            return clean;
+        }
+
         let activeTab = 'beranda';
         let activeLayanan = 'qurban';
         let activeAgendaFilter = 'semua';
@@ -473,12 +484,8 @@
                                 else if (katLower.includes('kegiatan')) tema = 'amber';
                                 else if (katLower.includes('laporan')) tema = 'indigo';
 
-                                let rawImg = String(item['Link Gambar'] || item['gambar'] || '').trim();
-const driveMatch = rawImg.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawImg.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-if (rawImg.includes('drive.google.com') && driveMatch && driveMatch[1]) {
-    rawImg = `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
-}
-const validImg = rawImg.startsWith('http') ? rawImg : FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                const rawImg = convertDriveImgUrl(item['Link Gambar'] || item['gambar'] || '');
+                                const validImg = rawImg.startsWith('http') ? rawImg : FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
                                 const isiRaw = String(item['Isi Artikel'] || item['isi'] || item['Ringkasan'] || '');
                                 return {
                                     id: item['ID'] || (idx + 1),
@@ -507,6 +514,7 @@ const validImg = rawImg.startsWith('http') ? rawImg : FALLBACK_ARTIKEL_IMGS[idx 
                     const judul = (r.c[3]?.v ? String(r.c[3].v) : '').trim();
                     if (!judul || judul.toLowerCase() === 'judul') return;
                     const tipe = tipeRaw === 'phbi' ? 'phbi' : 'rutinan';
+                    const rawFoto = convertDriveImgUrl(r.c[6]?.v ? String(r.c[6].v) : '');
                     rows.push({
                         tipe,
                         kategori: (r.c[1]?.v ? String(r.c[1].v) : (tipe === 'phbi' ? 'PHBI' : 'Rutinan Mingguan')),
@@ -514,7 +522,7 @@ const validImg = rawImg.startsWith('http') ? rawImg : FALLBACK_ARTIKEL_IMGS[idx 
                         judul,
                         pemateri: (r.c[4]?.v ? String(r.c[4].v) : 'DKM Al-Barokah 09'),
                         ket: (r.c[5]?.v ? String(r.c[5].v) : ''),
-                        foto: (r.c[6]?.v ? String(r.c[6].v) : 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80')
+                        foto: rawFoto.startsWith('http') ? rawFoto : 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80'
                     });
                 });
                 if (rows.length) agendaData = rows;
