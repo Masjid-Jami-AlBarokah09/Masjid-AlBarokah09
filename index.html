@@ -324,7 +324,7 @@
         </div>
     </div>
 
-    <!-- MODAL ARTIKEL (BACKGROUND BERUBAH SESUAI TEMA JUDUL) -->
+    <!-- MODAL ARTIKEL (BACKGROUND BERUBAH SESUAI TEMA JUDUL + DUKUNGAN GAMBAR DARI CMS) -->
     <div id="artikel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) tutupModalArtikel()">
         <div class="bg-white max-w-2xl w-full rounded-xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border border-slate-200">
             <div id="ma-header" class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between transition-colors duration-500">
@@ -332,6 +332,7 @@
                 <button onclick="tutupModalArtikel()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
             </div>
             <div class="p-6 sm:p-8 overflow-y-auto space-y-4">
+                <img id="ma-img" src="" alt="Gambar Artikel" class="hidden w-full max-h-80 object-cover rounded-lg border border-slate-200" />
                 <h3 id="ma-judul" class="text-2xl font-extrabold text-slate-900 leading-snug"></h3>
                 <p id="ma-meta" class="text-xs text-slate-500 border-b border-slate-200 pb-3"></p>
                 <div id="ma-isi" class="text-sm text-slate-700 leading-relaxed space-y-3"></div>
@@ -347,6 +348,7 @@
         const WA_PANITIA_QURBAN = '6285861773945';
         const WA_ADMIN_MASJID = '6288218271505';
         const QURBAN_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQ-J2vpHGDZeM4AOThg7n9dD4dLzRmbPt29Plnu7YmkgJ-7Tb_qq8ggvmm1tYfGd90/exec';
+        const ARTIKEL_CMS_API_URL = 'https://script.google.com/macros/s/AKfycbwKpe6e7JTtc_8ghftQub4yErbz4wBsChx-QSNEIBWoEEidfD4r-EFn33xVGiTUVy2u/exec';
         const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
 
         let activeTab = 'beranda';
@@ -388,11 +390,11 @@
         let userQurbanRecord = null;
         let userNoteKey = (wa) => `albarokah_user_notes_${wa}`;
 
-        /* Default Data Artikel (Otomatis tertimpa jika tab ARTIKEL di Sheets terisi) */
+        /* Default Data Artikel (Otomatis tertimpa oleh CMS Artikel Apps Script) */
         let artikelData = [
-            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu sebagai pusat ketenangan warga RW 09.', isi: ['Allah SWT berfirman dalam QS. At-Taubah ayat 18 bahwa orang-orang yang memakmurkan masjid-masjid Allah adalah mereka yang beriman kepada Allah dan hari akhir, mendirikan sholat, serta menunaikan zakat.', 'Mari ramaikan sholat berjamaah lima waktu, kajian rutin malam Jum\'at, dan kegiatan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
-            { id: 2, tema: 'amber', kat: 'Program Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Persiapan Qurban Lebih Ringan dengan Tabungan Terencana', ringkasan: 'Simulasi setoran bulanan membantu warga merencanakan hewan qurban terbaik sejak dini.', isi: ['Ibadah qurban merupakan wujud ketakwaan dan kepedulian sosial di hari raya Idul Adha.', 'Gunakan kalkulator Tabungan Qurban di menu Layanan Umat untuk menghitung setoran bulanan Anda dan mendaftar secara otomatis ke Panitia Qurban.'] },
-            { id: 3, tema: 'teal', kat: 'Sosial Umat', tgl: 'Desember 2026', penulis: 'Seksi Pemberdayaan', judul: 'Gerakan Beras Barokah & Jum\'at Berkah Warga Cigending', ringkasan: 'Sinergi sedekah pangan untuk keluarga mustahik dan lansia di lingkungan RW 09.', isi: ['Melalui program Beras Barokah dan Jum\'at Berkah, donasi warga disalurkan rutin setiap pekan kepada keluarga yang membutuhkan dan jamaah sholat Jum\'at.'] }
+            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu sebagai pusat ketenangan warga RW 09.', gambar: '', isi: ['Allah SWT berfirman dalam QS. At-Taubah ayat 18 bahwa orang-orang yang memakmurkan masjid-masjid Allah adalah mereka yang beriman kepada Allah dan hari akhir, mendirikan sholat, serta menunaikan zakat.', 'Mari ramaikan sholat berjamaah lima waktu, kajian rutin malam Jum\'at, dan kegiatan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
+            { id: 2, tema: 'amber', kat: 'Program Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Persiapan Qurban Lebih Ringan dengan Tabungan Terencana', ringkasan: 'Simulasi setoran bulanan membantu warga merencanakan hewan qurban terbaik sejak dini.', gambar: '', isi: ['Ibadah qurban merupakan wujud ketakwaan dan kepedulian sosial di hari raya Idul Adha.', 'Gunakan kalkulator Tabungan Qurban di menu Layanan Umat untuk menghitung setoran bulanan Anda dan mendaftar secara otomatis ke Panitia Qurban.'] },
+            { id: 3, tema: 'teal', kat: 'Sosial Umat', tgl: 'Desember 2026', penulis: 'Seksi Pemberdayaan', judul: 'Gerakan Beras Barokah & Jum\'at Berkah Warga Cigending', ringkasan: 'Sinergi sedekah pangan untuk keluarga mustahik dan lansia di lingkungan RW 09.', gambar: '', isi: ['Melalui program Beras Barokah dan Jum\'at Berkah, donasi warga disalurkan rutin setiap pekan kepada keluarga yang membutuhkan dan jamaah sholat Jum\'at.'] }
         ];
 
         /* Default Data Kajian & Agenda (Otomatis tertimpa jika tab KAJIAN di Sheets terisi) */
@@ -426,7 +428,7 @@
             ]
         };
 
-        /* ===== PARSER GOOGLE SHEETS DINAMIS (ARTIKEL, KAJIAN, PENGATURAN) ===== */
+        /* ===== PARSER GOOGLE SHEETS & CMS ARTIKEL APPS SCRIPT ===== */
         async function fetchSheetTab(sheetName) {
             const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
             const txt = await (await fetch(url)).text();
@@ -444,26 +446,39 @@
                 });
             } catch (e) {}
 
-            // 2. Load tab ARTIKEL (dengan kolom Tema_BG)
+            // 2. Load CMS ARTIKEL dari Google Apps Script Web App
             try {
-                const json = await fetchSheetTab('ARTIKEL');
-                const rows = [];
-                (json.table.rows || []).forEach((r, idx) => {
-                    const kat = (r.c[0]?.v ? String(r.c[0].v) : '').trim();
-                    const judul = (r.c[3]?.v ? String(r.c[3].v) : '').trim();
-                    if (!judul || judul.toLowerCase() === 'judul') return;
-                    const tgl = (r.c[1]?.f || r.c[1]?.v || 'Terbaru');
-                    const penulis = (r.c[2]?.v ? String(r.c[2].v) : 'DKM Al-Barokah 09');
-                    const ringkasan = (r.c[4]?.v ? String(r.c[4].v) : '');
-                    const isiRaw = (r.c[5]?.v ? String(r.c[5].v) : ringkasan);
-                    const temaRaw = (r.c[6]?.v ? String(r.c[6].v) : 'emerald').trim().toLowerCase();
-                    const tema = bgThemeMap[temaRaw] ? temaRaw : 'emerald';
-                    rows.push({
-                        id: idx + 1, kat: kat || 'Informasi', tgl: String(tgl), penulis, judul, ringkasan,
-                        isi: isiRaw.split(/\n+/).filter(Boolean), tema
-                    });
-                });
-                if (rows.length) artikelData = rows;
+                const res = await fetch(ARTIKEL_CMS_API_URL);
+                if (res.ok) {
+                    const cmsData = await res.json();
+                    const temaList = ['emerald', 'amber', 'teal', 'indigo', 'slate'];
+                    if (Array.isArray(cmsData) && cmsData.length > 0) {
+                        artikelData = cmsData.map((item, idx) => {
+                            const kat = String(item['Kategori'] || 'Informasi').trim();
+                            const katLower = kat.toLowerCase();
+                            let tema = temaList[idx % temaList.length];
+                            if (katLower.includes('pengumuman')) tema = 'emerald';
+                            else if (katLower.includes('kajian')) tema = 'teal';
+                            else if (katLower.includes('kegiatan')) tema = 'amber';
+                            else if (katLower.includes('laporan')) tema = 'indigo';
+
+                            const rawImg = String(item['Link Gambar'] || '').trim();
+                            const validImg = rawImg.startsWith('http') ? rawImg : '';
+                            const isiRaw = String(item['Isi Artikel'] || item['Ringkasan'] || '');
+                            return {
+                                id: item['ID'] || (idx + 1),
+                                kat,
+                                tgl: String(item['Tanggal'] || 'Terbaru'),
+                                penulis: 'DKM Al-Barokah 09',
+                                judul: String(item['Judul'] || 'Artikel Masjid'),
+                                ringkasan: String(item['Ringkasan'] || ''),
+                                gambar: validImg,
+                                isi: isiRaw.split(/\n+/).filter(Boolean),
+                                tema
+                            };
+                        });
+                    }
+                }
             } catch (e) {}
 
             // 3. Load tab KAJIAN (Rutinan & PHBI)
@@ -755,7 +770,7 @@
                         </div>
                     </section>
 
-                    <!-- ARTIKEL & INFORMASI (TIAP JUDUL BEDA BACKGROUND/TEMA) -->
+                    <!-- ARTIKEL & INFORMASI (TERHUBUNG KE CMS ARTIKEL + GAMBAR DARI GOOGLE DRIVE) -->
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                             <div class="lg:col-span-8 space-y-6 reveal">
@@ -770,21 +785,24 @@
                                     ${artikelData.map((a, idx) => {
                                         const theme = bgThemeMap[a.tema] || bgThemeMap.emerald;
                                         return `
-                                        <article class="bg-white/95 p-6 rounded-xl border border-slate-200/80 ${theme.cardAccent} shadow-2xs hover:shadow-md transition-all reveal reveal-delay-${(idx % 3) + 1}">
-                                            <div class="flex flex-wrap items-center gap-2.5 text-xs mb-2.5">
-                                                <span class="px-2.5 py-0.5 rounded font-bold border ${theme.badge}">${a.kat}</span>
-                                                <span class="text-slate-400">•</span>
-                                                <span class="text-slate-500 font-medium">${a.tgl}</span>
-                                                <span class="text-slate-400">•</span>
-                                                <span class="text-slate-500 font-medium">Oleh ${a.penulis}</span>
-                                            </div>
-                                            <h3 class="font-bold text-xl text-slate-900 leading-snug hover:text-emerald-700 cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3>
-                                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">${a.ringkasan}</p>
-                                            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                                                <button onclick="bukaModalArtikel(${a.id})" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline nav-wiggle">
-                                                    <span>Baca Selengkapnya</span><span aria-hidden="true">→</span>
-                                                </button>
-                                                <button onclick="setBodyTheme('${a.tema}'); toast('Tema background: ${a.tema}')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Terapkan Tema</button>
+                                        <article class="bg-white/95 rounded-xl border border-slate-200/80 ${theme.cardAccent} shadow-2xs hover:shadow-md transition-all overflow-hidden reveal reveal-delay-${(idx % 3) + 1}">
+                                            ${a.gambar ? `<div class="h-52 bg-slate-100 overflow-hidden cursor-pointer" onclick="bukaModalArtikel(${a.id})"><img src="${a.gambar}" alt="${a.judul}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" /></div>` : ''}
+                                            <div class="p-6">
+                                                <div class="flex flex-wrap items-center gap-2.5 text-xs mb-2.5">
+                                                    <span class="px-2.5 py-0.5 rounded font-bold border ${theme.badge}">${a.kat}</span>
+                                                    <span class="text-slate-400">•</span>
+                                                    <span class="text-slate-500 font-medium">${a.tgl}</span>
+                                                    <span class="text-slate-400">•</span>
+                                                    <span class="text-slate-500 font-medium">Oleh ${a.penulis}</span>
+                                                </div>
+                                                <h3 class="font-bold text-xl text-slate-900 leading-snug hover:text-emerald-700 cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3>
+                                                <p class="text-sm text-slate-600 mt-2 leading-relaxed">${a.ringkasan}</p>
+                                                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
+                                                    <button onclick="bukaModalArtikel(${a.id})" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline nav-wiggle">
+                                                        <span>Baca Selengkapnya</span><span aria-hidden="true">→</span>
+                                                    </button>
+                                                    <button onclick="setBodyTheme('${a.tema}'); toast('Tema background: ${a.tema}')" class="text-[11px] font-semibold text-slate-500 hover:text-slate-900">Terapkan Tema</button>
+                                                </div>
                                             </div>
                                         </article>`;
                                     }).join('')}
@@ -1076,6 +1094,16 @@
             document.getElementById('ma-kat').textContent = a.kat;
             document.getElementById('ma-judul').textContent = a.judul;
             document.getElementById('ma-meta').textContent = `${a.penulis} • ${a.tgl}`;
+            const maImg = document.getElementById('ma-img');
+            if (maImg) {
+                if (a.gambar) {
+                    maImg.src = a.gambar;
+                    maImg.classList.remove('hidden');
+                } else {
+                    maImg.src = '';
+                    maImg.classList.add('hidden');
+                }
+            }
             document.getElementById('ma-isi').innerHTML = a.isi.map(p => `<p>${p}</p>`).join('');
             document.getElementById('artikel-modal').classList.remove('hidden');
         }
