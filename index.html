@@ -19,7 +19,6 @@
         }
     </script>
     <style>
-        /* Background dinamis dengan transisi halus tiap judul */
         body {
             background-color: #F8FAF9;
             background-image:
@@ -32,7 +31,6 @@
             scroll-behavior: smooth;
             transition: background-color 0.6s ease, background-image 0.6s ease;
         }
-        /* Tema Background per Judul Artikel & Informasi */
         body.bg-theme-emerald {
             background-color: #F2FAF6;
             background-image: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(5, 150, 105, 0.1) 0%, transparent 45%);
@@ -363,15 +361,41 @@
             'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80'
         ];
 
-        // Konverter otomatis link share Google Drive -> direct image link
+        function pickField(obj, keys, fallback = '') {
+            for (const k of keys) {
+                if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+                    return obj[k];
+                }
+            }
+            return fallback;
+        }
+
+        function formatTanggalId(val) {
+            const raw = String(val || '').trim();
+            if (!raw) return 'Terbaru';
+            const d = new Date(raw);
+            if (Number.isNaN(d.getTime())) return raw;
+            return d.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
         function convertDriveImgUrl(url) {
-            let clean = String(url || '').trim();
+            const clean = String(url || '').trim();
             if (!clean) return '';
             const driveMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
             if (clean.includes('drive.google.com') && driveMatch && driveMatch[1]) {
                 return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
             }
             return clean;
+        }
+
+        function handleImgFallback(imgEl, fallbackUrl) {
+            if (!imgEl || imgEl.dataset.fallbackApplied) return;
+            imgEl.dataset.fallbackApplied = '1';
+            imgEl.src = fallbackUrl;
         }
 
         let activeTab = 'beranda';
@@ -411,14 +435,12 @@
         let userQurbanRecord = null;
         let userNoteKey = (wa) => `albarokah_user_notes_${wa}`;
 
-        /* Default Data Artikel (lengkap dengan gambar) */
         let artikelData = [
             { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu sebagai pusat ketenangan warga RW 09.', gambar: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', isi: ['Allah SWT berfirman dalam QS. At-Taubah ayat 18 bahwa orang-orang yang memakmurkan masjid-masjid Allah adalah mereka yang beriman kepada Allah dan hari akhir, mendirikan sholat, serta menunaikan zakat.', 'Mari ramaikan sholat berjamaah lima waktu, kajian rutin malam Jum\'at, dan kegiatan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
             { id: 2, tema: 'amber', kat: 'Program Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Persiapan Qurban Lebih Ringan dengan Tabungan Terencana', ringkasan: 'Simulasi setoran bulanan membantu warga merencanakan hewan qurban terbaik sejak dini.', gambar: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80', isi: ['Ibadah qurban merupakan wujud ketakwaan dan kepedulian sosial di hari raya Idul Adha.', 'Gunakan kalkulator Tabungan Qurban di menu Layanan Umat untuk menghitung setoran bulanan Anda dan mendaftar secara otomatis ke Panitia Qurban.'] },
             { id: 3, tema: 'teal', kat: 'Sosial Umat', tgl: 'Desember 2026', penulis: 'Seksi Pemberdayaan', judul: 'Gerakan Beras Barokah & Jum\'at Berkah Warga Cigending', ringkasan: 'Sinergi sedekah pangan untuk keluarga mustahik dan lansia di lingkungan RW 09.', gambar: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80', isi: ['Melalui program Beras Barokah dan Jum\'at Berkah, donasi warga disalurkan rutin setiap pekan kepada keluarga yang membutuhkan dan jamaah sholat Jum\'at.'] }
         ];
 
-        /* Default Data Kajian & Agenda */
         let agendaData = [
             { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Setiap Rabu • 13.00 WIB', judul: 'Kajian Tahsin Al-Qur\'an', pemateri: 'Siti Parlina, S.Pd', ket: 'Perbaikan bacaan tajwid, makharijul huruf, dan talaqqi Al-Fatihah serta Juz Amma.', foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80' },
             { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Malam Jum\'at • Ba\'da Maghrib', judul: 'Pengajian Yasin & Kajian Malam Jum\'at', pemateri: 'Seksi Dakwah DKM', ket: 'Pembacaan Surah Yasin, dzikir bersama, dan tausiyah rutin setiap malam Jum\'at.', foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80' },
@@ -456,7 +478,6 @@
         }
 
         async function loadDynamicContent() {
-            // 1. Load tab PENGATURAN
             try {
                 const json = await fetchSheetTab('PENGATURAN');
                 (json.table.rows || []).forEach(r => {
@@ -466,17 +487,24 @@
                 });
             } catch (e) {}
 
-            // 2. Load CMS ARTIKEL dari Google Apps Script Web App
             try {
                 const res = await fetch(ARTIKEL_CMS_API_URL);
                 if (res.ok) {
-                    const cmsData = await res.json();
+                    const rawJson = await res.json();
+                    const cmsData = Array.isArray(rawJson)
+                        ? rawJson
+                        : (rawJson?.data || rawJson?.items || rawJson?.articles || []);
                     const temaList = ['emerald', 'amber', 'teal', 'indigo', 'slate'];
+
                     if (Array.isArray(cmsData) && cmsData.length > 0) {
                         const mapped = cmsData
-                            .filter(item => item && (item['Judul'] || item['judul']))
                             .map((item, idx) => {
-                                const kat = String(item['Kategori'] || item['kategori'] || 'Informasi').trim();
+                                if (!item || typeof item !== 'object') return null;
+
+                                const judul = String(pickField(item, ['Judul', 'judul', 'title', 'Title'])).trim();
+                                if (!judul) return null;
+
+                                const kat = String(pickField(item, ['Kategori', 'kategori', 'category', 'Category'], 'Informasi')).trim();
                                 const katLower = kat.toLowerCase();
                                 let tema = temaList[idx % temaList.length];
                                 if (katLower.includes('pengumuman')) tema = 'emerald';
@@ -484,27 +512,38 @@
                                 else if (katLower.includes('kegiatan')) tema = 'amber';
                                 else if (katLower.includes('laporan')) tema = 'indigo';
 
-                                const rawImg = convertDriveImgUrl(item['Link Gambar'] || item['gambar'] || '');
-                                const validImg = rawImg.startsWith('http') ? rawImg : FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
-                                const isiRaw = String(item['Isi Artikel'] || item['isi'] || item['Ringkasan'] || '');
+                                const rawImgSource = pickField(item, [
+                                    'Link Gambar', 'link_gambar', 'linkGambar',
+                                    'Gambar', 'gambar', 'Foto', 'foto', 'image', 'Image', 'url', 'URL'
+                                ]);
+                                const rawImg = convertDriveImgUrl(rawImgSource);
+                                const validImg = rawImg.startsWith('http')
+                                    ? rawImg
+                                    : FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+
+                                const tglRaw = pickField(item, ['Tanggal', 'tanggal', 'date', 'Date', 'createdAt']);
+                                const isiRaw = String(pickField(item, [
+                                    'Isi Artikel', 'isi_artikel', 'isiArtikel', 'isi', 'konten', 'Ringkasan', 'ringkasan'
+                                ]));
+
                                 return {
-                                    id: item['ID'] || (idx + 1),
+                                    id: pickField(item, ['ID', 'id'], idx + 1),
                                     kat,
-                                    tgl: String(item['Tanggal'] || item['tanggal'] || 'Terbaru'),
-                                    penulis: 'DKM Al-Barokah 09',
-                                    judul: String(item['Judul'] || item['judul'] || 'Artikel Masjid'),
-                                    ringkasan: String(item['Ringkasan'] || item['ringkasan'] || ''),
+                                    tgl: formatTanggalId(tglRaw),
+                                    penulis: String(pickField(item, ['Penulis', 'penulis', 'author'], 'DKM Al-Barokah 09')).trim(),
+                                    judul,
+                                    ringkasan: String(pickField(item, ['Ringkasan', 'ringkasan', 'excerpt', 'summary'], '')).trim(),
                                     gambar: validImg,
-                                    isi: isiRaw.split(/\n+/).filter(Boolean),
+                                    isi: isiRaw.split(/\n+/).map(s => s.trim()).filter(Boolean),
                                     tema
                                 };
-                            });
+                            })
+                            .filter(Boolean);
                         if (mapped.length > 0) artikelData = mapped;
                     }
                 }
             } catch (e) {}
 
-            // 3. Load tab KAJIAN (dengan filter pengaman agar angka kas tidak masuk)
             try {
                 const json = await fetchSheetTab('KAJIAN');
                 const rows = [];
@@ -653,10 +692,11 @@
         function renderAgendaCard(a, idx = 0) {
             const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
             const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
+            const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
             return `
                 <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all reveal reveal-delay-${(idx % 3) + 1} flex flex-col">
                     <div class="relative h-48 bg-slate-200 overflow-hidden">
-                        <img src="${a.foto}" alt="${a.judul}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <img src="${a.foto}" alt="${a.judul}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
                     </div>
                     <div class="p-6 flex-grow flex flex-col justify-between">
@@ -759,7 +799,6 @@
                         </div>
                     </section>
 
-                    <!-- AGENDA & KEGIATAN (SUBJUDUL DINAMIS DARI SHEETS) -->
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
                         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
                             <div>
@@ -773,13 +812,14 @@
                             </div>
                         </div>
                         <div id="agenda-slider" class="agenda-scroll flex gap-5 overflow-x-auto no-scrollbar pb-2">
-                            ${agendaData.map(a => {
+                            ${agendaData.map((a, idx) => {
                                 const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
                                 const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
+                                const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
                                 return `
                                 <div class="agenda-card min-w-[290px] sm:min-w-[330px] max-w-[330px] bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all shrink-0 flex flex-col">
                                     <div class="relative h-44 bg-slate-200 overflow-hidden">
-                                        <img src="${a.foto}" alt="${a.judul}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                        <img src="${a.foto}" alt="${a.judul}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
                                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
                                     </div>
                                     <div class="p-5 flex-grow flex flex-col justify-between">
@@ -795,7 +835,6 @@
                         </div>
                     </section>
 
-                    <!-- ARTIKEL & INFORMASI (TAMPILAN SERAGAM DENGAN PROGRAM & KEGIATAN) -->
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                             <div class="lg:col-span-8 space-y-6 reveal">
@@ -809,11 +848,12 @@
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     ${artikelData.map((a, idx) => {
                                         const theme = bgThemeMap[a.tema] || bgThemeMap.emerald;
-                                        const imgUrl = a.gambar || FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                        const fallbackUrl = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                        const imgUrl = a.gambar || fallbackUrl;
                                         return `
                                         <article class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col reveal reveal-delay-${(idx % 3) + 1}">
                                             <div class="relative h-48 bg-slate-200 overflow-hidden cursor-pointer" onclick="bukaModalArtikel(${a.id})">
-                                                <img src="${imgUrl}" alt="${a.judul}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                                <img src="${imgUrl}" alt="${a.judul}" onerror="handleImgFallback(this, '${fallbackUrl}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
                                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${theme.header} text-white text-[11px] font-bold shadow">${a.kat}</span>
                                             </div>
                                             <div class="p-5 flex-grow flex flex-col justify-between">
@@ -1156,6 +1196,10 @@
             document.getElementById('ma-meta').textContent = `${a.penulis} • ${a.tgl}`;
             const maImg = document.getElementById('ma-img');
             if (maImg) {
+                const idx = artikelData.findIndex(x => x.id === id);
+                const fallbackUrl = FALLBACK_ARTIKEL_IMGS[Math.max(0, idx) % FALLBACK_ARTIKEL_IMGS.length];
+                delete maImg.dataset.fallbackApplied;
+                maImg.onerror = () => handleImgFallback(maImg, fallbackUrl);
                 if (a.gambar) {
                     maImg.src = a.gambar;
                     maImg.classList.remove('hidden');
