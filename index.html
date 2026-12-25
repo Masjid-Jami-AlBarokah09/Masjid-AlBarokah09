@@ -126,6 +126,35 @@
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.18);
         }
+
+        /* Jadwal Imsakiyah Panel */
+        .imsakiyah-panel {
+            background: linear-gradient(145deg, #064e3b 0%, #065f46 55%, #0f766e 100%);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 20px 38px -16px rgba(6, 78, 59, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        .imsakiyah-panel::before {
+            content: "";
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.2), transparent 70%);
+            pointer-events: none;
+        }
+        .imsakiyah-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+        }
+        .imsakiyah-card-active {
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid rgba(252, 211, 77, 0.8);
+            box-shadow: 0 0 0 1px rgba(252, 211, 77, 0.25);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
@@ -458,16 +487,24 @@
             if (queue.length > 0) {
                 const nextUrl = queue.shift();
                 imgEl.dataset.fallbacks = JSON.stringify(queue);
-                console.warn('[CMS Img] Coba alternatif:', nextUrl, '| Judul:', imgEl.alt);
                 imgEl.src = nextUrl;
                 return;
             }
 
             if (!imgEl.dataset.fallbackApplied && fallbackUrl && imgEl.src !== fallbackUrl) {
                 imgEl.dataset.fallbackApplied = '1';
-                console.warn('[CMS Img] Pakai fallback akhir:', imgEl.alt, '| Src awal:', imgEl.dataset.rawSrc || imgEl.src);
                 imgEl.src = fallbackUrl;
             }
+        }
+
+        function getSahurTime(imsakStr) {
+            const parts = String(imsakStr || '04:05').split(':').map(Number);
+            if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return '03:05';
+            let totalMin = parts[0] * 60 + parts[1] - 60;
+            if (totalMin < 0) totalMin += 1440;
+            const h = String(Math.floor(totalMin / 60)).padStart(2, '0');
+            const m = String(totalMin % 60).padStart(2, '0');
+            return `${h}:${m}`;
         }
 
         let activeTab = 'beranda';
@@ -750,9 +787,14 @@
 
         function getNextPrayerInfo() {
             const now = new Date(), curMin = now.getHours() * 60 + now.getMinutes();
+            const sahurTime = getSahurTime(jadwalSholat.Imsak);
             const list = [
-                { key: 'Fajr', label: 'Subuh', time: jadwalSholat.Fajr }, { key: 'Dhuhr', label: 'Dzuhur', time: jadwalSholat.Dhuhr },
-                { key: 'Asr', label: 'Ashar', time: jadwalSholat.Asr }, { key: 'Maghrib', label: 'Maghrib', time: jadwalSholat.Maghrib },
+                { key: 'Sahur', label: 'Sahur', time: sahurTime },
+                { key: 'Imsak', label: 'Imsak', time: jadwalSholat.Imsak },
+                { key: 'Fajr', label: 'Subuh', time: jadwalSholat.Fajr },
+                { key: 'Dhuhr', label: 'Dzuhur', time: jadwalSholat.Dhuhr },
+                { key: 'Asr', label: 'Ashar', time: jadwalSholat.Asr },
+                { key: 'Maghrib', label: 'Maghrib', time: jadwalSholat.Maghrib },
                 { key: 'Isha', label: 'Isya', time: jadwalSholat.Isha }
             ];
             for (const p of list) {
@@ -762,7 +804,7 @@
                     return { key: p.key, label: p.label, time: p.time, countdown: diff >= 60 ? `${Math.floor(diff/60)} jam ${diff%60} mnt lagi` : `${diff} menit lagi` };
                 }
             }
-            return { key: 'Fajr', label: 'Subuh (Besok)', time: jadwalSholat.Fajr, countdown: 'Menjelang fajar' };
+            return { key: 'Sahur', label: 'Sahur (Besok)', time: sahurTime, countdown: 'Menjelang sahur' };
         }
 
         function renderAgendaCard(a, idx = 0) {
@@ -795,10 +837,15 @@
             const main = document.getElementById('app-main');
             if (activeTab === 'beranda') {
                 const nextP = getNextPrayerInfo();
+                const sahurTime = getSahurTime(jadwalSholat.Imsak);
                 const prayerCards = [
-                    { k: 'Imsak', n: 'Imsak', t: jadwalSholat.Imsak }, { k: 'Fajr', n: 'Subuh', t: jadwalSholat.Fajr },
-                    { k: 'Dhuhr', n: 'Dzuhur', t: jadwalSholat.Dhuhr }, { k: 'Asr', n: 'Ashar', t: jadwalSholat.Asr },
-                    { k: 'Maghrib', n: 'Maghrib', t: jadwalSholat.Maghrib }, { k: 'Isha', n: 'Isya', t: jadwalSholat.Isha }
+                    { k: 'Sahur', n: 'Sahur', t: sahurTime, note: '±60 mnt sblm Imsak' },
+                    { k: 'Imsak', n: 'Imsak', t: jadwalSholat.Imsak, note: 'Batas akhir makan' },
+                    { k: 'Fajr', n: 'Subuh', t: jadwalSholat.Fajr, note: 'Adzan Subuh' },
+                    { k: 'Dhuhr', n: 'Dzuhur', t: jadwalSholat.Dhuhr, note: 'Adzan Dzuhur' },
+                    { k: 'Asr', n: 'Ashar', t: jadwalSholat.Asr, note: 'Adzan Ashar' },
+                    { k: 'Maghrib', n: 'Maghrib', t: jadwalSholat.Maghrib, note: 'Buka puasa' },
+                    { k: 'Isha', n: 'Isya', t: jadwalSholat.Isha, note: 'Adzan Isya' }
                 ];
 
                 main.innerHTML = `
@@ -868,11 +915,6 @@
                                 <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
                                 <span class="text-slate-300 hidden sm:inline">|</span>
                                 <span class="font-semibold text-slate-700">WIB: <b id="live-clock" class="font-mono">00:00:00</b></span>
-                                <span class="text-slate-300 hidden sm:inline">|</span>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-                                    <span>🌙 Ramadhan 1448 H:</span>
-                                    <span id="ramadhan-countdown" class="font-mono">-- Hr -- Jm -- Mnt -- Dtk</span>
-                                </span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span id="date-today-label" class="text-slate-600 font-medium">Hari Ini</span>
@@ -883,17 +925,32 @@
                     </section>
 
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 reveal">
-                        <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
-                            <div>
-                                <h2 class="text-2xl font-extrabold text-slate-900">Jadwal Sholat Kota Bandung</h2>
-                                <p class="text-sm text-slate-600 mt-1">Adzan berikutnya: <b class="text-emerald-700">${nextP.label} (${nextP.time})</b> — ${nextP.countdown}</p>
+                        <div class="imsakiyah-panel rounded-2xl p-6 sm:p-8 text-white">
+                            <div class="relative z-10 flex flex-wrap items-end justify-between gap-4 mb-6">
+                                <div>
+                                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amber-300/35 text-amber-200 text-[11px] font-bold uppercase tracking-wider">
+                                        🌙 Panduan Waktu Ibadah
+                                    </span>
+                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Jadwal Imsakiyah Kota Bandung</h2>
+                                    <p class="text-xs sm:text-sm text-emerald-100/85 mt-1">
+                                        Waktu berikutnya: <b class="text-amber-200">${nextP.label} (${nextP.time})</b> — ${nextP.countdown}
+                                    </p>
+                                </div>
+                                <div class="text-xs text-emerald-100/80 font-medium">
+                                    Metode Kemenag RI • Cigending
+                                </div>
                             </div>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                            ${prayerCards.map(p => {
-                                const isNext = p.k === nextP.key;
-                                return `<div class="p-4 rounded-xl border text-center shadow-2xs ${isNext ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200/80'}"><span class="text-xs font-bold uppercase ${isNext ? 'text-emerald-100' : 'text-slate-500'}">${p.n}</span><div class="text-2xl font-extrabold font-mono mt-1">${p.t}</div></div>`;
-                            }).join('')}
+                            <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                                ${prayerCards.map(p => {
+                                    const isNext = p.k === nextP.key;
+                                    return `
+                                        <div class="p-4 rounded-xl text-center transition-all ${isNext ? 'imsakiyah-card-active text-white' : 'imsakiyah-card text-emerald-50'}">
+                                            <span class="text-[11px] font-bold uppercase tracking-wider ${isNext ? 'text-amber-200' : 'text-emerald-200/80'}">${p.n}</span>
+                                            <div class="text-2xl font-extrabold font-mono mt-1 ${isNext ? 'text-amber-200' : 'text-white'}">${p.t}</div>
+                                            <span class="block text-[10px] text-emerald-100/75 mt-1">${p.note}</span>
+                                        </div>`;
+                                }).join('')}
+                            </div>
                         </div>
                     </section>
 
@@ -1361,12 +1418,6 @@
             const minutes = Math.floor((diff / 60000) % 60);
             const seconds = Math.floor((diff / 1000) % 60);
             const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
-
-            const cd = document.getElementById('ramadhan-countdown');
-            if (cd) {
-                if (diff <= 0) cd.textContent = 'Marhaban Ya Ramadhan 1448 H!';
-                else cd.textContent = `${days} Hr ${pad(hours)} Jm ${pad(minutes)} Mnt ${pad(seconds)} Dtk`;
-            }
 
             const heroDays = document.getElementById('rc-hero-days');
             if (heroDays) {
