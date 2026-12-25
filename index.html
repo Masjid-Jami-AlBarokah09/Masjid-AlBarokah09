@@ -156,48 +156,92 @@
             box-shadow: 0 0 0 1px rgba(252, 211, 77, 0.25);
         }
 
-        /* Flipbook Clock */
+        /* Split-Flap Flipbook Clock */
         .flip-unit {
             position: relative;
-            width: 44px;
-            height: 46px;
+            width: 52px;
+            height: 58px;
             border-radius: 10px;
-            background: rgba(2, 44, 34, 0.72);
+            background: #022c22;
             border: 1px solid rgba(252, 211, 77, 0.45);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.25);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            perspective: 260px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+            perspective: 420px;
+            user-select: none;
         }
+        .flip-unit::before,
         .flip-unit::after {
             content: "";
             position: absolute;
+            top: 50%;
+            width: 5px;
+            height: 9px;
+            margin-top: -4.5px;
+            background: #011b15;
+            z-index: 20;
+            border-radius: 2px;
+        }
+        .flip-unit::before { left: 0; border-radius: 0 4px 4px 0; }
+        .flip-unit::after  { right: 0; border-radius: 4px 0 0 4px; }
+
+        .flip-half {
+            position: absolute;
             left: 0;
             right: 0;
-            top: 50%;
-            height: 1px;
-            background: rgba(0, 0, 0, 0.45);
-            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
-            pointer-events: none;
-        }
-        .flip-num {
+            height: 50%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 1.15rem;
+            font-size: 1.5rem;
             font-weight: 800;
             color: #fde68a;
-            line-height: 1;
-            transform-origin: center;
+            line-height: 58px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
         }
-        @keyframes flipTick {
-            0% { transform: rotateX(0deg); opacity: 1; }
-            45% { transform: rotateX(-82deg); opacity: 0.35; }
-            55% { transform: rotateX(82deg); opacity: 0.35; }
-            100% { transform: rotateX(0deg); opacity: 1; }
+        .flip-top,
+        .flip-leaf-top {
+            top: 0;
+            align-items: flex-end;
+            background: linear-gradient(180deg, #064e3b 0%, #033529 100%);
+            border-top-left-radius: 9px;
+            border-top-right-radius: 9px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.55);
         }
-        .flip-unit.is-flipping .flip-num {
-            animation: flipTick 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        .flip-bottom,
+        .flip-leaf-bottom {
+            bottom: 0;
+            align-items: flex-start;
+            background: linear-gradient(180deg, #022c22 0%, #064e3b 100%);
+            border-bottom-left-radius: 9px;
+            border-bottom-right-radius: 9px;
+        }
+        .flip-bottom span,
+        .flip-leaf-bottom span {
+            transform: translateY(-50%);
+        }
+        .flip-leaf-top {
+            z-index: 10;
+            transform-origin: bottom center;
+        }
+        .flip-leaf-bottom {
+            z-index: 9;
+            transform-origin: top center;
+            transform: rotateX(90deg);
+        }
+        .flip-unit.is-flipping .flip-leaf-top {
+            animation: flipDownTop 0.28s ease-in forwards;
+        }
+        .flip-unit.is-flipping .flip-leaf-bottom {
+            animation: flipDownBottom 0.28s 0.28s ease-out forwards;
+        }
+        @keyframes flipDownTop {
+            0%   { transform: rotateX(0deg); filter: brightness(1); }
+            100% { transform: rotateX(-90deg); filter: brightness(0.55); }
+        }
+        @keyframes flipDownBottom {
+            0%   { transform: rotateX(90deg); filter: brightness(0.65); }
+            100% { transform: rotateX(0deg); filter: brightness(1); }
         }
     </style>
 </head>
@@ -557,9 +601,8 @@
         let isArtikelFullscreen = false;
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
-        let hijriDateStr = '10 Rajab 1448 H';
+        let hijriDateStr = '16 Rajab 1448 H';
         let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
-        let lastFlipValues = { hh: null, mm: null, ss: null };
 
         let siteConfig = {
             subjudul_kegiatan: 'Rutinan Mingguan & PHBI',
@@ -822,7 +865,6 @@
             if (layananSub) activeLayanan = layananSub;
             if (agendaFilter) activeAgendaFilter = agendaFilter;
             setBodyTheme(null);
-            lastFlipValues = { hh: null, mm: null, ss: null };
             ['beranda', 'agenda', 'layanan', 'kas', 'profil'].forEach(t => {
                 const d = document.getElementById(`nav-${t}`);
                 if (d) d.className = t === tab ? 'nav-link nav-wiggle nav-link-active inline-flex items-center gap-1' : 'nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1';
@@ -882,6 +924,12 @@
         function renderView() {
             const main = document.getElementById('app-main');
             if (activeTab === 'beranda') {
+                const nowInit = new Date();
+                const initHH = String(nowInit.getHours()).padStart(2, '0');
+                const initMM = String(nowInit.getMinutes()).padStart(2, '0');
+                const initSS = String(nowInit.getSeconds()).padStart(2, '0');
+                const initDateStr = nowInit.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
                 const nextP = getNextPrayerInfo();
                 const sahurTime = getSahurTime(jadwalSholat.Imsak);
                 const prayerCards = [
@@ -976,15 +1024,24 @@
                                 </div>
                                 <div class="flex flex-wrap items-center gap-4">
                                     <div class="flex items-center gap-1.5" aria-label="Jam WIB Flipbook">
-                                        <div class="flip-unit" id="flip-hh"><span class="flip-num" id="flip-hh-val">--</span></div>
-                                        <span class="text-amber-200 font-extrabold font-mono text-lg">:</span>
-                                        <div class="flip-unit" id="flip-mm"><span class="flip-num" id="flip-mm-val">--</span></div>
-                                        <span class="text-amber-200 font-extrabold font-mono text-lg">:</span>
-                                        <div class="flip-unit" id="flip-ss"><span class="flip-num" id="flip-ss-val">--</span></div>
+                                        <div class="flip-unit" id="flip-hh" data-val="${initHH}">
+                                            <div class="flip-half flip-top"><span>${initHH}</span></div>
+                                            <div class="flip-half flip-bottom"><span>${initHH}</span></div>
+                                        </div>
+                                        <span class="text-amber-200 font-extrabold font-mono text-xl">:</span>
+                                        <div class="flip-unit" id="flip-mm" data-val="${initMM}">
+                                            <div class="flip-half flip-top"><span>${initMM}</span></div>
+                                            <div class="flip-half flip-bottom"><span>${initMM}</span></div>
+                                        </div>
+                                        <span class="text-amber-200 font-extrabold font-mono text-xl">:</span>
+                                        <div class="flip-unit" id="flip-ss" data-val="${initSS}">
+                                            <div class="flip-half flip-top"><span>${initSS}</span></div>
+                                            <div class="flip-half flip-bottom"><span>${initSS}</span></div>
+                                        </div>
                                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-200/90 ml-1">WIB</span>
                                     </div>
                                     <div class="text-left lg:text-right border-l border-white/15 pl-4">
-                                        <div id="date-today-label" class="text-xs sm:text-sm font-semibold text-white">Hari Ini</div>
+                                        <div id="date-today-label" class="text-xs sm:text-sm font-semibold text-white">${initDateStr}</div>
                                         <div id="hijri-bottom-badge" class="text-xs font-bold text-amber-200 mt-0.5">${hijriDateStr}</div>
                                     </div>
                                 </div>
@@ -1295,7 +1352,7 @@
                     </div>`;
             }
             lucide.createIcons();
-            updateLiveClock();
+            updateLiveClock(false);
             initScrollReveal();
         }
 
@@ -1454,31 +1511,70 @@
                 const cw = wRes.current_weather;
                 const lbl = cw.weathercode === 0 ? '☀️ Cerah' : cw.weathercode <= 3 ? '⛅ Cerah Berawan' : cw.weathercode >= 51 ? '🌧️ Hujan' : '🌤️ Berawan';
                 weatherCigendingStr = `${lbl} • Cigending, Bandung (${cw.temperature}°C)`;
-                if (activeTab === 'beranda') renderView();
+                if (activeTab === 'beranda') {
+                    renderView();
+                    updateLiveClock(false);
+                }
             } catch (e) {}
         }
-        function triggerFlipUnit(unitId, valId, nextVal) {
+        function setFlipUnit(unitId, nextVal, animate = true) {
             const unit = document.getElementById(unitId);
-            const valEl = document.getElementById(valId);
-            if (!unit || !valEl) return;
-            if (valEl.textContent !== nextVal) {
-                valEl.textContent = nextVal;
+            if (!unit) return;
+            const prevVal = unit.dataset.val;
+
+            if (!prevVal || prevVal === '--') {
+                unit.dataset.val = nextVal;
                 unit.classList.remove('is-flipping');
-                void unit.offsetWidth;
-                unit.classList.add('is-flipping');
+                unit.innerHTML = `
+                    <div class="flip-half flip-top"><span>${nextVal}</span></div>
+                    <div class="flip-half flip-bottom"><span>${nextVal}</span></div>
+                `;
+                return;
             }
+            if (prevVal === nextVal) return;
+
+            unit.dataset.val = nextVal;
+            if (!animate) {
+                unit.classList.remove('is-flipping');
+                unit.innerHTML = `
+                    <div class="flip-half flip-top"><span>${nextVal}</span></div>
+                    <div class="flip-half flip-bottom"><span>${nextVal}</span></div>
+                `;
+                return;
+            }
+
+            unit.classList.remove('is-flipping');
+            unit.innerHTML = `
+                <div class="flip-half flip-top"><span>${nextVal}</span></div>
+                <div class="flip-half flip-bottom"><span>${prevVal}</span></div>
+                <div class="flip-half flip-leaf-top"><span>${prevVal}</span></div>
+                <div class="flip-half flip-leaf-bottom"><span>${nextVal}</span></div>
+            `;
+            void unit.offsetWidth;
+            unit.classList.add('is-flipping');
+            setTimeout(() => {
+                if (unit.dataset.val === nextVal) {
+                    unit.classList.remove('is-flipping');
+                    unit.innerHTML = `
+                        <div class="flip-half flip-top"><span>${nextVal}</span></div>
+                        <div class="flip-half flip-bottom"><span>${nextVal}</span></div>
+                    `;
+                }
+            }, 600);
         }
-        function updateLiveClock() {
+        function updateLiveClock(animate = true) {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, '0');
             const mm = String(now.getMinutes()).padStart(2, '0');
             const ss = String(now.getSeconds()).padStart(2, '0');
 
-            if (lastFlipValues.hh !== hh) { triggerFlipUnit('flip-hh', 'flip-hh-val', hh); lastFlipValues.hh = hh; }
-            if (lastFlipValues.mm !== mm) { triggerFlipUnit('flip-mm', 'flip-mm-val', mm); lastFlipValues.mm = mm; }
-            if (lastFlipValues.ss !== ss) { triggerFlipUnit('flip-ss', 'flip-ss-val', ss); lastFlipValues.ss = ss; }
+            setFlipUnit('flip-hh', hh, animate);
+            setFlipUnit('flip-mm', mm, animate);
+            setFlipUnit('flip-ss', ss, animate);
 
-            const lbl = document.getElementById('date-today-label'); if (lbl) lbl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const lbl = document.getElementById('date-today-label');
+            if (lbl) lbl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
             const diff = RAMADHAN_TARGET_MS - now.getTime();
             const days = Math.floor(diff / 86400000);
             const hours = Math.floor((diff / 3600000) % 24);
@@ -1512,7 +1608,7 @@
                 }
             }
         }
-        setInterval(updateLiveClock, 1000);
+        setInterval(() => updateLiveClock(true), 1000);
         window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); };
     </script>
 </body>
