@@ -156,16 +156,17 @@
             box-shadow: 0 0 0 1px rgba(252, 211, 77, 0.25);
         }
 
-        /* Split-Flap Flipbook Clock */
+        /* Split-Flap Flipbook Clock (Anti-Cut / Anti-Hang) */
         .flip-unit {
+            --flip-h: 58px;
             position: relative;
-            width: 52px;
-            height: 58px;
+            width: 54px;
+            height: var(--flip-h);
             border-radius: 10px;
             background: #022c22;
             border: 1px solid rgba(252, 211, 77, 0.45);
             box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
-            perspective: 420px;
+            perspective: 480px;
             user-select: none;
         }
         .flip-unit::before,
@@ -177,8 +178,7 @@
             height: 9px;
             margin-top: -4.5px;
             background: #011b15;
-            z-index: 20;
-            border-radius: 2px;
+            z-index: 30;
         }
         .flip-unit::before { left: 0; border-radius: 0 4px 4px 0; }
         .flip-unit::after  { right: 0; border-radius: 4px 0 0 4px; }
@@ -189,51 +189,61 @@
             right: 0;
             height: 50%;
             overflow: hidden;
-            display: flex;
-            justify-content: center;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #fde68a;
-            line-height: 58px;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
         }
+        .flip-digit {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: var(--flip-h);
+            line-height: var(--flip-h);
+            text-align: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #fde68a;
+            letter-spacing: -0.03em;
+        }
+        .flip-top .flip-digit,
+        .flip-leaf-top .flip-digit {
+            top: 0;
+        }
+        .flip-bottom .flip-digit,
+        .flip-leaf-bottom .flip-digit {
+            top: calc(var(--flip-h) * -0.5);
+        }
+
         .flip-top,
         .flip-leaf-top {
             top: 0;
-            align-items: flex-end;
             background: linear-gradient(180deg, #064e3b 0%, #033529 100%);
             border-top-left-radius: 9px;
             border-top-right-radius: 9px;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.6);
         }
         .flip-bottom,
         .flip-leaf-bottom {
             bottom: 0;
-            align-items: flex-start;
             background: linear-gradient(180deg, #022c22 0%, #064e3b 100%);
             border-bottom-left-radius: 9px;
             border-bottom-right-radius: 9px;
         }
-        .flip-bottom span,
-        .flip-leaf-bottom span {
-            transform: translateY(-50%);
-        }
         .flip-leaf-top {
-            z-index: 10;
+            z-index: 15;
             transform-origin: bottom center;
+            transform: rotateX(0deg);
         }
         .flip-leaf-bottom {
-            z-index: 9;
+            z-index: 14;
             transform-origin: top center;
             transform: rotateX(90deg);
         }
         .flip-unit.is-flipping .flip-leaf-top {
-            animation: flipDownTop 0.28s ease-in forwards;
+            animation: flipDownTop 0.24s ease-in forwards;
         }
         .flip-unit.is-flipping .flip-leaf-bottom {
-            animation: flipDownBottom 0.28s 0.28s ease-out forwards;
+            animation: flipDownBottom 0.24s 0.24s ease-out forwards;
         }
         @keyframes flipDownTop {
             0%   { transform: rotateX(0deg); filter: brightness(1); }
@@ -921,6 +931,13 @@
                 </div>`;
         }
 
+        function flipStaticMarkup(val) {
+            return `
+                <div class="flip-half flip-top"><div class="flip-digit">${val}</div></div>
+                <div class="flip-half flip-bottom"><div class="flip-digit">${val}</div></div>
+            `;
+        }
+
         function renderView() {
             const main = document.getElementById('app-main');
             if (activeTab === 'beranda') {
@@ -1024,20 +1041,11 @@
                                 </div>
                                 <div class="flex flex-wrap items-center gap-4">
                                     <div class="flex items-center gap-1.5" aria-label="Jam WIB Flipbook">
-                                        <div class="flip-unit" id="flip-hh" data-val="${initHH}">
-                                            <div class="flip-half flip-top"><span>${initHH}</span></div>
-                                            <div class="flip-half flip-bottom"><span>${initHH}</span></div>
-                                        </div>
+                                        <div class="flip-unit" id="flip-hh" data-val="${initHH}">${flipStaticMarkup(initHH)}</div>
                                         <span class="text-amber-200 font-extrabold font-mono text-xl">:</span>
-                                        <div class="flip-unit" id="flip-mm" data-val="${initMM}">
-                                            <div class="flip-half flip-top"><span>${initMM}</span></div>
-                                            <div class="flip-half flip-bottom"><span>${initMM}</span></div>
-                                        </div>
+                                        <div class="flip-unit" id="flip-mm" data-val="${initMM}">${flipStaticMarkup(initMM)}</div>
                                         <span class="text-amber-200 font-extrabold font-mono text-xl">:</span>
-                                        <div class="flip-unit" id="flip-ss" data-val="${initSS}">
-                                            <div class="flip-half flip-top"><span>${initSS}</span></div>
-                                            <div class="flip-half flip-bottom"><span>${initSS}</span></div>
-                                        </div>
+                                        <div class="flip-unit" id="flip-ss" data-val="${initSS}">${flipStaticMarkup(initSS)}</div>
                                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-200/90 ml-1">WIB</span>
                                     </div>
                                     <div class="text-left lg:text-right border-l border-white/15 pl-4">
@@ -1525,10 +1533,7 @@
             if (!prevVal || prevVal === '--') {
                 unit.dataset.val = nextVal;
                 unit.classList.remove('is-flipping');
-                unit.innerHTML = `
-                    <div class="flip-half flip-top"><span>${nextVal}</span></div>
-                    <div class="flip-half flip-bottom"><span>${nextVal}</span></div>
-                `;
+                unit.innerHTML = flipStaticMarkup(nextVal);
                 return;
             }
             if (prevVal === nextVal) return;
@@ -1536,31 +1541,26 @@
             unit.dataset.val = nextVal;
             if (!animate) {
                 unit.classList.remove('is-flipping');
-                unit.innerHTML = `
-                    <div class="flip-half flip-top"><span>${nextVal}</span></div>
-                    <div class="flip-half flip-bottom"><span>${nextVal}</span></div>
-                `;
+                unit.innerHTML = flipStaticMarkup(nextVal);
                 return;
             }
 
             unit.classList.remove('is-flipping');
             unit.innerHTML = `
-                <div class="flip-half flip-top"><span>${nextVal}</span></div>
-                <div class="flip-half flip-bottom"><span>${prevVal}</span></div>
-                <div class="flip-half flip-leaf-top"><span>${prevVal}</span></div>
-                <div class="flip-half flip-leaf-bottom"><span>${nextVal}</span></div>
+                <div class="flip-half flip-top"><div class="flip-digit">${nextVal}</div></div>
+                <div class="flip-half flip-bottom"><div class="flip-digit">${prevVal}</div></div>
+                <div class="flip-half flip-leaf-top"><div class="flip-digit">${prevVal}</div></div>
+                <div class="flip-half flip-leaf-bottom"><div class="flip-digit">${nextVal}</div></div>
             `;
             void unit.offsetWidth;
             unit.classList.add('is-flipping');
-            setTimeout(() => {
+            clearTimeout(unit._flipTimer);
+            unit._flipTimer = setTimeout(() => {
                 if (unit.dataset.val === nextVal) {
                     unit.classList.remove('is-flipping');
-                    unit.innerHTML = `
-                        <div class="flip-half flip-top"><span>${nextVal}</span></div>
-                        <div class="flip-half flip-bottom"><span>${nextVal}</span></div>
-                    `;
+                    unit.innerHTML = flipStaticMarkup(nextVal);
                 }
-            }, 600);
+            }, 520);
         }
         function updateLiveClock(animate = true) {
             const now = new Date();
