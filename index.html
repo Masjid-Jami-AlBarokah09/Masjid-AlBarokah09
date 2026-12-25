@@ -612,7 +612,7 @@
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
         let hijriDateStr = '16 Rajab 1448 H';
-        let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
+        let weatherCigendingStr = '🌤️ 24°C • Berawan';
 
         let siteConfig = {
             subjudul_kegiatan: 'Rutinan Mingguan & PHBI',
@@ -1020,10 +1020,16 @@
                         </div>
                     </section>
 
-                    <section class="bg-white/80 backdrop-blur-sm border-b border-slate-200/80">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs sm:text-sm">
-                            <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
-                            <span class="text-slate-500 text-xs font-medium hidden sm:inline">RT 03 RW 09 • Cigending, Bandung</span>
+                    <section class="bg-gradient-to-r from-emerald-50/70 via-white/90 to-teal-50/70 backdrop-blur-sm border-b border-slate-200/80">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar whitespace-nowrap text-xs sm:text-sm">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-emerald-200/80 shadow-2xs font-semibold text-slate-800 shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span id="weather-bottom-badge">${weatherCigendingStr}</span>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 border border-slate-200/80 text-slate-600 text-xs font-semibold shrink-0">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                RT 03 RW 09 • Ujungberung
+                            </span>
                         </div>
                     </section>
 
@@ -1518,7 +1524,7 @@
                 const wRes = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')).json();
                 const cw = wRes.current_weather;
                 const lbl = cw.weathercode === 0 ? '☀️ Cerah' : cw.weathercode <= 3 ? '⛅ Cerah Berawan' : cw.weathercode >= 51 ? '🌧️ Hujan' : '🌤️ Berawan';
-                weatherCigendingStr = `${lbl} • Cigending, Bandung (${cw.temperature}°C)`;
+                weatherCigendingStr = `${lbl} • ${cw.temperature}°C`;
                 if (activeTab === 'beranda') {
                     renderView();
                     updateLiveClock(false);
