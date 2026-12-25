@@ -382,20 +382,57 @@
             });
         }
 
-        function convertDriveImgUrl(url) {
+        function extractDriveId(url) {
             const clean = String(url || '').trim();
-            if (!clean) return '';
-            const driveMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-            if (clean.includes('drive.google.com') && driveMatch && driveMatch[1]) {
-                return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+            if (!clean || !clean.includes('drive.google.com')) return '';
+            const match =
+                clean.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+                clean.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+                clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            return match && match[1] ? match[1] : '';
+        }
+
+        function buildImgCandidates(rawUrl, fallbackUrl) {
+            const clean = String(rawUrl || '').trim();
+            const driveId = extractDriveId(clean);
+            const list = [];
+
+            if (driveId) {
+                list.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`);
+                list.push(`https://lh3.googleusercontent.com/d/${driveId}=w1200`);
+                list.push(`https://drive.google.com/uc?export=view&id=${driveId}`);
+            } else if (clean.startsWith('http')) {
+                list.push(clean);
             }
-            return clean;
+
+            if (fallbackUrl && !list.includes(fallbackUrl)) {
+                list.push(fallbackUrl);
+            }
+            return list;
         }
 
         function handleImgFallback(imgEl, fallbackUrl) {
-            if (!imgEl || imgEl.dataset.fallbackApplied) return;
-            imgEl.dataset.fallbackApplied = '1';
-            imgEl.src = fallbackUrl;
+            if (!imgEl) return;
+            let queue = [];
+            try {
+                queue = JSON.parse(imgEl.dataset.fallbacks || '[]');
+            } catch (e) {
+                queue = [];
+            }
+
+            if (queue.length > 0) {
+                const nextUrl = queue.shift();
+                imgEl.dataset.fallbacks = JSON.stringify(queue);
+                console.warn('[CMS Img] Coba alternatif:', nextUrl, '| Judul:', imgEl.alt);
+                imgEl.src = nextUrl;
+                return;
+            }
+
+            if (!imgEl.dataset.fallbackApplied && fallbackUrl && imgEl.src !== fallbackUrl) {
+                imgEl.dataset.fallbackApplied = '1';
+                console.warn('[CMS Img] Pakai fallback akhir:', imgEl.alt, '| Src awal:', imgEl.dataset.rawSrc || imgEl.src);
+                imgEl.src = fallbackUrl;
+            }
         }
 
         let activeTab = 'beranda';
@@ -436,23 +473,23 @@
         let userNoteKey = (wa) => `albarokah_user_notes_${wa}`;
 
         let artikelData = [
-            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu sebagai pusat ketenangan warga RW 09.', gambar: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', isi: ['Allah SWT berfirman dalam QS. At-Taubah ayat 18 bahwa orang-orang yang memakmurkan masjid-masjid Allah adalah mereka yang beriman kepada Allah dan hari akhir, mendirikan sholat, serta menunaikan zakat.', 'Mari ramaikan sholat berjamaah lima waktu, kajian rutin malam Jum\'at, dan kegiatan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
-            { id: 2, tema: 'amber', kat: 'Program Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Persiapan Qurban Lebih Ringan dengan Tabungan Terencana', ringkasan: 'Simulasi setoran bulanan membantu warga merencanakan hewan qurban terbaik sejak dini.', gambar: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80', isi: ['Ibadah qurban merupakan wujud ketakwaan dan kepedulian sosial di hari raya Idul Adha.', 'Gunakan kalkulator Tabungan Qurban di menu Layanan Umat untuk menghitung setoran bulanan Anda dan mendaftar secara otomatis ke Panitia Qurban.'] },
-            { id: 3, tema: 'teal', kat: 'Sosial Umat', tgl: 'Desember 2026', penulis: 'Seksi Pemberdayaan', judul: 'Gerakan Beras Barokah & Jum\'at Berkah Warga Cigending', ringkasan: 'Sinergi sedekah pangan untuk keluarga mustahik dan lansia di lingkungan RW 09.', gambar: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80', isi: ['Melalui program Beras Barokah dan Jum\'at Berkah, donasi warga disalurkan rutin setiap pekan kepada keluarga yang membutuhkan dan jamaah sholat Jum\'at.'] }
+            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu sebagai pusat ketenangan warga RW 09.', gambar: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', imgFallbacks: [], rawImgSource: '', isi: ['Allah SWT berfirman dalam QS. At-Taubah ayat 18 bahwa orang-orang yang memakmurkan masjid-masjid Allah adalah mereka yang beriman kepada Allah dan hari akhir, mendirikan sholat, serta menunaikan zakat.', 'Mari ramaikan sholat berjamaah lima waktu, kajian rutin malam Jum\'at, dan kegiatan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
+            { id: 2, tema: 'amber', kat: 'Program Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Persiapan Qurban Lebih Ringan dengan Tabungan Terencana', ringkasan: 'Simulasi setoran bulanan membantu warga merencanakan hewan qurban terbaik sejak dini.', gambar: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80', imgFallbacks: [], rawImgSource: '', isi: ['Ibadah qurban merupakan wujud ketakwaan dan kepedulian sosial di hari raya Idul Adha.', 'Gunakan kalkulator Tabungan Qurban di menu Layanan Umat untuk menghitung setoran bulanan Anda dan mendaftar secara otomatis ke Panitia Qurban.'] },
+            { id: 3, tema: 'teal', kat: 'Sosial Umat', tgl: 'Desember 2026', penulis: 'Seksi Pemberdayaan', judul: 'Gerakan Beras Barokah & Jum\'at Berkah Warga Cigending', ringkasan: 'Sinergi sedekah pangan untuk keluarga mustahik dan lansia di lingkungan RW 09.', gambar: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80', imgFallbacks: [], rawImgSource: '', isi: ['Melalui program Beras Barokah dan Jum\'at Berkah, donasi warga disalurkan rutin setiap pekan kepada keluarga yang membutuhkan dan jamaah sholat Jum\'at.'] }
         ];
 
         let agendaData = [
-            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Setiap Rabu • 13.00 WIB', judul: 'Kajian Tahsin Al-Qur\'an', pemateri: 'Siti Parlina, S.Pd', ket: 'Perbaikan bacaan tajwid, makharijul huruf, dan talaqqi Al-Fatihah serta Juz Amma.', foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Malam Jum\'at • Ba\'da Maghrib', judul: 'Pengajian Yasin & Kajian Malam Jum\'at', pemateri: 'Seksi Dakwah DKM', ket: 'Pembacaan Surah Yasin, dzikir bersama, dan tausiyah rutin setiap malam Jum\'at.', foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Pekanan • Ba\'da Maghrib', judul: 'Diskusi Fiqih Keseharian', pemateri: 'Pengurus DKM', ket: 'Forum diskusi dan tanya jawab fiqih ibadah, muamalah, serta adab bertetangga.', foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Senin – Jum\'at • 16.00 WIB', judul: 'Pengajian Anak-Anak (TPA)', pemateri: 'Tim Pengajar TPA', ket: 'Belajar Iqra/Al-Qur\'an, hafalan surat pendek, doa harian, dan praktik ibadah.', foto: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'phbi', kategori: 'PHBI', hari: '10 Dzulhijjah (Tahunan)', judul: 'Idul Adha & Sholat Ied', pemateri: 'DKM & Panitia PHBI', ket: 'Pelaksanaan Sholat Idul Adha berjamaah dan khutbah Hari Raya Qurban di Masjid Al-Barokah 09.', foto: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'phbi', kategori: 'PHBI', hari: '10 – 13 Dzulhijjah', judul: 'Penyembelihan & Distribusi Qurban', pemateri: 'Panitia Qurban RW 09', ket: 'Pengelolaan Tabungan Qurban, penyembelihan hewan qurban, serta penyaluran daging ke warga.', foto: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80', aksiLabel: 'Daftar Tabungan Qurban →', aksiTab: 'layanan', aksiSub: 'qurban' },
-            { tipe: 'phbi', kategori: 'PHBI', hari: '1 Syawal (Tahunan)', judul: 'Idul Fitri & Sholat Ied', pemateri: 'DKM & Panitia PHBI', ket: 'Sholat Idul Fitri berjamaah, khutbah, serta halal bihalal silaturahmi antar warga RW 09.', foto: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'phbi', kategori: 'PHBI', hari: 'Ramadhan (Tahunan)', judul: 'Zakat Fitrah & Zakat Maal', pemateri: 'UPZ Al-Barokah 09', ket: 'Penerimaan dan pendistribusian zakat fitrah serta zakat maal bagi mustahik di RW 09.', foto: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80', aksiLabel: 'Buka Kalkulator Zakat →', aksiTab: 'layanan', aksiSub: 'zakat' },
-            { tipe: 'phbi', kategori: 'PHBI', hari: '17 Ramadhan (Tahunan)', judul: 'Kajian Nuzulul Qur\'an', pemateri: 'Seksi Dakwah & Mubaligh', ket: 'Peringatan turunnya Al-Qur\'an dengan khataman, tausiyah, dan doa bersama di bulan Ramadhan.', foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'phbi', kategori: 'PHBI', hari: '27 Rajab (Tahunan)', judul: 'Kajian Rajaban (Isra\' Mi\'raj)', pemateri: 'Seksi Dakwah & Mubaligh', ket: 'Tausiyah hikmah Isra\' Mi\'raj Nabi Muhammad SAW serta penguatan kualitas sholat berjamaah.', foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80' },
-            { tipe: 'phbi', kategori: 'PHBI', hari: 'Sesuai Kalender Hijriah', judul: 'Kajian Hari Besar Islam Lainnya', pemateri: 'DKM & Remaja Masjid', ket: 'Rangkaian tabligh akbar seperti Maulid Nabi Muhammad SAW, Tahun Baru Islam (1 Muharram), dan lainnya.', foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80' }
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Setiap Rabu • 13.00 WIB', judul: 'Kajian Tahsin Al-Qur\'an', pemateri: 'Siti Parlina, S.Pd', ket: 'Perbaikan bacaan tajwid, makharijul huruf, dan talaqqi Al-Fatihah serta Juz Amma.', foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Malam Jum\'at • Ba\'da Maghrib', judul: 'Pengajian Yasin & Kajian Malam Jum\'at', pemateri: 'Seksi Dakwah DKM', ket: 'Pembacaan Surah Yasin, dzikir bersama, dan tausiyah rutin setiap malam Jum\'at.', foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Pekanan • Ba\'da Maghrib', judul: 'Diskusi Fiqih Keseharian', pemateri: 'Pengurus DKM', ket: 'Forum diskusi dan tanya jawab fiqih ibadah, muamalah, serta adab bertetangga.', foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Senin – Jum\'at • 16.00 WIB', judul: 'Pengajian Anak-Anak (TPA)', pemateri: 'Tim Pengajar TPA', ket: 'Belajar Iqra/Al-Qur\'an, hafalan surat pendek, doa harian, dan praktik ibadah.', foto: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '10 Dzulhijjah (Tahunan)', judul: 'Idul Adha & Sholat Ied', pemateri: 'DKM & Panitia PHBI', ket: 'Pelaksanaan Sholat Idul Adha berjamaah dan khutbah Hari Raya Qurban di Masjid Al-Barokah 09.', foto: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '10 – 13 Dzulhijjah', judul: 'Penyembelihan & Distribusi Qurban', pemateri: 'Panitia Qurban RW 09', ket: 'Pengelolaan Tabungan Qurban, penyembelihan hewan qurban, serta penyaluran daging ke warga.', foto: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80', rawFoto: '', aksiLabel: 'Daftar Tabungan Qurban →', aksiTab: 'layanan', aksiSub: 'qurban' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '1 Syawal (Tahunan)', judul: 'Idul Fitri & Sholat Ied', pemateri: 'DKM & Panitia PHBI', ket: 'Sholat Idul Fitri berjamaah, khutbah, serta halal bihalal silaturahmi antar warga RW 09.', foto: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: 'Ramadhan (Tahunan)', judul: 'Zakat Fitrah & Zakat Maal', pemateri: 'UPZ Al-Barokah 09', ket: 'Penerimaan dan pendistribusian zakat fitrah serta zakat maal bagi mustahik di RW 09.', foto: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80', rawFoto: '', aksiLabel: 'Buka Kalkulator Zakat →', aksiTab: 'layanan', aksiSub: 'zakat' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '17 Ramadhan (Tahunan)', judul: 'Kajian Nuzulul Qur\'an', pemateri: 'Seksi Dakwah & Mubaligh', ket: 'Peringatan turunnya Al-Qur\'an dengan khataman, tausiyah, dan doa bersama di bulan Ramadhan.', foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '27 Rajab (Tahunan)', judul: 'Kajian Rajaban (Isra\' Mi\'raj)', pemateri: 'Seksi Dakwah & Mubaligh', ket: 'Tausiyah hikmah Isra\' Mi\'raj Nabi Muhammad SAW serta penguatan kualitas sholat berjamaah.', foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: 'Sesuai Kalender Hijriah', judul: 'Kajian Hari Besar Islam Lainnya', pemateri: 'DKM & Remaja Masjid', ket: 'Rangkaian tabligh akbar seperti Maulid Nabi Muhammad SAW, Tahun Baru Islam (1 Muharram), dan lainnya.', foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', rawFoto: '' }
         ];
 
         const pengurusDKM = {
@@ -512,14 +549,14 @@
                                 else if (katLower.includes('kegiatan')) tema = 'amber';
                                 else if (katLower.includes('laporan')) tema = 'indigo';
 
-                                const rawImgSource = pickField(item, [
+                                const rawImgSource = String(pickField(item, [
                                     'Link Gambar', 'link_gambar', 'linkGambar',
                                     'Gambar', 'gambar', 'Foto', 'foto', 'image', 'Image', 'url', 'URL'
-                                ]);
-                                const rawImg = convertDriveImgUrl(rawImgSource);
-                                const validImg = rawImg.startsWith('http')
-                                    ? rawImg
-                                    : FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                ])).trim();
+                                const fallbackImg = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                const candidates = buildImgCandidates(rawImgSource, fallbackImg);
+                                const validImg = candidates[0] || fallbackImg;
+                                const imgFallbacks = candidates.slice(1);
 
                                 const tglRaw = pickField(item, ['Tanggal', 'tanggal', 'date', 'Date', 'createdAt']);
                                 const isiRaw = String(pickField(item, [
@@ -534,6 +571,8 @@
                                     judul,
                                     ringkasan: String(pickField(item, ['Ringkasan', 'ringkasan', 'excerpt', 'summary'], '')).trim(),
                                     gambar: validImg,
+                                    imgFallbacks,
+                                    rawImgSource,
                                     isi: isiRaw.split(/\n+/).map(s => s.trim()).filter(Boolean),
                                     tema
                                 };
@@ -553,7 +592,8 @@
                     const judul = (r.c[3]?.v ? String(r.c[3].v) : '').trim();
                     if (!judul || judul.toLowerCase() === 'judul') return;
                     const tipe = tipeRaw === 'phbi' ? 'phbi' : 'rutinan';
-                    const rawFoto = convertDriveImgUrl(r.c[6]?.v ? String(r.c[6].v) : '');
+                    const rawFoto = r.c[6]?.v ? String(r.c[6].v).trim() : '';
+                    const candidates = buildImgCandidates(rawFoto, 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80');
                     rows.push({
                         tipe,
                         kategori: (r.c[1]?.v ? String(r.c[1].v) : (tipe === 'phbi' ? 'PHBI' : 'Rutinan Mingguan')),
@@ -561,7 +601,8 @@
                         judul,
                         pemateri: (r.c[4]?.v ? String(r.c[4].v) : 'DKM Al-Barokah 09'),
                         ket: (r.c[5]?.v ? String(r.c[5].v) : ''),
-                        foto: rawFoto.startsWith('http') ? rawFoto : 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80'
+                        foto: candidates[0],
+                        rawFoto
                     });
                 });
                 if (rows.length) agendaData = rows;
@@ -693,10 +734,12 @@
             const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
             const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
             const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+            const candidates = buildImgCandidates(a.rawFoto || a.foto, fallbackFoto);
+            const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
             return `
                 <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all reveal reveal-delay-${(idx % 3) + 1} flex flex-col">
                     <div class="relative h-48 bg-slate-200 overflow-hidden">
-                        <img src="${a.foto}" alt="${a.judul}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <img src="${candidates[0] || fallbackFoto}" alt="${a.judul}" data-raw-src="${a.rawFoto || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
                     </div>
                     <div class="p-6 flex-grow flex flex-col justify-between">
@@ -816,10 +859,12 @@
                                 const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
                                 const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
                                 const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                const candidates = buildImgCandidates(a.rawFoto || a.foto, fallbackFoto);
+                                const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
                                 return `
                                 <div class="agenda-card min-w-[290px] sm:min-w-[330px] max-w-[330px] bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all shrink-0 flex flex-col">
                                     <div class="relative h-44 bg-slate-200 overflow-hidden">
-                                        <img src="${a.foto}" alt="${a.judul}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                        <img src="${candidates[0] || fallbackFoto}" alt="${a.judul}" data-raw-src="${a.rawFoto || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
                                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
                                     </div>
                                     <div class="p-5 flex-grow flex flex-col justify-between">
@@ -849,11 +894,12 @@
                                     ${artikelData.map((a, idx) => {
                                         const theme = bgThemeMap[a.tema] || bgThemeMap.emerald;
                                         const fallbackUrl = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
-                                        const imgUrl = a.gambar || fallbackUrl;
+                                        const candidates = buildImgCandidates(a.rawImgSource || a.gambar, fallbackUrl);
+                                        const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
                                         return `
                                         <article class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col reveal reveal-delay-${(idx % 3) + 1}">
                                             <div class="relative h-48 bg-slate-200 overflow-hidden cursor-pointer" onclick="bukaModalArtikel(${a.id})">
-                                                <img src="${imgUrl}" alt="${a.judul}" onerror="handleImgFallback(this, '${fallbackUrl}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                                <img src="${candidates[0] || fallbackUrl}" alt="${a.judul}" data-raw-src="${a.rawImgSource || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackUrl}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
                                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${theme.header} text-white text-[11px] font-bold shadow">${a.kat}</span>
                                             </div>
                                             <div class="p-5 flex-grow flex flex-col justify-between">
@@ -1198,15 +1244,13 @@
             if (maImg) {
                 const idx = artikelData.findIndex(x => x.id === id);
                 const fallbackUrl = FALLBACK_ARTIKEL_IMGS[Math.max(0, idx) % FALLBACK_ARTIKEL_IMGS.length];
+                const candidates = buildImgCandidates(a.rawImgSource || a.gambar, fallbackUrl);
                 delete maImg.dataset.fallbackApplied;
+                maImg.dataset.rawSrc = a.rawImgSource || a.gambar || '';
+                maImg.dataset.fallbacks = JSON.stringify(candidates.slice(1));
                 maImg.onerror = () => handleImgFallback(maImg, fallbackUrl);
-                if (a.gambar) {
-                    maImg.src = a.gambar;
-                    maImg.classList.remove('hidden');
-                } else {
-                    maImg.src = '';
-                    maImg.classList.add('hidden');
-                }
+                maImg.src = candidates[0] || fallbackUrl;
+                maImg.classList.remove('hidden');
             }
             document.getElementById('ma-isi').innerHTML = a.isi.map(p => `<p>${p}</p>`).join('');
             document.getElementById('artikel-modal').classList.remove('hidden');
