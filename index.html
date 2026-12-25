@@ -155,6 +155,50 @@
             border: 1px solid rgba(252, 211, 77, 0.8);
             box-shadow: 0 0 0 1px rgba(252, 211, 77, 0.25);
         }
+
+        /* Flipbook Clock */
+        .flip-unit {
+            position: relative;
+            width: 44px;
+            height: 46px;
+            border-radius: 10px;
+            background: rgba(2, 44, 34, 0.72);
+            border: 1px solid rgba(252, 211, 77, 0.45);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            perspective: 260px;
+        }
+        .flip-unit::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.45);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+        .flip-num {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fde68a;
+            line-height: 1;
+            transform-origin: center;
+        }
+        @keyframes flipTick {
+            0% { transform: rotateX(0deg); opacity: 1; }
+            45% { transform: rotateX(-82deg); opacity: 0.35; }
+            55% { transform: rotateX(82deg); opacity: 0.35; }
+            100% { transform: rotateX(0deg); opacity: 1; }
+        }
+        .flip-unit.is-flipping .flip-num {
+            animation: flipTick 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
@@ -515,6 +559,7 @@
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
         let hijriDateStr = '10 Rajab 1448 H';
         let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
+        let lastFlipValues = { hh: null, mm: null, ss: null };
 
         let siteConfig = {
             subjudul_kegiatan: 'Rutinan Mingguan & PHBI',
@@ -777,6 +822,7 @@
             if (layananSub) activeLayanan = layananSub;
             if (agendaFilter) activeAgendaFilter = agendaFilter;
             setBodyTheme(null);
+            lastFlipValues = { hh: null, mm: null, ss: null };
             ['beranda', 'agenda', 'layanan', 'kas', 'profil'].forEach(t => {
                 const d = document.getElementById(`nav-${t}`);
                 if (d) d.className = t === tab ? 'nav-link nav-wiggle nav-link-active inline-flex items-center gap-1' : 'nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1';
@@ -910,23 +956,15 @@
                     </section>
 
                     <section class="bg-white/80 backdrop-blur-sm border-b border-slate-200/80">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
-                                <span class="text-slate-300 hidden sm:inline">|</span>
-                                <span class="font-semibold text-slate-700">WIB: <b id="live-clock" class="font-mono">00:00:00</b></span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span id="date-today-label" class="text-slate-600 font-medium">Hari Ini</span>
-                                <span class="text-slate-300">•</span>
-                                <span id="hijri-bottom-badge" class="font-bold text-emerald-700">${hijriDateStr}</span>
-                            </div>
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+                            <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
+                            <span class="text-slate-500 text-xs font-medium hidden sm:inline">RT 03 RW 09 • Cigending, Bandung</span>
                         </div>
                     </section>
 
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 reveal">
                         <div class="imsakiyah-panel rounded-2xl p-6 sm:p-8 text-white">
-                            <div class="relative z-10 flex flex-wrap items-end justify-between gap-4 mb-6">
+                            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-6 mb-6 border-b border-white/15">
                                 <div>
                                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amber-300/35 text-amber-200 text-[11px] font-bold uppercase tracking-wider">
                                         🌙 Panduan Waktu Ibadah
@@ -936,8 +974,19 @@
                                         Waktu berikutnya: <b class="text-amber-200">${nextP.label} (${nextP.time})</b> — ${nextP.countdown}
                                     </p>
                                 </div>
-                                <div class="text-xs text-emerald-100/80 font-medium">
-                                    Metode Kemenag RI • Cigending
+                                <div class="flex flex-wrap items-center gap-4">
+                                    <div class="flex items-center gap-1.5" aria-label="Jam WIB Flipbook">
+                                        <div class="flip-unit" id="flip-hh"><span class="flip-num" id="flip-hh-val">--</span></div>
+                                        <span class="text-amber-200 font-extrabold font-mono text-lg">:</span>
+                                        <div class="flip-unit" id="flip-mm"><span class="flip-num" id="flip-mm-val">--</span></div>
+                                        <span class="text-amber-200 font-extrabold font-mono text-lg">:</span>
+                                        <div class="flip-unit" id="flip-ss"><span class="flip-num" id="flip-ss-val">--</span></div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-200/90 ml-1">WIB</span>
+                                    </div>
+                                    <div class="text-left lg:text-right border-l border-white/15 pl-4">
+                                        <div id="date-today-label" class="text-xs sm:text-sm font-semibold text-white">Hari Ini</div>
+                                        <div id="hijri-bottom-badge" class="text-xs font-bold text-amber-200 mt-0.5">${hijriDateStr}</div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
@@ -1408,9 +1457,27 @@
                 if (activeTab === 'beranda') renderView();
             } catch (e) {}
         }
+        function triggerFlipUnit(unitId, valId, nextVal) {
+            const unit = document.getElementById(unitId);
+            const valEl = document.getElementById(valId);
+            if (!unit || !valEl) return;
+            if (valEl.textContent !== nextVal) {
+                valEl.textContent = nextVal;
+                unit.classList.remove('is-flipping');
+                void unit.offsetWidth;
+                unit.classList.add('is-flipping');
+            }
+        }
         function updateLiveClock() {
             const now = new Date();
-            const clk = document.getElementById('live-clock'); if (clk) clk.textContent = now.toTimeString().slice(0, 8);
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+
+            if (lastFlipValues.hh !== hh) { triggerFlipUnit('flip-hh', 'flip-hh-val', hh); lastFlipValues.hh = hh; }
+            if (lastFlipValues.mm !== mm) { triggerFlipUnit('flip-mm', 'flip-mm-val', mm); lastFlipValues.mm = mm; }
+            if (lastFlipValues.ss !== ss) { triggerFlipUnit('flip-ss', 'flip-ss-val', ss); lastFlipValues.ss = ss; }
+
             const lbl = document.getElementById('date-today-label'); if (lbl) lbl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             const diff = RAMADHAN_TARGET_MS - now.getTime();
             const days = Math.floor(diff / 86400000);
