@@ -92,6 +92,40 @@
 
         .agenda-scroll { scroll-snap-type: x mandatory; scroll-behavior: smooth; }
         .agenda-card { scroll-snap-align: start; }
+
+        /* Countdown Ramadhan Hero Card */
+        .ramadhan-hero-card {
+            background: linear-gradient(145deg, #064e3b 0%, #0f766e 55%, #065f46 100%);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        .ramadhan-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 170px;
+            height: 170px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+        .ramadhan-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -45px;
+            left: -45px;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+        .rc-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
@@ -353,6 +387,7 @@
         const QURBAN_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQ-J2vpHGDZeM4AOThg7n9dD4dLzRmbPt29Plnu7YmkgJ-7Tb_qq8ggvmm1tYfGd90/exec';
         const ARTIKEL_CMS_API_URL = 'https://script.google.com/macros/s/AKfycbwKpe6e7JTtc_8ghftQub4yErbz4wBsChx-QSNEIBWoEEidfD4r-EFn33xVGiTUVy2u/exec';
         const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
+        const RAMADHAN_PROGRESS_START_MS = RAMADHAN_TARGET_MS - 100 * 24 * 60 * 60 * 1000;
 
         const FALLBACK_ARTIKEL_IMGS = [
             'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80',
@@ -785,24 +820,41 @@
                                     <button onclick="goTab('agenda', null, 'phbi')" class="px-6 py-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-sm border border-amber-400/30 nav-wiggle">Program PHBI</button>
                                 </div>
                             </div>
-                            <div class="lg:col-span-5 bg-white text-slate-900 p-6 rounded-xl shadow-xl space-y-4">
-                                <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-4">
-                                    <div>
-                                        <span class="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Saldo Pembangunan & Donasi</span>
-                                        <div class="text-3xl font-extrabold font-mono text-slate-900 mt-1">${rp(kasState.saldo)}</div>
-                                    </div>
-                                    <span class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200 shrink-0">Live Sheets</span>
+                            <div class="lg:col-span-5 ramadhan-hero-card text-white p-6 sm:p-7 rounded-2xl text-center space-y-5">
+                                <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-amber-300/35 text-amber-200 text-[11px] font-bold tracking-widest uppercase">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
+                                    <span>Menuju Ramadhan 1448 H</span>
                                 </div>
-                                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 flex items-center justify-between gap-3">
-                                    <div>
-                                        <span class="text-[11px] font-medium text-slate-500 block">Bank Syariah Indonesia (BSI) • a.n. MESJID AL-BAROKAH</span>
-                                        <b class="font-mono text-base text-emerald-700 tracking-wide">7302 811 959</b>
-                                    </div>
-                                    <button onclick="copyText('7302811959','Rekening BSI')" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 nav-wiggle">Salin</button>
+                                <div class="relative z-10">
+                                    <h2 class="text-2xl font-extrabold text-white tracking-tight">Ramadhan Sebentar Lagi</h2>
+                                    <p class="text-xs text-emerald-100/85 mt-1">Perkiraan 1 Ramadhan 1448 H • 8 Februari 2027</p>
                                 </div>
-                                <button onclick="goTab('kas')" class="w-full py-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200 transition-colors nav-wiggle">
-                                    Lihat Rincian Mutasi Kas →
-                                </button>
+                                <div class="relative z-10 grid grid-cols-4 gap-2.5">
+                                    <div class="rc-box rounded-xl py-3 px-1">
+                                        <span id="rc-hero-days" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Hari</span>
+                                    </div>
+                                    <div class="rc-box rounded-xl py-3 px-1">
+                                        <span id="rc-hero-hours" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Jam</span>
+                                    </div>
+                                    <div class="rc-box rounded-xl py-3 px-1">
+                                        <span id="rc-hero-minutes" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Menit</span>
+                                    </div>
+                                    <div class="rc-box rounded-xl py-3 px-1">
+                                        <span id="rc-hero-seconds" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Detik</span>
+                                    </div>
+                                </div>
+                                <div class="relative z-10 space-y-2.5">
+                                    <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                                        <div id="rc-hero-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 to-amber-200 rounded-full transition-all duration-500"></div>
+                                    </div>
+                                    <p id="rc-hero-note" class="text-[11px] text-emerald-100/80 leading-relaxed">
+                                        Mari persiapkan hati, amal, dan tabungan kebaikan terbaik.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -1300,11 +1352,43 @@
             const now = new Date();
             const clk = document.getElementById('live-clock'); if (clk) clk.textContent = now.toTimeString().slice(0, 8);
             const lbl = document.getElementById('date-today-label'); if (lbl) lbl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const diff = RAMADHAN_TARGET_MS - now.getTime();
+            const days = Math.floor(diff / 86400000);
+            const hours = Math.floor((diff / 3600000) % 24);
+            const minutes = Math.floor((diff / 60000) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+            const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+
             const cd = document.getElementById('ramadhan-countdown');
             if (cd) {
-                const diff = RAMADHAN_TARGET_MS - now.getTime();
                 if (diff <= 0) cd.textContent = 'Marhaban Ya Ramadhan 1448 H!';
-                else cd.textContent = `${Math.floor(diff/86400000)} Hr ${String(Math.floor((diff/3600000)%24)).padStart(2,'0')} Jm ${String(Math.floor((diff/60000)%60)).padStart(2,'0')} Mnt ${String(Math.floor((diff/1000)%60)).padStart(2,'0')} Dtk`;
+                else cd.textContent = `${days} Hr ${pad(hours)} Jm ${pad(minutes)} Mnt ${pad(seconds)} Dtk`;
+            }
+
+            const heroDays = document.getElementById('rc-hero-days');
+            if (heroDays) {
+                const heroHours = document.getElementById('rc-hero-hours');
+                const heroMinutes = document.getElementById('rc-hero-minutes');
+                const heroSeconds = document.getElementById('rc-hero-seconds');
+                const heroBar = document.getElementById('rc-hero-bar');
+                const heroNote = document.getElementById('rc-hero-note');
+                if (diff <= 0) {
+                    heroDays.textContent = '00';
+                    heroHours.textContent = '00';
+                    heroMinutes.textContent = '00';
+                    heroSeconds.textContent = '00';
+                    if (heroBar) heroBar.style.width = '100%';
+                    if (heroNote) heroNote.textContent = 'Marhaban ya Ramadhan 1448 H! Selamat menunaikan ibadah puasa.';
+                } else {
+                    heroDays.textContent = pad(days);
+                    heroHours.textContent = pad(hours);
+                    heroMinutes.textContent = pad(minutes);
+                    heroSeconds.textContent = pad(seconds);
+                    if (heroBar) {
+                        const pct = Math.min(100, Math.max(0, ((now.getTime() - RAMADHAN_PROGRESS_START_MS) / (RAMADHAN_TARGET_MS - RAMADHAN_PROGRESS_START_MS)) * 100));
+                        heroBar.style.width = pct.toFixed(1) + '%';
+                    }
+                }
             }
         }
         setInterval(updateLiveClock, 1000);
