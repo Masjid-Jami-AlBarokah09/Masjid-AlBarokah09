@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masjid Jami' Al-Barokah 09 — Portal Informasi, Member & Pengurus</title>
+    <title>Masjid Jami' Al-Barokah 09 — Portal Informasi, Edukasi & Donasi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,25 +29,102 @@
             color: #0F172A;
             font-family: 'Plus Jakarta Sans', sans-serif;
             scroll-behavior: smooth;
+            transition: background-color 0.6s ease, background-image 0.6s ease;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body.bg-theme-emerald {
+            background-color: #F2FAF6;
+            background-image: radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(5, 150, 105, 0.1) 0%, transparent 45%);
+        }
+        body.bg-theme-amber {
+            background-color: #FFFBF2;
+            background-image: radial-gradient(circle at 0% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(217, 119, 6, 0.1) 0%, transparent 45%);
+        }
+        body.bg-theme-teal {
+            background-color: #F0FAF9;
+            background-image: radial-gradient(circle at 0% 0%, rgba(20, 184, 166, 0.16) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(13, 148, 136, 0.1) 0%, transparent 45%);
+        }
+        body.bg-theme-indigo {
+            background-color: #F4F6FD;
+            background-image: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(67, 56, 202, 0.08) 0%, transparent 45%);
+        }
+        body.bg-theme-slate {
+            background-color: #F3F5F8;
+            background-image: radial-gradient(circle at 0% 0%, rgba(71, 85, 105, 0.14) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(15, 23, 42, 0.08) 0%, transparent 45%);
+        }
+
         .nav-link { position: relative; padding-bottom: 4px; }
         .nav-link-active { color: #059669; font-weight: 700; border-bottom: 2px solid #059669; }
-        .imsakiyah-panel {
-            background: linear-gradient(145deg, #064e3b 0%, #065f46 55%, #0f766e 100%);
-            border: 1px solid rgba(251, 191, 36, 0.35);
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes wiggleSoft {
+            0% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-3deg) scale(1.04); }
+            45% { transform: rotate(3deg) scale(1.04); }
+            70% { transform: rotate(-2deg) scale(1.02); }
+            100% { transform: rotate(0deg) scale(1); }
         }
-        .flip-unit {
-            --flip-h: 54px;
-            position: relative; width: 52px; height: var(--flip-h);
-            border-radius: 10px; background: #022c22; border: 1px solid rgba(252, 211, 77, 0.45);
+        .nav-wiggle:hover, .nav-wiggle:active, .nav-dropdown.open > button { animation: wiggleSoft 0.42s ease-in-out; }
+
+        .nav-dropdown { position: relative; }
+        .nav-popup {
+            display: block; opacity: 0; visibility: hidden;
+            transform: translateY(-12px) scale(0.96);
+            transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s;
+            pointer-events: none;
+        }
+        .nav-dropdown.open .nav-popup, .nav-dropdown:hover .nav-popup {
+            opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto;
+        }
+        .nav-dropdown.open .chev-icon, .nav-dropdown:hover .chev-icon { transform: rotate(180deg); }
+        .chev-icon { transition: transform 0.25s ease; }
+        .nav-popup-item { transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease; }
+        .nav-popup-item:hover { transform: translateX(5px); background-color: #ECFDF5; color: #047857; }
+
+        .mobile-sub { max-height: 0; overflow: hidden; transition: max-height 0.35s ease-out, opacity 0.3s ease; opacity: 0; }
+        .mobile-sub.open { max-height: 600px; opacity: 1; }
+
+        .reveal { opacity: 1; transform: translateY(0); transition: opacity 0.65s ease-out, transform 0.65s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        .agenda-scroll { scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+        .agenda-card { scroll-snap-align: start; }
+
+        /* Countdown Ramadhan Hero Card */
+        .ramadhan-hero-card {
+            background: linear-gradient(145deg, #064e3b 0%, #0f766e 55%, #065f46 100%);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.45);
+            position: relative;
             overflow: hidden;
         }
-        .flip-digit {
-            line-height: var(--flip-h); text-align: center;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.45rem; font-weight: 800; color: #fde68a;
+        .ramadhan-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 170px;
+            height: 170px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+        .ramadhan-hero-card::after {
+            content: "";
+            position: absolute;
+            bottom: -45px;
+            left: -45px;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+        .rc-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
         }
     </style>
 </head>
@@ -61,101 +138,316 @@
         </div>
     </div>
 
-    <!-- HEADER -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <!-- HEADER WEBSITE -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-            <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0">
+            <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0 nav-wiggle">
                 <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm">
                     <i data-lucide="landmark" class="w-5 h-5"></i>
                 </div>
                 <div>
                     <span class="font-extrabold text-base sm:text-lg text-slate-900 block leading-tight">Al-Barokah 09</span>
-                    <span class="text-[11px] text-slate-500 font-medium block">Portal • Member • Pengurus</span>
+                    <span class="text-[11px] text-slate-500 font-medium block">Informasi • Edukasi • Donasi</span>
                 </div>
             </button>
 
-            <!-- Navigasi Publik -->
-            <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
-                <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link nav-link-active">Beranda</button>
-                <button id="nav-qurban" onclick="goTab('qurban')" class="nav-link">Daftar Qurban</button>
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
+                <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors">Beranda</button>
+
+                <div class="nav-dropdown" data-dd="agenda">
+                    <button id="nav-agenda" type="button" onclick="toggleDesktopDropdown(event, 'agenda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Program & Agenda</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 chev-icon"></i>
+                    </button>
+                    <div class="nav-popup absolute left-0 top-full pt-3 w-72 z-50">
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-1 max-h-[75vh] overflow-y-auto">
+                            <button onclick="goTab('agenda', null, 'semua'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs font-extrabold text-slate-900 block border-b border-slate-100">Semua Program & Agenda</button>
+                            <div class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Rutinan (Mingguan)</div>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Kajian Tahsin Al-Qur'an</button>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Pengajian Yasin & Kajian Malam Jum'at</button>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Diskusi Fiqih Keseharian</button>
+                            <button onclick="goTab('agenda', null, 'rutinan'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Pengajian Anak-Anak (TPA)</button>
+                            <div class="px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 border-t border-slate-100 mt-1">PHBI (Hari Besar Islam)</div>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Idul Adha & Qurban</button>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Idul Fitri & Zakat</button>
+                            <button onclick="goTab('agenda', null, 'phbi'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-1.5 rounded-lg text-xs text-slate-600 block">• Kajian Nuzulul Qur'an & Rajaban</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-dropdown" data-dd="layanan">
+                    <button id="nav-layanan" type="button" onclick="toggleDesktopDropdown(event, 'layanan')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Layanan Umat</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 chev-icon"></i>
+                    </button>
+                    <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-0.5 max-h-80 overflow-y-auto">
+                            <button onclick="goTab('layanan','akun'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-extrabold text-emerald-700 bg-emerald-50/70 border border-emerald-200/70 flex items-center gap-2 mb-1">
+                                <i data-lucide="user-circle" class="w-4 h-4"></i>
+                                <span>Area Member / Jamaah</span>
+                            </button>
+                            <div class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase text-slate-400">Guest User (Langsung)</div>
+                            <button onclick="goTab('layanan','qurban'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-slate-800 block">Tabungan Qurban</button>
+                            <button onclick="goTab('layanan','zakat'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Kalkulator Zakat</button>
+                            <button onclick="goTab('layanan','beras'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Beras Barokah</button>
+                            <button onclick="goTab('layanan','jumat'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Jum'at Berkah</button>
+                            <button onclick="goTab('layanan','infaq'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Infaq & Shodaqoh</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-dropdown" data-dd="kas">
+                    <button id="nav-kas" type="button" onclick="toggleDesktopDropdown(event, 'kas')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Laporan & Donasi</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 chev-icon"></i>
+                    </button>
+                    <div class="nav-popup absolute left-0 top-full pt-3 w-60 z-50">
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-0.5">
+                            <button onclick="goTab('kas'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Saldo & Mutasi Kas (Sheets)</button>
+                            <button onclick="copyText('7302811959','Rekening BSI'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Salin Rekening BSI</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-dropdown" data-dd="profil">
+                    <button id="nav-profil" type="button" onclick="toggleDesktopDropdown(event, 'profil')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
+                        <span>Tentang Kami</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 chev-icon"></i>
+                    </button>
+                    <div class="nav-popup absolute right-0 top-full pt-3 w-60 z-50">
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-0.5">
+                            <button onclick="goTab('profil'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-bold text-slate-800 block">Profil Masjid</button>
+                            <button onclick="goTab('profil'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Struktur Pengurus DKM</button>
+                        </div>
+                    </div>
+                </div>
             </nav>
 
-            <!-- Tombol Tersendiri Member & Pengurus -->
+            <!-- TOMBOL TERSENDIRI MEMBER & PENGURUS -->
             <div class="flex items-center gap-2">
-                <div class="hidden md:flex items-center gap-2">
-                    <button id="btn-top-member" onclick="goTab('member')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
-                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
-                        <span>Member</span>
-                    </button>
-                    <button id="btn-top-admin" onclick="goTab('admin')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                        <span>Pengurus</span>
-                    </button>
-                </div>
-                <span id="header-role-badge" class="hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                    Publik
-                </span>
-                <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="md:hidden p-2 rounded-lg border border-slate-300">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
+                <button id="btn-top-member" onclick="goTab('layanan','akun')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-bold text-xs transition-colors nav-wiggle">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    <span>Member</span>
+                </button>
+                <button id="btn-top-admin" onclick="goTab('admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors nav-wiggle">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span>Pengurus</span>
+                </button>
+                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 nav-wiggle" aria-label="Buka menu">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Menu HP -->
-        <div id="mobile-nav" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2 text-sm font-semibold">
-            <button onclick="goTab('beranda'); hideMobile()" class="block w-full text-left py-2">Beranda</button>
-            <button onclick="goTab('qurban'); hideMobile()" class="block w-full text-left py-2">Daftar Qurban</button>
+        <!-- MOBILE MENU -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg max-h-[80vh] overflow-y-auto">
+            <button onclick="goTab('beranda'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Beranda</button>
+            <div>
+                <button onclick="toggleMobileSub('msub-agenda')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">
+                    <span>Program & Agenda</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+                <div id="msub-agenda" class="mobile-sub pl-4 space-y-1 border-l-2 border-emerald-200 ml-3">
+                    <button onclick="goTab('agenda', null, 'semua'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-bold text-slate-800">Semua Program & Agenda</button>
+                    <button onclick="goTab('agenda', null, 'rutinan'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">• Rutinan Mingguan</button>
+                    <button onclick="goTab('agenda', null, 'phbi'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">• PHBI (Hari Besar Islam)</button>
+                </div>
+            </div>
+            <div>
+                <button onclick="toggleMobileSub('msub-layanan')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">
+                    <span>Layanan Umat</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+                <div id="msub-layanan" class="mobile-sub pl-4 space-y-1 border-l-2 border-emerald-200 ml-3">
+                    <button onclick="goTab('layanan','qurban'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs font-bold text-slate-700">Tabungan Qurban</button>
+                    <button onclick="goTab('layanan','zakat'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Kalkulator Zakat</button>
+                    <button onclick="goTab('layanan','beras'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Beras Barokah</button>
+                    <button onclick="goTab('layanan','jumat'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Jum'at Berkah</button>
+                    <button onclick="goTab('layanan','infaq'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Infaq & Shodaqoh</button>
+                </div>
+            </div>
+            <button onclick="goTab('kas'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Laporan & Donasi</button>
+            <button onclick="goTab('profil'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Tentang Kami</button>
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                <button onclick="goTab('member'); hideMobile()" class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                <button onclick="goTab('layanan','akun'); tutupMobileMenu()" class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
                     <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Member
                 </button>
-                <button onclick="goTab('admin'); hideMobile()" class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                <button onclick="goTab('admin'); tutupMobileMenu()" class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Pengurus
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- WEATHER & LOCATION BAR -->
-    <section class="bg-gradient-to-r from-emerald-50/70 via-white/90 to-teal-50/70 border-b border-slate-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar whitespace-nowrap text-xs sm:text-sm">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-emerald-200/80 font-semibold text-slate-800 shrink-0">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                <span id="weather-badge">🌤️ 24°C • Berawan</span>
+    <!-- MAIN CONTENT -->
+    <main id="app-main" class="flex-grow"></main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div>
+                <div class="flex items-center gap-2.5 text-white font-extrabold text-lg">
+                    <i data-lucide="landmark" class="w-5 h-5 text-emerald-400"></i>
+                    <span>Masjid Jami' Al-Barokah 09</span>
+                </div>
+                <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                    Portal resmi informasi ibadah, edukasi keislaman, dan transparansi donasi umat untuk warga RW 09 Cigending dan masyarakat umum.
+                </p>
+                <div class="flex flex-wrap gap-2.5 mt-5">
+                    <a href="https://instagram.com/remajamasjid_albarokah2025" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white text-xs font-bold hover:opacity-90 nav-wiggle">Instagram</a>
+                    <a href="https://www.tiktok.com/@remajamasjidalbarokah09" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold hover:bg-slate-700 nav-wiggle">TikTok</a>
+                </div>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold shrink-0">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i>
-                RT 03 RW 09 • Ujungberung
-            </span>
+            <div>
+                <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Navigasi Cepat</h4>
+                <ul class="space-y-2.5 text-sm text-slate-400">
+                    <li><button onclick="goTab('beranda')" class="hover:text-emerald-400">Beranda</button></li>
+                    <li><button onclick="goTab('agenda', null, 'rutinan')" class="hover:text-emerald-400">Program Rutinan Mingguan</button></li>
+                    <li><button onclick="goTab('agenda', null, 'phbi')" class="hover:text-emerald-400">Program PHBI (Hari Besar Islam)</button></li>
+                    <li><button onclick="goTab('layanan','akun')" class="hover:text-emerald-400">Area Member / Jamaah</button></li>
+                    <li><button onclick="goTab('admin')" class="hover:text-emerald-400">Area Pengurus DKM</button></li>
+                    <li><button onclick="goTab('kas')" class="hover:text-emerald-400">Laporan Kas & Donasi</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Kontak & Lokasi</h4>
+                <p class="text-sm text-slate-400 leading-relaxed">RT 03 RW 09 Kel. Cigending, Kec. Ujungberung, Kota Bandung, Jawa Barat</p>
+                <p class="text-sm text-slate-400 mt-3">Rekening Donasi (BSI): <b class="text-white font-mono">7302 811 959</b><br><span class="text-xs">a.n. MESJID AL-BAROKAH</span></p>
+                <p class="text-sm text-slate-400 mt-2">WA Sekretariat: <b class="text-emerald-400">0882-1827-1505</b></p>
+            </div>
         </div>
-    </section>
-
-    <main id="app-main" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8"></main>
-
-    <footer class="bg-slate-900 text-slate-400 text-xs py-6 px-4 mt-auto">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-            <span>DKM Masjid Jami' Al-Barokah 09 Cigending • Bandung</span>
-            <span>BSI <span class="text-white font-semibold">7302 811 959</span> • IG <span class="text-emerald-400">@remajamasjid_albarokah2025</span></span>
+        <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+            &copy; 2026 DKM Masjid Jami' Al-Barokah 09 Cigending. Seluruh hak cipta dilindungi.
         </div>
     </footer>
 
-    <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+    <!-- MODAL ARTIKEL (DENGAN TOMBOL FULL SCREEN + TEMA DINAMIS) -->
+    <div id="artikel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 transition-all duration-300" onclick="if(event.target===this) tutupModalArtikel()">
+        <div id="ma-box" class="bg-white max-w-2xl w-full rounded-xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border border-slate-200 transition-all duration-300">
+            <div id="ma-header" class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between transition-colors duration-500 shrink-0">
+                <span id="ma-kat" class="text-xs font-bold uppercase text-white/90">Edukasi</span>
+                <div class="flex items-center gap-2">
+                    <button id="ma-btn-fs" type="button" onclick="toggleFullscreenArtikel()" title="Layar Penuh" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors">
+                        <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="tutupModalArtikel()" title="Tutup" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold transition-colors">✕</button>
+                </div>
+            </div>
+            <div id="ma-body" class="p-6 sm:p-8 overflow-y-auto space-y-4">
+                <img id="ma-img" src="" alt="Gambar Artikel" class="hidden w-full max-h-80 object-cover rounded-lg border border-slate-200" />
+                <h3 id="ma-judul" class="text-2xl font-extrabold text-slate-900 leading-snug"></h3>
+                <p id="ma-meta" class="text-xs text-slate-500 border-b border-slate-200 pb-3"></p>
+                <div id="ma-isi" class="text-sm text-slate-700 leading-relaxed space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-box" class="fixed bottom-6 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
-        const API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
-        const WA_PANITIA = '6285861773945';
+        const SHEET_ID = '135ZDz6L9AKgm4znvvPPkJxCdtCjy_Qd8EBhEcAVv7D0';
+        const SHEET_GID = '0';
+        const WA_PANITIA_QURBAN = '6285861773945';
+        const WA_ADMIN_MASJID = '6288218271505';
+        const QURBAN_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQ-J2vpHGDZeM4AOThg7n9dD4dLzRmbPt29Plnu7YmkgJ-7Tb_qq8ggvmm1tYfGd90/exec';
+        const ARTIKEL_CMS_API_URL = 'https://script.google.com/macros/s/AKfycbwKpe6e7JTtc_8ghftQub4yErbz4wBsChx-QSNEIBWoEEidfD4r-EFn33xVGiTUVy2u/exec';
+        const MEMBER_API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
+        const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
+        const RAMADHAN_PROGRESS_START_MS = RAMADHAN_TARGET_MS - 100 * 24 * 60 * 60 * 1000;
 
-        const SESSION_MEMBER_KEY = 'albarokah_member_session_v3';
-        const SESSION_ADMIN_KEY  = 'albarokah_admin_session_v1';
-        const STORE_MEMBERS_KEY  = 'albarokah_members_cache_v4';
-        const STORE_INFO_KEY     = 'albarokah_info_cache_v1';
+        const FALLBACK_ARTIKEL_IMGS = [
+            'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80'
+        ];
 
-        // Pastikan default selalu membuka Beranda Portal Web
+        function pickField(obj, keys, fallback = '') {
+            for (const k of keys) {
+                if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') return obj[k];
+            }
+            return fallback;
+        }
+        function formatTanggalId(val) {
+            const raw = String(val || '').trim();
+            if (!raw) return 'Terbaru';
+            const d = new Date(raw);
+            if (Number.isNaN(d.getTime())) return raw;
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function extractDriveId(url) {
+            const clean = String(url || '').trim();
+            if (!clean || !clean.includes('drive.google.com')) return '';
+            const match = clean.match(/\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/) || clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            return match && match[1] ? match[1] : '';
+        }
+        function buildImgCandidates(rawUrl, fallbackUrl) {
+            const clean = String(rawUrl || '').trim();
+            const driveId = extractDriveId(clean);
+            const list = [];
+            if (driveId) {
+                list.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`);
+                list.push(`https://lh3.googleusercontent.com/d/${driveId}=w1200`);
+                list.push(`https://drive.google.com/uc?export=view&id=${driveId}`);
+            } else if (clean.startsWith('http')) {
+                list.push(clean);
+            }
+            if (fallbackUrl && !list.includes(fallbackUrl)) list.push(fallbackUrl);
+            return list;
+        }
+        function handleImgFallback(imgEl, fallbackUrl) {
+            if (!imgEl) return;
+            let queue = [];
+            try { queue = JSON.parse(imgEl.dataset.fallbacks || '[]'); } catch (e) { queue = []; }
+            if (queue.length > 0) {
+                const nextUrl = queue.shift();
+                imgEl.dataset.fallbacks = JSON.stringify(queue);
+                imgEl.src = nextUrl;
+                return;
+            }
+            if (!imgEl.dataset.fallbackApplied && fallbackUrl && imgEl.src !== fallbackUrl) {
+                imgEl.dataset.fallbackApplied = '1';
+                imgEl.src = fallbackUrl;
+            }
+        }
+
         let activeTab = 'beranda';
-        let memberSession = JSON.parse(localStorage.getItem(SESSION_MEMBER_KEY) || 'null');
-        let adminSession  = JSON.parse(localStorage.getItem(SESSION_ADMIN_KEY) || 'null');
+        let activeLayanan = 'qurban';
+        let activeAgendaFilter = 'semua';
+        let isArtikelFullscreen = false;
+        let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
+        let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
+        let hijriDateStr = '10 Rajab 1448 H';
+        let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
 
-        let membersData = JSON.parse(localStorage.getItem(STORE_MEMBERS_KEY) || 'null') || [
+        let siteConfig = {
+            subjudul_kegiatan: 'Rutinan Mingguan & PHBI',
+            judul_kegiatan: 'Program & Kegiatan Masjid',
+            subjudul_rutinan: 'Program Rutinan (Mingguan)',
+            subjudul_phbi: 'Program PHBI (Peringatan Hari Besar Islam)',
+            subjudul_artikel: 'Literasi & Kabar Terbaru'
+        };
+
+        const bgThemeMap = {
+            emerald: { body: 'bg-theme-emerald', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', header: 'bg-emerald-600' },
+            amber:   { body: 'bg-theme-amber',   badge: 'bg-amber-50 text-amber-800 border-amber-200',       header: 'bg-amber-600' },
+            teal:    { body: 'bg-theme-teal',    badge: 'bg-teal-50 text-teal-700 border-teal-200',           header: 'bg-teal-600' },
+            indigo:  { body: 'bg-theme-indigo',  badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',     header: 'bg-indigo-600' },
+            slate:   { body: 'bg-theme-slate',   badge: 'bg-slate-100 text-slate-700 border-slate-300',       header: 'bg-slate-700' }
+        };
+        function setBodyTheme(themeName) {
+            Object.values(bgThemeMap).forEach(t => document.body.classList.remove(t.body));
+            if (themeName && bgThemeMap[themeName]) document.body.classList.add(bgThemeMap[themeName].body);
+        }
+
+        // STATE MEMBER & PENGURUS
+        const USER_STORAGE_KEY  = 'albarokah_member_session_v3';
+        const ADMIN_STORAGE_KEY = 'albarokah_admin_session_v1';
+        const STORE_MEMBERS_KEY = 'albarokah_members_cache_v4';
+        const STORE_INFO_KEY    = 'albarokah_info_cache_v1';
+        const userNoteKey = (wa) => `albarokah_user_notes_${wa}`;
+
+        let currentUser  = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
+        let adminSession = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || 'null');
+        let membersData  = JSON.parse(localStorage.getItem(STORE_MEMBERS_KEY) || 'null') || [
             { nama: 'H. Suwandi', wa: '088218271505', rt: 'RT 03', tags: ['pengurus', 'pengajian', 'tarawih'], qurban: null },
             { nama: 'Siti Parlina', wa: '081200000002', rt: 'RT 02', tags: ['pengajian', 'tarawih'], qurban: null },
             {
@@ -175,7 +467,6 @@
                 }
             }
         ];
-
         let specialInfos = JSON.parse(localStorage.getItem(STORE_INFO_KEY) || 'null') || [
             { id: 1, tanggal: "Jum'at, 1 Januari 2027", jenis: 'khatib', judul: "Pemberitahuan Khatib & Imam Jum'at", pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', target: 'all', isi: "Sholat Jum'at dimulai pukul 11.55 WIB." },
             { id: 2, tanggal: 'Malam 1 Ramadhan 1448 H', jenis: 'tarawih', judul: 'Jadwal Imam & Bilal Tarawih', pemateri: 'Imam: Ust. Firdaus • Bilal: Remaja Masjid', target: 'all', isi: "Sholat Isya berjama'ah dilanjutkan Tarawih 20 rakaat + Witir." },
@@ -183,75 +474,248 @@
             { id: 4, tanggal: 'Update Panitia Qurban', jenis: 'qurban', judul: 'Update Uang Muka / Akad & Cicilan Qurban', pemateri: 'Panitia Qurban RW 09', target: 'qurban', isi: 'Peserta yang sudah melakukan pembayaran awal mendapat update saldo & sisa tagihan.' }
         ];
 
-        let prayerTimes = { Subuh: '04:12', Dzuhur: '11:51', Ashar: '15:18', Maghrib: '18:05', Isya: '19:21' };
-
-        function normWA(v) {
-            let d = String(v || '').replace(/[^0-9]/g, '');
-            if (d.startsWith('62')) d = '0' + d.slice(2);
-            return d;
-        }
-        function rp(n) { return 'Rp. ' + Number(n || 0).toLocaleString('id-ID'); }
-        function formatBinLabel(member) {
-            const q = member?.qurban;
-            const nama = member?.nama || "Jama'ah";
-            if (!q) return `Nama Pengurban (${nama})`;
-            const bin = q.binBinti || 'bin';
-            const ortu = q.namaOrtu || '-';
-            return `Nama Pengurban (${nama}) (${bin}) (${ortu})`;
-        }
-        function hideMobile() { document.getElementById('mobile-nav').classList.add('hidden'); }
-        function toast(msg) {
-            const box = document.getElementById('toast-box');
-            const el = document.createElement('div');
-            el.className = 'px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-lg border-l-4 border-emerald-500';
-            el.textContent = msg;
-            box.appendChild(el);
-            setTimeout(() => el.remove(), 3200);
-        }
-        function copyRekening() {
-            navigator.clipboard?.writeText('7302811959');
-            toast('Nomor rekening BSI 7302 811 959 disalin!');
-        }
         function saveCaches() {
             localStorage.setItem(STORE_MEMBERS_KEY, JSON.stringify(membersData));
             localStorage.setItem(STORE_INFO_KEY, JSON.stringify(specialInfos));
         }
-        function updateRoleBadge() {
-            const el = document.getElementById('header-role-badge');
-            if (!el) return;
-            if (adminSession) {
-                el.textContent = 'Pengurus / Admin';
-                el.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
-            } else if (memberSession) {
-                el.textContent = `Member: ${memberSession.nama}`;
-                el.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
-            } else {
-                el.textContent = 'Publik';
-                el.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200';
-            }
+        function rp(n) { const num = Number(n || 0); return (num < 0 ? '-Rp. ' : 'Rp. ') + Math.abs(num).toLocaleString('id-ID'); }
+        function formatBinLabel(member) {
+            const q = member?.qurban;
+            const nama = member?.nama || "Jama'ah";
+            if (!q) return `Nama Pengurban (${nama})`;
+            return `Nama Pengurban (${nama}) (${q.binBinti || 'bin'}) (${q.namaOrtu || '-'})`;
         }
-        function goTab(tab) {
-            activeTab = tab;
-            ['beranda', 'qurban'].forEach(t => {
-                const n = document.getElementById('nav-' + t);
-                if (n) n.className = t === tab ? 'nav-link nav-link-active' : 'nav-link';
-            });
-            const btnM = document.getElementById('btn-top-member');
-            const btnA = document.getElementById('btn-top-admin');
-            if (btnM) {
-                btnM.className = tab === 'member'
-                    ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-600 shadow-sm transition'
-                    : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition';
+
+        let artikelData = [
+            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu sebagai pusat ketenangan warga RW 09.', gambar: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', imgFallbacks: [], rawImgSource: '', isi: ['Allah SWT berfirman dalam QS. At-Taubah ayat 18 bahwa orang-orang yang memakmurkan masjid-masjid Allah adalah mereka yang beriman kepada Allah dan hari akhir, mendirikan sholat, serta menunaikan zakat.', 'Mari ramaikan sholat berjamaah lima waktu, kajian rutin malam Jum\'at, dan kegiatan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
+            { id: 2, tema: 'amber', kat: 'Program Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Persiapan Qurban Lebih Ringan dengan Tabungan Terencana', ringkasan: 'Simulasi setoran bulanan membantu warga merencanakan hewan qurban terbaik sejak dini.', gambar: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80', imgFallbacks: [], rawImgSource: '', isi: ['Ibadah qurban merupakan wujud ketakwaan dan kepedulian sosial di hari raya Idul Adha.', 'Gunakan simulasi Tabungan Qurban di menu Layanan Umat untuk menghitung Uang Muka / Akad dan cicilan bulanan Anda.'] },
+            { id: 3, tema: 'teal', kat: 'Sosial Umat', tgl: 'Desember 2026', penulis: 'Seksi Pemberdayaan', judul: 'Gerakan Beras Barokah & Jum\'at Berkah Warga Cigending', ringkasan: 'Sinergi sedekah pangan untuk keluarga mustahik dan lansia di lingkungan RW 09.', gambar: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80', imgFallbacks: [], rawImgSource: '', isi: ['Melalui program Beras Barokah dan Jum\'at Berkah, donasi warga disalurkan rutin setiap pekan kepada keluarga yang membutuhkan dan jamaah sholat Jum\'at.'] }
+        ];
+
+        let agendaData = [
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Setiap Rabu • 13.00 WIB', judul: 'Kajian Tahsin Al-Qur\'an', pemateri: 'Siti Parlina, S.Pd', ket: 'Perbaikan bacaan tajwid, makharijul huruf, dan talaqqi Al-Fatihah serta Juz Amma.', foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Malam Jum\'at • Ba\'da Maghrib', judul: 'Pengajian Yasin & Kajian Malam Jum\'at', pemateri: 'Seksi Dakwah DKM', ket: 'Pembacaan Surah Yasin, dzikir bersama, dan tausiyah rutin setiap malam Jum\'at.', foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Pekanan • Ba\'da Maghrib', judul: 'Diskusi Fiqih Keseharian', pemateri: 'Pengurus DKM', ket: 'Forum diskusi dan tanya jawab fiqih ibadah, muamalah, serta adab bertetangga.', foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Senin – Jum\'at • 16.00 WIB', judul: 'Pengajian Anak-Anak (TPA)', pemateri: 'Tim Pengajar TPA', ket: 'Belajar Iqra/Al-Qur\'an, hafalan surat pendek, doa harian, dan praktik ibadah.', foto: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '10 Dzulhijjah (Tahunan)', judul: 'Idul Adha & Sholat Ied', pemateri: 'DKM & Panitia PHBI', ket: 'Pelaksanaan Sholat Idul Adha berjamaah dan khutbah Hari Raya Qurban di Masjid Al-Barokah 09.', foto: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '10 – 13 Dzulhijjah', judul: 'Penyembelihan & Distribusi Qurban', pemateri: 'Panitia Qurban RW 09', ket: 'Pengelolaan Tabungan Qurban, penyembelihan hewan qurban, serta penyaluran daging ke warga.', foto: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80', rawFoto: '', aksiLabel: 'Daftar Tabungan Qurban →', aksiTab: 'layanan', aksiSub: 'qurban' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '1 Syawal (Tahunan)', judul: 'Idul Fitri & Sholat Ied', pemateri: 'DKM & Panitia PHBI', ket: 'Sholat Idul Fitri berjamaah, khutbah, serta halal bihalal silaturahmi antar warga RW 09.', foto: 'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: 'Ramadhan (Tahunan)', judul: 'Zakat Fitrah & Zakat Maal', pemateri: 'UPZ Al-Barokah 09', ket: 'Penerimaan dan pendistribusian zakat fitrah serta zakat maal bagi mustahik di RW 09.', foto: 'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80', rawFoto: '', aksiLabel: 'Buka Kalkulator Zakat →', aksiTab: 'layanan', aksiSub: 'zakat' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '17 Ramadhan (Tahunan)', judul: 'Kajian Nuzulul Qur\'an', pemateri: 'Seksi Dakwah & Mubaligh', ket: 'Peringatan turunnya Al-Qur\'an dengan khataman, tausiyah, dan doa bersama di bulan Ramadhan.', foto: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '27 Rajab (Tahunan)', judul: 'Kajian Rajaban (Isra\' Mi\'raj)', pemateri: 'Seksi Dakwah & Mubaligh', ket: 'Tausiyah hikmah Isra\' Mi\'raj Nabi Muhammad SAW serta penguatan kualitas sholat berjamaah.', foto: 'https://images.unsplash.com/photo-1542816417-0983c9c9ad53?auto=format&fit=crop&w=800&q=80', rawFoto: '' },
+            { tipe: 'phbi', kategori: 'PHBI', hari: 'Sesuai Kalender Hijriah', judul: 'Kajian Hari Besar Islam Lainnya', pemateri: 'DKM & Remaja Masjid', ket: 'Rangkaian tabligh akbar seperti Maulid Nabi Muhammad SAW, Tahun Baru Islam (1 Muharram), dan lainnya.', foto: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80', rawFoto: '' }
+        ];
+
+        const pengurusDKM = {
+            penasehat: ['Ketua RW 09 Cigending', 'DR. H. Asep Hilman, M.Pd', 'H. Aep Syaepulloh', 'H. Gatot ST'],
+            ketua: 'H. Suwandi',
+            sekretaris: ['H. Agus Gunadi Ismail, ST (Sekretaris 1)', 'Ir. Aang Utarya (Sekretaris 2)'],
+            bendahara: ['Drs. Deni Iskandar (Bendahara 1)', 'Zulkarnaen (Bendahara 2)'],
+            seksi: [
+                { nama: 'Seksi Dakwah', anggota: ['Kasno (Koord.)', 'Zumar', 'Tardi Nurdiansyah', 'Sulkhoni', 'Mastur', 'Robby Ilman'] },
+                { nama: 'Seksi Pendidikan', anggota: ['Siti Parlina, S.Pd (Koord.)', 'Teti Supriatin, S.Pd', 'Imam Mauludin'] },
+                { nama: 'Seksi Pemberdayaan', anggota: ['Lingga, S.Sos (Koord.)', 'Atep Permana', 'Dedi Cahyana', 'Imas Suciawati', 'Nurdini Homsah'] },
+                { nama: 'Seksi Humas', anggota: ['Ending (Koord.)', 'Gugum Gumilar', 'Syamsu', 'Tono Haryanto', 'Haryono', 'Zaenal Mutaqim'] },
+                { nama: 'Seksi Kerumahtanggaan', anggota: ['Engkos Kosidin (Koord.)', 'Suwarto', 'Sarjono', 'Sugito', 'Budianto'] },
+                { nama: 'Seksi Muslimat', anggota: ['Rika Nisa (Koord.)', 'Ning Hartati', 'Tarmini', 'Yeuis Purnamawati', 'Surip Romlah', 'Titin Aisah', 'Siti Warliyah', 'Aisyah'] },
+                { nama: 'Remaja Masjid', anggota: ['Firdaus (Koord.)', 'Hisyam Nur Chairuddin', 'Sibab', 'Radella Bilqisthi Gunawan', 'Najmi Tsaqib Nurhasani'] }
+            ]
+        };
+
+        async function fetchSheetTab(sheetName) {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
+            const txt = await (await fetch(url)).text();
+            return JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+        }
+
+        async function loadDynamicContent() {
+            try {
+                const json = await fetchSheetTab('PENGATURAN');
+                (json.table.rows || []).forEach(r => {
+                    const key = (r.c[0]?.v ? String(r.c[0].v) : '').trim().toLowerCase();
+                    const val = (r.c[1]?.v ? String(r.c[1].v) : '').trim();
+                    if (key && val && siteConfig.hasOwnProperty(key)) siteConfig[key] = val;
+                });
+            } catch (e) {}
+
+            try {
+                const res = await fetch(ARTIKEL_CMS_API_URL);
+                if (res.ok) {
+                    const rawJson = await res.json();
+                    const cmsData = Array.isArray(rawJson) ? rawJson : (rawJson?.data || rawJson?.items || rawJson?.articles || []);
+                    const temaList = ['emerald', 'amber', 'teal', 'indigo', 'slate'];
+                    if (Array.isArray(cmsData) && cmsData.length > 0) {
+                        const mapped = cmsData.map((item, idx) => {
+                            if (!item || typeof item !== 'object') return null;
+                            const judul = String(pickField(item, ['Judul', 'judul', 'title', 'Title'])).trim();
+                            if (!judul) return null;
+                            const kat = String(pickField(item, ['Kategori', 'kategori', 'category', 'Category'], 'Informasi')).trim();
+                            const katLower = kat.toLowerCase();
+                            let tema = temaList[idx % temaList.length];
+                            if (katLower.includes('pengumuman')) tema = 'emerald';
+                            else if (katLower.includes('kajian')) tema = 'teal';
+                            else if (katLower.includes('kegiatan')) tema = 'amber';
+                            else if (katLower.includes('laporan')) tema = 'indigo';
+                            const rawImgSource = String(pickField(item, ['Link Gambar', 'link_gambar', 'linkGambar', 'Gambar', 'gambar', 'Foto', 'foto', 'image', 'Image', 'url', 'URL'])).trim();
+                            const fallbackImg = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                            const candidates = buildImgCandidates(rawImgSource, fallbackImg);
+                            const isiRaw = String(pickField(item, ['Isi Artikel', 'isi_artikel', 'isiArtikel', 'isi', 'konten', 'Ringkasan', 'ringkasan']));
+                            return {
+                                id: pickField(item, ['ID', 'id'], idx + 1),
+                                kat, tgl: formatTanggalId(pickField(item, ['Tanggal', 'tanggal', 'date', 'Date', 'createdAt'])),
+                                penulis: String(pickField(item, ['Penulis', 'penulis', 'author'], 'DKM Al-Barokah 09')).trim(),
+                                judul, ringkasan: String(pickField(item, ['Ringkasan', 'ringkasan', 'excerpt', 'summary'], '')).trim(),
+                                gambar: candidates[0] || fallbackImg, imgFallbacks: candidates.slice(1), rawImgSource,
+                                isi: isiRaw.split(/\n+/).map(s => s.trim()).filter(Boolean), tema
+                            };
+                        }).filter(Boolean);
+                        if (mapped.length > 0) artikelData = mapped;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const json = await fetchSheetTab('KAJIAN');
+                const rows = [];
+                (json.table.rows || []).forEach(r => {
+                    const tipeRaw = (r.c[0]?.v ? String(r.c[0].v) : '').trim().toLowerCase();
+                    if (tipeRaw !== 'rutinan' && tipeRaw !== 'phbi') return;
+                    const judul = (r.c[3]?.v ? String(r.c[3].v) : '').trim();
+                    if (!judul || judul.toLowerCase() === 'judul') return;
+                    const tipe = tipeRaw === 'phbi' ? 'phbi' : 'rutinan';
+                    const rawFoto = r.c[6]?.v ? String(r.c[6].v).trim() : '';
+                    const candidates = buildImgCandidates(rawFoto, 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=800&q=80');
+                    rows.push({
+                        tipe, kategori: (r.c[1]?.v ? String(r.c[1].v) : (tipe === 'phbi' ? 'PHBI' : 'Rutinan Mingguan')),
+                        hari: (r.c[2]?.v ? String(r.c[2].v) : '-'), judul,
+                        pemateri: (r.c[4]?.v ? String(r.c[4].v) : 'DKM Al-Barokah 09'),
+                        ket: (r.c[5]?.v ? String(r.c[5].v) : ''), foto: candidates[0], rawFoto
+                    });
+                });
+                if (rows.length) agendaData = rows;
+            } catch (e) {}
+
+            if (activeTab === 'beranda' || activeTab === 'agenda') renderView();
+        }
+
+        function normWA(str) {
+            let d = String(str || '').replace(/[^0-9]/g, '');
+            if (d.startsWith('62')) d = '0' + d.slice(2);
+            return d;
+        }
+
+        async function syncFromMemberSheet() {
+            try {
+                const res = await fetch(`${MEMBER_API_URL}?action=getAll`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data) return;
+                const map = new Map();
+                const addToMap = (nama, wa, rt, tag, qurbanObj = null) => {
+                    const key = normWA(wa);
+                    if (!key) return;
+                    if (!map.has(key)) map.set(key, { nama: nama || "Jama'ah", wa: key, rt: rt || 'RT 03', tags: [], qurban: null });
+                    const rec = map.get(key);
+                    if (nama) rec.nama = nama;
+                    if (rt) rec.rt = rt;
+                    if (tag && !rec.tags.includes(tag)) rec.tags.push(tag);
+                    if (qurbanObj) rec.qurban = qurbanObj;
+                };
+                (data.member || []).forEach(r => {
+                    String(r['Minat Info'] || 'pengajian, tarawih').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).forEach(t => addToMap(r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], t));
+                });
+                (data.qurban || []).forEach(r => {
+                    const target = Number(r['Target'] || 0);
+                    const dp = Number(r['Uang Muka / Akad'] || r['Pembayaran Awal'] || 0);
+                    const opsiCicilan = r['Opsi Cicilan'] || 'Cicilan 10 Bulan';
+                    const tenor = Number(r['Tenor (Bulan)'] || 0);
+                    const terkumpul = Number(r['Terkumpul'] || dp);
+                    addToMap(r['Nama Pengurban'] || r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], 'qurban', {
+                        binBinti: r['Bin / Binti'] || 'bin', namaOrtu: r['Nama Orang Tua'] || '-',
+                        hewan: r['Hewan'] || 'Kambing Super', target, dp, opsiCicilan, tenor,
+                        cicilan: Number(r['Cicilan / Bulan'] || (tenor > 0 ? Math.ceil(Math.max(0, target - dp) / tenor) : 0)),
+                        terkumpul, statusPembayaran: terkumpul > 0 ? 'Uang Muka / Akad Terkonfirmasi' : 'Menunggu Uang Muka / Akad'
+                    });
+                });
+                (data.pengurus || []).forEach(r => addToMap(r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], 'pengurus'));
+                if (map.size > 0) {
+                    membersData = Array.from(map.values());
+                    saveCaches();
+                    if (activeTab === 'admin') renderView();
+                }
+            } catch (_) {}
+        }
+
+        async function loginAreaJamaah(e) {
+            e.preventDefault();
+            const namaInput = document.getElementById('user-login-nama').value.trim().toLowerCase();
+            const waInput = normWA(document.getElementById('user-login-wa').value.trim());
+            const btn = document.getElementById('btn-user-login');
+            if (!waInput || waInput.length < 9) return toast('Masukkan No Tlp / WhatsApp yang valid.');
+
+            btn.disabled = true; btn.textContent = 'Mencocokkan data...';
+            let found = membersData.find(m => normWA(m.wa) === waInput);
+            try {
+                const res = await fetch(`${MEMBER_API_URL}?action=cekMember&wa=${encodeURIComponent(waInput)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.found && data.member) found = data.member;
+                }
+            } catch (_) {}
+
+            if (!found) {
+                btn.disabled = false; btn.textContent = 'Masuk Area Member →';
+                return toast('Data belum terdaftar. Silakan daftar dulu di menu Tabungan Qurban.');
             }
-            if (btnA) {
-                btnA.className = tab === 'admin'
-                    ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow-sm transition'
-                    : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition';
+            if (namaInput && !String(found.nama || '').toLowerCase().includes(namaInput)) {
+                btn.disabled = false; btn.textContent = 'Masuk Area Member →';
+                return toast('Nama dan No Tlp belum cocok dengan data terdaftar.');
             }
-            render();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (tab === 'qurban') updateQurbanFormSimulasi();
-            if (tab === 'admin' && adminSession) updateAdminSimulasi();
+
+            currentUser = { ...found, wa: waInput };
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
+            toast(`Selamat datang, ${formatBinLabel(currentUser)}`);
+            renderView();
+        }
+        function logoutAreaJamaah() {
+            currentUser = null;
+            localStorage.removeItem(USER_STORAGE_KEY);
+            toast('Anda telah keluar dari Area Member.');
+            renderView();
+        }
+        function simpanCatatanUser(e) {
+            e.preventDefault();
+            if (!currentUser) return;
+            localStorage.setItem(userNoteKey(currentUser.wa), JSON.stringify({
+                targetInfaq: document.getElementById('un-infaq').value.trim(),
+                pengingat: document.getElementById('un-pengingat').value.trim()
+            }));
+            toast('Catatan pribadi tersimpan di perangkat Anda.');
+        }
+
+        async function loginAdmin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('a-pin').value.trim();
+            let ok = false;
+            try {
+                const res = await fetch(`${MEMBER_API_URL}?action=adminLogin&pin=${encodeURIComponent(pin)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    ok = Boolean(data && data.ok);
+                }
+            } catch (_) {}
+            if (!ok && pin === 'BAROKAH09') ok = true;
+            if (!ok) return toast('Kode akses Pengurus / Admin salah.');
+            adminSession = { role: 'admin', loginAt: new Date().toLocaleTimeString('id-ID') };
+            localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(adminSession));
+            await syncFromMemberSheet();
+            renderView();
+            updateAdminSimulasi();
+        }
+        function logoutAdmin() {
+            adminSession = null;
+            localStorage.removeItem(ADMIN_STORAGE_KEY);
+            renderView();
         }
 
         function updateQurbanFormSimulasi() {
@@ -264,19 +728,13 @@
             const perBulan = tenor > 0 ? Math.ceil(sisa / tenor) : 0;
             const perMinggu = tenor > 0 ? Math.ceil(sisa / (tenor * 4)) : 0;
 
-            const elTarget = document.getElementById('qsim-target');
-            const elDp = document.getElementById('qsim-dp');
-            const elSisa = document.getElementById('qsim-sisa');
-            const elBulan = document.getElementById('qsim-bulan');
-            const elMinggu = document.getElementById('qsim-minggu');
-            const elOpsi = document.getElementById('qsim-opsi');
-
-            if (elTarget) elTarget.textContent = rp(target);
-            if (elDp) elDp.textContent = rp(dp);
-            if (elSisa) elSisa.textContent = rp(sisa);
-            if (elBulan) elBulan.textContent = tenor > 0 ? rp(perBulan) : 'Lunas / Tunai';
-            if (elMinggu) elMinggu.textContent = tenor > 0 ? rp(perMinggu) : rp(0);
-            if (elOpsi) elOpsi.textContent = labelOpsi;
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('qsim-target', rp(target));
+            setTxt('qsim-dp', rp(dp));
+            setTxt('qsim-sisa', rp(sisa));
+            setTxt('qsim-bulan', tenor > 0 ? rp(perBulan) : 'Lunas / Tunai');
+            setTxt('qsim-minggu', tenor > 0 ? rp(perMinggu) : rp(0));
+            setTxt('qsim-opsi', labelOpsi);
         }
 
         function updateAdminSimulasi() {
@@ -284,118 +742,10 @@
             const dp = Math.max(0, Number(document.getElementById('sim-dp')?.value || 0));
             const tenor = Math.max(1, Number(document.getElementById('sim-tenor')?.value || 10));
             const sisa = Math.max(0, target - dp);
-            const perBulan = Math.ceil(sisa / tenor);
             const elSisa = document.getElementById('sim-sisa-out');
             const elBulan = document.getElementById('sim-bulan-out');
             if (elSisa) elSisa.textContent = rp(sisa);
-            if (elBulan) elBulan.textContent = rp(perBulan);
-        }
-
-        async function syncFromSheet() {
-            try {
-                const res = await fetch(`${API_URL}?action=getAll`);
-                if (!res.ok) return;
-                const data = await res.json();
-                if (!data) return;
-
-                const map = new Map();
-                const addToMap = (nama, wa, rt, tag, qurbanObj = null) => {
-                    const key = normWA(wa);
-                    if (!key) return;
-                    if (!map.has(key)) {
-                        map.set(key, { nama: nama || "Jama'ah", wa: key, rt: rt || 'RT 03', tags: [], qurban: null });
-                    }
-                    const rec = map.get(key);
-                    if (nama) rec.nama = nama;
-                    if (rt) rec.rt = rt;
-                    if (tag && !rec.tags.includes(tag)) rec.tags.push(tag);
-                    if (qurbanObj) rec.qurban = qurbanObj;
-                };
-
-                (data.member || []).forEach(r => {
-                    const minat = String(r['Minat Info'] || 'pengajian, tarawih').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-                    minat.forEach(t => addToMap(r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], t));
-                });
-                (data.qurban || []).forEach(r => {
-                    const target = Number(r['Target'] || 0);
-                    const dp = Number(r['Uang Muka / Akad'] || r['Pembayaran Awal'] || 0);
-                    const opsiCicilan = r['Opsi Cicilan'] || 'Cicilan 10 Bulan';
-                    const tenor = Number(r['Tenor (Bulan)'] || 0);
-                    const terkumpul = Number(r['Terkumpul'] || dp);
-                    addToMap(r['Nama Pengurban'] || r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], 'qurban', {
-                        binBinti: r['Bin / Binti'] || 'bin',
-                        namaOrtu: r['Nama Orang Tua'] || '-',
-                        hewan: r['Hewan'] || 'Kambing Super',
-                        target, dp, opsiCicilan, tenor,
-                        cicilan: Number(r['Cicilan / Bulan'] || (tenor > 0 ? Math.ceil(Math.max(0, target - dp) / tenor) : 0)),
-                        terkumpul,
-                        statusPembayaran: terkumpul > 0 ? 'Uang Muka / Akad Terkonfirmasi' : 'Menunggu Uang Muka / Akad'
-                    });
-                });
-                (data.pengurus || []).forEach(r => addToMap(r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], 'pengurus'));
-
-                if (map.size > 0) {
-                    membersData = Array.from(map.values());
-                    saveCaches();
-                    if (activeTab === 'admin') render();
-                }
-            } catch (_) {}
-        }
-
-        async function loginMember(e) {
-            e.preventDefault();
-            const namaInput = document.getElementById('m-nama').value.trim().toLowerCase();
-            const wa = normWA(document.getElementById('m-wa').value);
-            if (!wa) return toast('Masukkan No Tlp yang valid.');
-
-            let found = membersData.find(m => normWA(m.wa) === wa);
-            try {
-                const res = await fetch(`${API_URL}?action=cekMember&wa=${encodeURIComponent(wa)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.found && data.member) found = data.member;
-                }
-            } catch (_) {}
-
-            if (!found) return toast('Data belum terdaftar. Silakan daftar dulu di menu Daftar Qurban.');
-            if (namaInput && !String(found.nama || '').toLowerCase().includes(namaInput)) {
-                return toast('Nama dan No Tlp belum cocok dengan data terdaftar.');
-            }
-
-            memberSession = { ...found, wa };
-            localStorage.setItem(SESSION_MEMBER_KEY, JSON.stringify(memberSession));
-            toast(`Selamat datang, ${formatBinLabel(memberSession)}`);
-            render();
-        }
-        function logoutMember() {
-            memberSession = null;
-            localStorage.removeItem(SESSION_MEMBER_KEY);
-            render();
-        }
-
-        async function loginAdmin(e) {
-            e.preventDefault();
-            const pin = document.getElementById('a-pin').value.trim();
-            let ok = false;
-            try {
-                const res = await fetch(`${API_URL}?action=adminLogin&pin=${encodeURIComponent(pin)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    ok = Boolean(data && data.ok);
-                }
-            } catch (_) {}
-            if (!ok && pin === 'BAROKAH09') ok = true;
-            if (!ok) return toast('Kode akses Pengurus / Admin salah.');
-            adminSession = { role: 'admin', loginAt: new Date().toLocaleTimeString('id-ID') };
-            localStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify(adminSession));
-            await syncFromSheet();
-            render();
-            updateAdminSimulasi();
-        }
-        function logoutAdmin() {
-            adminSession = null;
-            localStorage.removeItem(SESSION_ADMIN_KEY);
-            render();
+            if (elBulan) elBulan.textContent = rp(Math.ceil(sisa / tenor));
         }
 
         async function daftarMemberQurban(e) {
@@ -431,24 +781,24 @@
             }
             saveCaches();
 
-            memberSession = { nama, wa, rt, tags: ['qurban', 'pengajian', 'tarawih'], qurban: qObj };
-            localStorage.setItem(SESSION_MEMBER_KEY, JSON.stringify(memberSession));
+            currentUser = { nama, wa, rt, tags: ['qurban', 'pengajian', 'tarawih'], qurban: qObj };
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
 
             try {
-                await fetch(API_URL, {
+                await fetch(MEMBER_API_URL, {
                     method: 'POST', mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'daftarQurban', nama, binBinti, namaOrtu, wa, rt, hewan, target, dp, opsiCicilan, tenor, cicilan })
                 });
             } catch (_) {}
 
-            toast('Member Qurban baru tersimpan! Silakan lanjut konfirmasi Uang Muka / Akad.');
-            goTab('member');
+            toast('Member Qurban baru tersimpan! Silakan cek Area Member Anda.');
+            goTab('layanan', 'akun');
         }
 
-        async function tambahInfoKhusus(e) {
+        function tambahInfoKhusus(e) {
             e.preventDefault();
-            const item = {
+            specialInfos.unshift({
                 id: Date.now(),
                 tanggal: document.getElementById('info-tgl').value.trim(),
                 jenis: document.getElementById('info-jenis').value,
@@ -456,13 +806,11 @@
                 pemateri: document.getElementById('info-pemateri').value.trim(),
                 target: document.getElementById('info-target').value,
                 isi: document.getElementById('info-isi').value.trim()
-            };
-            specialInfos.unshift(item);
+            });
             saveCaches();
             toast('Pemberitahuan khusus dipublikasikan.');
-            render();
+            renderView();
         }
-
         function kirimWAInfo(infoId) {
             const info = specialInfos.find(x => x.id === infoId);
             if (!info) return;
@@ -470,408 +818,745 @@
             const msg = `Assalamu'alaikum Wr. Wb. Jama'ah Masjid Al-Barokah 09\n\n*${info.judul}*\n📅 ${info.tanggal}\n👤 ${info.pemateri}\n${info.isi}\n\n_(Target: ${targets.length} member terdata)_`;
             navigator.clipboard?.writeText(msg);
             toast(`Template WA disalin (${targets.length} penerima).`);
-            window.open(`https://wa.me/${WA_PANITIA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            window.open(`https://wa.me/${WA_PANITIA_QURBAN}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         }
 
-        function render() {
-            updateRoleBadge();
+        function toggleDesktopDropdown(e, name) {
+            e.stopPropagation();
+            const target = document.querySelector(`.nav-dropdown[data-dd="${name}"]`);
+            if (!target) return;
+            const isOpen = target.classList.contains('open');
+            closeAllDropdowns();
+            if (!isOpen) target.classList.add('open');
+        }
+        function closeAllDropdowns() { document.querySelectorAll('.nav-dropdown.open').forEach(el => el.classList.remove('open')); }
+        document.addEventListener('click', (e) => { if (!e.target.closest('.nav-dropdown')) closeAllDropdowns(); });
+
+        function tutupMobileMenu() { document.getElementById('mobile-menu').classList.add('hidden'); }
+        function toggleMobileSub(id) { document.getElementById(id)?.classList.toggle('open'); }
+        function toast(msg) {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            el.className = 'px-4 py-3 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border-l-4 border-emerald-500';
+            el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 3500);
+        }
+        function copyText(text, label) {
+            navigator.clipboard?.writeText(text).then(() => toast(`${label} (${text}) disalin!`)).catch(() => {
+                const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+                toast(`${label} (${text}) disalin!`);
+            });
+        }
+        function slideAgenda(dir) { document.getElementById('agenda-slider')?.scrollBy({ left: dir * 340, behavior: 'smooth' }); }
+
+        function initScrollReveal() {
+            const items = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) { items.forEach(i => i.classList.add('visible')); return; }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+                });
+            }, { threshold: 0.12 });
+            items.forEach(item => observer.observe(item));
+        }
+
+        function goTab(tab, layananSub = null, agendaFilter = null) {
+            activeTab = tab;
+            if (layananSub) activeLayanan = layananSub;
+            if (agendaFilter) activeAgendaFilter = agendaFilter;
+            setBodyTheme(null);
+            ['beranda', 'agenda', 'layanan', 'kas', 'profil'].forEach(t => {
+                const d = document.getElementById(`nav-${t}`);
+                if (d) d.className = t === tab ? 'nav-link nav-wiggle nav-link-active inline-flex items-center gap-1' : 'nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1';
+            });
+            const btnM = document.getElementById('btn-top-member');
+            const btnA = document.getElementById('btn-top-admin');
+            if (btnM) {
+                btnM.className = (tab === 'layanan' && activeLayanan === 'akun')
+                    ? 'hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white border border-emerald-600 font-bold text-xs shadow-sm transition-colors nav-wiggle'
+                    : 'hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-bold text-xs transition-colors nav-wiggle';
+            }
+            if (btnA) {
+                btnA.className = tab === 'admin'
+                    ? 'hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs shadow-sm transition-colors nav-wiggle'
+                    : 'hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors nav-wiggle';
+            }
+            renderView();
+            if (tab === 'layanan' && activeLayanan === 'qurban') updateQurbanFormSimulasi();
+            if (tab === 'admin' && adminSession) updateAdminSimulasi();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getNextPrayerInfo() {
+            const now = new Date(), curMin = now.getHours() * 60 + now.getMinutes();
+            const list = [
+                { key: 'Fajr', label: 'Subuh', time: jadwalSholat.Fajr }, { key: 'Dhuhr', label: 'Dzuhur', time: jadwalSholat.Dhuhr },
+                { key: 'Asr', label: 'Ashar', time: jadwalSholat.Asr }, { key: 'Maghrib', label: 'Maghrib', time: jadwalSholat.Maghrib },
+                { key: 'Isha', label: 'Isya', time: jadwalSholat.Isha }
+            ];
+            for (const p of list) {
+                const [h, m] = p.time.split(':').map(Number);
+                if (h * 60 + m > curMin) {
+                    const diff = (h * 60 + m) - curMin;
+                    return { key: p.key, label: p.label, time: p.time, countdown: diff >= 60 ? `${Math.floor(diff/60)} jam ${diff%60} mnt lagi` : `${diff} menit lagi` };
+                }
+            }
+            return { key: 'Fajr', label: 'Subuh (Besok)', time: jadwalSholat.Fajr, countdown: 'Menjelang fajar' };
+        }
+
+        function renderAgendaCard(a, idx = 0) {
+            const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
+            const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
+            const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+            const candidates = buildImgCandidates(a.rawFoto || a.foto, fallbackFoto);
+            const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
+            return `
+                <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all reveal reveal-delay-${(idx % 3) + 1} flex flex-col">
+                    <div class="relative h-48 bg-slate-200 overflow-hidden">
+                        <img src="${candidates[0] || fallbackFoto}" alt="${a.judul}" data-raw-src="${a.rawFoto || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-bold ${textAccent} uppercase">${a.hari}</span>
+                            <h3 class="font-bold text-xl text-slate-900 mt-1.5">${a.judul}</h3>
+                            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${a.ket}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                            <span class="font-semibold text-slate-500">Pengampu: <span class="text-slate-700">${a.pemateri}</span></span>
+                            ${a.aksiLabel ? `<button onclick="goTab('${a.aksiTab}','${a.aksiSub}')" class="font-bold text-emerald-700 hover:underline shrink-0">${a.aksiLabel}</button>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function renderView() {
             const main = document.getElementById('app-main');
-
             if (activeTab === 'beranda') {
-                const now = new Date();
-                const hh = String(now.getHours()).padStart(2, '0');
-                const mm = String(now.getMinutes()).padStart(2, '0');
+                const nextP = getNextPrayerInfo();
+                const prayerCards = [
+                    { k: 'Imsak', n: 'Imsak', t: jadwalSholat.Imsak }, { k: 'Fajr', n: 'Subuh', t: jadwalSholat.Fajr },
+                    { k: 'Dhuhr', n: 'Dzuhur', t: jadwalSholat.Dhuhr }, { k: 'Asr', n: 'Ashar', t: jadwalSholat.Asr },
+                    { k: 'Maghrib', n: 'Maghrib', t: jadwalSholat.Maghrib }, { k: 'Isha', n: 'Isya', t: jadwalSholat.Isha }
+                ];
                 main.innerHTML = `
-                    <div class="space-y-8">
-                        <!-- HERO -->
-                        <div class="imsakiyah-panel rounded-2xl p-6 sm:p-8 text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                            <div>
-                                <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Portal Publik • Semua Bisa Akses</span>
-                                <h1 class="text-2xl sm:text-4xl font-extrabold mt-1">Masjid Jami' Al-Barokah 09</h1>
-                                <p class="text-sm text-emerald-100/90 mt-2 max-w-xl">
-                                    Pusat informasi jadwal sholat, pengumuman kajian, pendaftaran tabungan Qurban, serta akses khusus Member & Pengurus DKM.
+                    <section class="bg-slate-900 text-white border-b border-slate-800">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                            <div class="lg:col-span-7 space-y-5">
+                                <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30">
+                                    Masjid Jami' Al-Barokah 09 • Cigending, Bandung
+                                </span>
+                                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+                                    Portal Informasi, Edukasi & Donasi Terpercaya
+                                </h1>
+                                <p class="text-slate-300 text-base leading-relaxed max-w-2xl">
+                                    Layanan Umat terbuka untuk umum maupun member terdaftar, lengkap dengan kajian rutinan, PHBI, artikel bertema unik, simulasi tabungan qurban, dan laporan kas transparan.
                                 </p>
-                                <div class="flex flex-wrap gap-3 mt-5">
-                                    <button onclick="goTab('qurban')" class="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">Daftar Qurban</button>
-                                    <button onclick="goTab('member')" class="px-5 py-2.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/25 transition">Masuk Member</button>
-                                    <button onclick="goTab('admin')" class="px-5 py-2.5 rounded-lg bg-slate-900/70 hover:bg-slate-900 text-white font-bold text-sm border border-white/20 transition">Login Pengurus</button>
+                                <div class="flex flex-wrap gap-3 pt-2">
+                                    <button onclick="goTab('layanan','qurban')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Daftar Qurban</button>
+                                    <button onclick="goTab('layanan','akun')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Area Member</button>
+                                    <button onclick="goTab('admin')" class="px-6 py-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-sm border border-amber-400/30 nav-wiggle">Area Pengurus</button>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <div class="flip-unit"><div class="flip-digit" id="clk-hh">${hh}</div></div>
-                                <span class="text-amber-200 font-extrabold text-xl">:</span>
-                                <div class="flip-unit"><div class="flip-digit" id="clk-mm">${mm}</div></div>
-                                <span class="text-xs font-bold text-amber-200 ml-1">WIB</span>
+                            <div class="lg:col-span-5 ramadhan-hero-card text-white p-6 sm:p-7 rounded-2xl text-center space-y-5">
+                                <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-amber-300/35 text-amber-200 text-[11px] font-bold tracking-widest uppercase">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
+                                    <span>Menuju Ramadhan 1448 H</span>
+                                </div>
+                                <div class="relative z-10">
+                                    <h2 class="text-2xl font-extrabold text-white tracking-tight">Ramadhan Sebentar Lagi</h2>
+                                    <p class="text-xs text-emerald-100/85 mt-1">Perkiraan 1 Ramadhan 1448 H • 8 Februari 2027</p>
+                                </div>
+                                <div class="relative z-10 grid grid-cols-4 gap-2.5">
+                                    <div class="rc-box rounded-xl py-3 px-1"><span id="rc-hero-days" class="block text-2xl sm:text-3xl font-extrabold text-amber-200 leading-none">--</span><span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Hari</span></div>
+                                    <div class="rc-box rounded-xl py-3 px-1"><span id="rc-hero-hours" class="block text-2xl sm:text-3xl font-extrabold text-amber-200 leading-none">--</span><span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Jam</span></div>
+                                    <div class="rc-box rounded-xl py-3 px-1"><span id="rc-hero-minutes" class="block text-2xl sm:text-3xl font-extrabold text-amber-200 leading-none">--</span><span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Menit</span></div>
+                                    <div class="rc-box rounded-xl py-3 px-1"><span id="rc-hero-seconds" class="block text-2xl sm:text-3xl font-extrabold text-amber-200 leading-none">--</span><span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Detik</span></div>
+                                </div>
+                                <div class="relative z-10 space-y-2.5">
+                                    <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden"><div id="rc-hero-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 to-amber-200 rounded-full transition-all duration-500"></div></div>
+                                    <p id="rc-hero-note" class="text-[11px] text-emerald-100/80 leading-relaxed">Mari persiapkan hati, amal, dan tabungan kebaikan terbaik.</p>
+                                </div>
                             </div>
                         </div>
+                    </section>
 
-                        <!-- JADWAL SHOLAT -->
-                        <div class="bg-white rounded-2xl border border-slate-200 p-6">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                <div>
-                                    <span class="text-xs font-bold uppercase text-emerald-700">Kota Bandung • Hari Ini</span>
-                                    <h2 class="text-lg font-extrabold text-slate-900">Jadwal Sholat Fardhu</h2>
-                                </div>
-                                <span class="text-xs text-slate-500 font-medium">${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                    <section class="bg-white/80 backdrop-blur-sm border-b border-slate-200/80">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
+                                <span class="text-slate-300 hidden sm:inline">|</span>
+                                <span class="font-semibold text-slate-700">WIB: <b id="live-clock">00:00:00</b></span>
+                                <span class="text-slate-300 hidden sm:inline">|</span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                                    <span>🌙 Ramadhan 1448 H:</span>
+                                    <span id="ramadhan-countdown">-- Hr -- Jm -- Mnt -- Dtk</span>
+                                </span>
                             </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-                                ${Object.entries(prayerTimes).map(([nama, jam]) => `
-                                    <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
-                                        <span class="text-xs font-bold text-emerald-800 block">${nama}</span>
-                                        <b class="text-lg font-extrabold text-slate-900">${jam}</b>
+                            <div class="flex items-center gap-2">
+                                <span id="date-today-label" class="text-slate-600 font-medium">Hari Ini</span>
+                                <span class="text-slate-300">•</span>
+                                <span id="hijri-bottom-badge" class="font-bold text-emerald-700">${hijriDateStr}</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 reveal">
+                        <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-900">Jadwal Sholat Kota Bandung</h2>
+                                <p class="text-sm text-slate-600 mt-1">Adzan berikutnya: <b class="text-emerald-700">${nextP.label} (${nextP.time})</b> — ${nextP.countdown}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                            ${prayerCards.map(p => {
+                                const isNext = p.k === nextP.key;
+                                return `<div class="p-4 rounded-xl border text-center shadow-2xs ${isNext ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200/80'}"><span class="text-xs font-bold uppercase ${isNext ? 'text-emerald-100' : 'text-slate-500'}">${p.n}</span><div class="text-2xl font-extrabold mt-1">${p.t}</div></div>`;
+                            }).join('')}
+                        </div>
+                    </section>
+
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
+                        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${siteConfig.subjudul_kegiatan}</span>
+                                <h2 class="text-2xl font-extrabold text-slate-900">${siteConfig.judul_kegiatan}</h2>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="slideAgenda(-1)" class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 flex items-center justify-center text-slate-700 font-bold nav-wiggle shadow-2xs">‹</button>
+                                <button onclick="slideAgenda(1)" class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 flex items-center justify-center text-slate-700 font-bold nav-wiggle shadow-2xs">›</button>
+                                <button onclick="goTab('agenda', null, 'semua')" class="ml-2 text-xs font-bold text-emerald-700 hover:underline">Lihat Semua →</button>
+                            </div>
+                        </div>
+                        <div id="agenda-slider" class="agenda-scroll flex gap-5 overflow-x-auto no-scrollbar pb-2">
+                            ${agendaData.map((a, idx) => {
+                                const badgeColor = a.tipe === 'phbi' ? 'bg-amber-600' : 'bg-emerald-600';
+                                const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
+                                const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                const candidates = buildImgCandidates(a.rawFoto || a.foto, fallbackFoto);
+                                const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
+                                return `
+                                <div class="agenda-card min-w-[290px] sm:min-w-[330px] max-w-[330px] bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all shrink-0 flex flex-col">
+                                    <div class="relative h-44 bg-slate-200 overflow-hidden">
+                                        <img src="${candidates[0] || fallbackFoto}" alt="${a.judul}" data-raw-src="${a.rawFoto || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
                                     </div>
-                                `).join('')}
-                            </div>
+                                    <div class="p-5 flex-grow flex flex-col justify-between">
+                                        <div>
+                                            <span class="text-[11px] font-bold ${textAccent} uppercase block">${a.hari}</span>
+                                            <h3 class="font-bold text-lg text-slate-900 mt-1">${a.judul}</h3>
+                                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${a.ket}</p>
+                                        </div>
+                                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-500">Pengampu: <span class="text-slate-700">${a.pemateri}</span></div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
                         </div>
+                    </section>
 
-                        <!-- INFO PUBLIK & INFAQ -->
-                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            <div class="lg:col-span-2 space-y-4">
-                                <h2 class="text-lg font-extrabold text-slate-900">Pengumuman & Kegiatan Terbaru</h2>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    ${specialInfos.slice(0, 4).map(info => `
-                                        <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-1.5">
-                                            <div class="flex justify-between text-xs gap-2">
-                                                <span class="font-bold text-emerald-700 uppercase">${info.jenis}</span>
-                                                <span class="text-slate-500 text-right">${info.tanggal}</span>
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                            <div class="lg:col-span-8 space-y-6 reveal">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-emerald-600 pb-3">
+                                    <div>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${siteConfig.subjudul_artikel}</span>
+                                        <h2 class="text-2xl font-extrabold text-slate-900">Artikel Edukasi & Informasi</h2>
+                                    </div>
+                                    <span class="text-[11px] text-slate-500">Klik judul untuk ubah suasana background</span>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    ${artikelData.map((a, idx) => {
+                                        const theme = bgThemeMap[a.tema] || bgThemeMap.emerald;
+                                        const fallbackUrl = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
+                                        const candidates = buildImgCandidates(a.rawImgSource || a.gambar, fallbackUrl);
+                                        const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
+                                        return `
+                                        <article class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col reveal reveal-delay-${(idx % 3) + 1}">
+                                            <div class="relative h-48 bg-slate-200 overflow-hidden cursor-pointer" onclick="bukaModalArtikel(${a.id})">
+                                                <img src="${candidates[0] || fallbackUrl}" alt="${a.judul}" data-raw-src="${a.rawImgSource || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackUrl}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${theme.header} text-white text-[11px] font-bold shadow">${a.kat}</span>
                                             </div>
-                                            <h3 class="font-bold text-slate-900">${info.judul}</h3>
+                                            <div class="p-5 flex-grow flex flex-col justify-between">
+                                                <div>
+                                                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-semibold uppercase mb-1.5"><span>${a.tgl}</span><span>•</span><span>${a.penulis}</span></div>
+                                                    <h3 class="font-bold text-lg text-slate-900 leading-snug hover:text-emerald-700 cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3>
+                                                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">${a.ringkasan}</p>
+                                                </div>
+                                                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                                                    <button onclick="bukaModalArtikel(${a.id})" class="font-bold text-emerald-700 hover:underline nav-wiggle">Baca Selengkapnya →</button>
+                                                    <button onclick="setBodyTheme('${a.tema}'); toast('Tema background: ${a.tema}')" class="font-semibold text-slate-400 hover:text-slate-700">Terapkan Tema</button>
+                                                </div>
+                                            </div>
+                                        </article>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <aside class="lg:col-span-4 space-y-6 reveal reveal-delay-2">
+                                <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs space-y-3">
+                                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5">Area Member / Jamaah</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">Masuk dengan Nama & No Tlp untuk cek update Qurban, info Khatib, Imam Tarawih, dan Kajian.</p>
+                                    <button onclick="goTab('layanan','akun')" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs nav-wiggle">
+                                        ${currentUser ? `Buka Member (${currentUser.nama}) →` : 'Masuk Area Member →'}
+                                    </button>
+                                    <button onclick="goTab('admin')" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs nav-wiggle">
+                                        Panel Pengurus / Admin →
+                                    </button>
+                                </div>
+                                <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
+                                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">Guest User (Tanpa Login)</h3>
+                                    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                                        <button onclick="goTab('layanan','qurban')" class="p-2.5 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-slate-700">Qurban</button>
+                                        <button onclick="goTab('layanan','zakat')" class="p-2.5 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-slate-700">Zakat</button>
+                                        <button onclick="goTab('layanan','beras')" class="p-2.5 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-slate-700">Beras Barokah</button>
+                                        <button onclick="goTab('layanan','jumat')" class="p-2.5 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-slate-700">Jum'at Berkah</button>
+                                        <button onclick="goTab('layanan','infaq')" class="col-span-2 p-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800">Infaq & Shodaqoh</button>
+                                    </div>
+                                </div>
+                            </aside>
+                        </div>
+                    </section>`;
+            } else if (activeTab === 'agenda') {
+                const rutinanList = agendaData.filter(a => a.tipe === 'rutinan');
+                const phbiList = agendaData.filter(a => a.tipe === 'phbi');
+                main.innerHTML = `
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                        <div class="border-b border-slate-200 pb-6 mb-6 reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${siteConfig.subjudul_kegiatan}</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">${siteConfig.judul_kegiatan}</h2></div>
+                        <div class="flex flex-wrap items-center gap-3 mb-10">
+                            <button onclick="goTab('agenda', null, 'semua')" class="px-4 py-2 rounded-lg text-sm font-bold nav-wiggle ${activeAgendaFilter === 'semua' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Semua Program</button>
+                            <button onclick="goTab('agenda', null, 'rutinan')" class="px-4 py-2 rounded-lg text-sm font-bold nav-wiggle ${activeAgendaFilter === 'rutinan' ? 'bg-emerald-600 text-white' : 'bg-white border border-emerald-200 text-emerald-700'}">Rutinan Mingguan (${rutinanList.length})</button>
+                            <button onclick="goTab('agenda', null, 'phbi')" class="px-4 py-2 rounded-lg text-sm font-bold nav-wiggle ${activeAgendaFilter === 'phbi' ? 'bg-amber-600 text-white' : 'bg-white border border-amber-200 text-amber-800'}">PHBI (${phbiList.length})</button>
+                        </div>
+                        ${(activeAgendaFilter === 'semua' || activeAgendaFilter === 'rutinan') ? `<div class="mb-12"><div class="flex items-center gap-3 mb-5"><span class="w-1.5 h-6 rounded-full bg-emerald-600"></span><h3 class="text-xl font-extrabold text-slate-900">${siteConfig.subjudul_rutinan}</h3></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">${rutinanList.map((a, idx) => renderAgendaCard(a, idx)).join('')}</div></div>` : ''}
+                        ${(activeAgendaFilter === 'semua' || activeAgendaFilter === 'phbi') ? `<div><div class="flex items-center gap-3 mb-5"><span class="w-1.5 h-6 rounded-full bg-amber-600"></span><h3 class="text-xl font-extrabold text-slate-900">${siteConfig.subjudul_phbi}</h3></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${phbiList.map((a, idx) => renderAgendaCard(a, idx)).join('')}</div></div>` : ''}
+                    </div>`;
+            } else if (activeTab === 'layanan') {
+                const tabs = [
+                    { id: 'qurban', label: 'Tabungan Qurban' }, { id: 'zakat', label: 'Kalkulator Zakat' },
+                    { id: 'beras', label: 'Beras Barokah' }, { id: 'jumat', label: 'Jum\'at Berkah' },
+                    { id: 'infaq', label: 'Infaq & Shodaqoh' }, { id: 'akun', label: '👤 Area Member / Jamaah' }
+                ];
+                let body = '';
+                if (activeLayanan === 'akun') {
+                    if (!currentUser) {
+                        body = `
+                            <div class="max-w-lg bg-white p-6 sm:p-8 rounded-xl border border-slate-200/80 shadow-xs space-y-5 reveal">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i data-lucide="user-circle" class="w-6 h-6"></i></div>
+                                    <div><h3 class="font-bold text-xl text-slate-900">Masuk Area Member</h3><p class="text-xs text-slate-500">Cukup masukkan <b>Nama</b> & <b>No Tlp</b> terdaftar</p></div>
+                                </div>
+                                <form onsubmit="loginAreaJamaah(event)" class="space-y-4">
+                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama *</label><input id="user-login-nama" type="text" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">No Tlp / WhatsApp *</label><input id="user-login-wa" type="tel" required placeholder="081234567890" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold" /></div>
+                                    <button id="btn-user-login" type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Masuk Area Member →</button>
+                                </form>
+                            </div>`;
+                    } else {
+                        const tags = currentUser.tags || [];
+                        const visibleInfos = specialInfos.filter(info => info.target === 'all' || tags.includes(info.target));
+                        const q = currentUser.qurban;
+                        const sisaQurban = q ? Math.max(0, Number(q.target || 0) - Number(q.terkumpul || 0)) : 0;
+                        const savedNote = JSON.parse(localStorage.getItem(userNoteKey(currentUser.wa)) || '{"targetInfaq":"","pengingat":""}');
+                        const waConfirmMsg = `Assalamu'alaikum Panitia Qurban Al-Barokah 09,\nSaya ${formatBinLabel(currentUser)} (${currentUser.wa}) ingin konfirmasi setoran/cek status Tabungan Qurban saya.`;
+
+                        body = `
+                            <div class="space-y-6 reveal">
+                                <div class="bg-slate-900 text-white p-6 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                                    <div>
+                                        <span class="text-xs font-bold uppercase text-emerald-400">Member • ${currentUser.rt || 'RW 09'}</span>
+                                        <h3 class="text-xl sm:text-2xl font-extrabold mt-1">${formatBinLabel(currentUser)}</h3>
+                                        <p class="text-xs text-slate-300 mt-1">No Tlp: ${currentUser.wa}</p>
+                                    </div>
+                                    <button onclick="logoutAreaJamaah()" class="px-4 py-2 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold nav-wiggle">Keluar</button>
+                                </div>
+
+                                ${tags.includes('qurban') && q ? `
+                                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <h4 class="font-extrabold text-amber-950 text-lg">Update Qurban — ${formatBinLabel(currentUser)}</h4>
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-200/80 text-amber-950">${q.statusPembayaran || 'Aktif'}</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
+                                        <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Hewan</span><b>${q.hewan}</b></div>
+                                        <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Uang Muka / Akad</span><b class="font-bold text-emerald-700">${rp(q.dp)}</b></div>
+                                        <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Opsi Cicilan</span><b>${q.opsiCicilan || 'Cicilan 10 Bulan'}</b></div>
+                                        <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Total Terkumpul</span><b class="font-bold">${rp(q.terkumpul)}</b></div>
+                                        <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Sisa Tagihan</span><b class="font-bold text-amber-800">${rp(sisaQurban)}</b></div>
+                                    </div>
+                                    <a href="https://wa.me/${WA_PANITIA_QURBAN}?text=${encodeURIComponent(waConfirmMsg)}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Konfirmasi Setoran WA</a>
+                                </div>` : ''}
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    ${visibleInfos.map(info => `
+                                        <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-1.5">
+                                            <div class="flex justify-between text-xs"><span class="font-bold text-emerald-700 uppercase">${info.jenis}</span><span class="text-slate-500">${info.tanggal}</span></div>
+                                            <h4 class="font-bold text-slate-900">${info.judul}</h4>
                                             <p class="text-xs font-semibold text-emerald-800">${info.pemateri}</p>
-                                            <p class="text-xs text-slate-600">${info.isi}</p>
+                                            <p class="text-sm text-slate-600">${info.isi}</p>
                                         </div>
                                     `).join('')}
                                 </div>
-                            </div>
 
-                            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 h-fit">
+                                <form onsubmit="simpanCatatanUser(event)" class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
+                                    <h4 class="font-bold text-base text-slate-900 border-b border-slate-200 pb-2">Catatan Ibadah & Target Pribadi</h4>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Target Infaq Bulanan</label><input id="un-infaq" type="text" value="${savedNote.targetInfaq || ''}" placeholder="Contoh: Rp. 100.000 / bulan" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Pengingat Kajian / Catatan</label><input id="un-pengingat" type="text" value="${savedNote.pengingat || ''}" placeholder="Catatan pribadi" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                    </div>
+                                    <button type="submit" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs nav-wiggle">Simpan Catatan</button>
+                                </form>
+                            </div>`;
+                    }
+                } else if (activeLayanan === 'qurban') {
+                    body = `
+                        <div class="max-w-2xl space-y-6 reveal">
+                            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
                                 <div>
-                                    <span class="text-xs font-bold uppercase text-amber-700">Infaq & Shodaqoh</span>
-                                    <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Rekening DKM Resmi</h3>
+                                    <span class="text-xs font-bold uppercase text-amber-700">Pendaftaran Member Baru</span>
+                                    <h3 class="text-2xl font-extrabold text-slate-900 mt-1">Daftar Qurban & Uang Muka / Akad</h3>
+                                    <p class="text-xs text-slate-500 mt-1">Data otomatis terhubung ke Area Member & sheet <b>QURBAN</b>.</p>
                                 </div>
-                                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-                                    <span class="text-xs font-bold text-emerald-800 block">Bank Syariah Indonesia (BSI)</span>
-                                    <div class="text-xl font-extrabold text-slate-900 mt-1">7302 811 959</div>
-                                    <span class="text-xs text-slate-600 block mt-0.5">a.n. DKM Masjid Jami' Al-Barokah</span>
-                                </div>
-                                <button onclick="copyRekening()" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
-                                    Salin Nomor Rekening
-                                </button>
-                                <a href="https://wa.me/6288218271505" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
-                                    Konfirmasi via WhatsApp
-                                </a>
+                                <form onsubmit="daftarMemberQurban(event)" class="space-y-4">
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengurban</label><input id="q-nama" type="text" required placeholder="Ahmad Fauzi" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Bin / Binti</label><select id="q-bin" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm"><option value="bin">bin</option><option value="binti">binti</option></select></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua</label><input id="q-ortu" type="text" required placeholder="H. Abdul Karim" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">No Tlp / WA</label><input id="q-wa" type="tel" required placeholder="0812..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Wilayah RT</label><select id="q-rt" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm"><option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option><option>Luar RW 09</option></select></div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan Hewan</label>
+                                            <select id="q-hewan" onchange="document.getElementById('q-target').value = this.selectedOptions[0].dataset.price; updateQurbanFormSimulasi();" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
+                                                <option data-price="3500000">Kambing Standar</option>
+                                                <option data-price="4200000" selected>Kambing Super</option>
+                                                <option data-price="4000000">Sapi 1/7 Bagian</option>
+                                                <option data-price="28000000">Sapi 1 Ekor</option>
+                                            </select>
+                                        </div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Target Harga</label><input id="q-target" type="number" value="4200000" oninput="updateQurbanFormSimulasi()" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Uang Muka / Akad</label><input id="q-dp" type="number" value="1000000" oninput="updateQurbanFormSimulasi()" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Opsi Cicilan</label>
+                                            <select id="q-opsi-cicilan" onchange="updateQurbanFormSimulasi()" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
+                                                <option value="0">Lunas / Tunai</option>
+                                                <option value="3">Cicilan 3 Bulan</option>
+                                                <option value="6">Cicilan 6 Bulan</option>
+                                                <option value="10" selected>Cicilan 10 Bulan</option>
+                                                <option value="12">Cicilan 12 Bulan</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Daftar Member Qurban</button>
+                                </form>
                             </div>
-                        </div>
-                    </div>
-                `;
-            } else if (activeTab === 'qurban') {
-                main.innerHTML = `
-                    <div class="max-w-2xl mx-auto space-y-6">
-                        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-amber-700">Pendaftaran Member Baru</span>
-                                <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Daftar Qurban & Uang Muka / Akad</h2>
-                                <p class="text-xs text-slate-500 mt-1">Data langsung masuk ke sheet <b>QURBAN</b>. Setelah Uang Muka / Akad, update muncul di Area Member.</p>
-                            </div>
-                            <form onsubmit="daftarMemberQurban(event)" class="space-y-4">
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengurban</label>
-                                        <input id="q-nama" type="text" required placeholder="Ahmad Fauzi" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Bin / Binti</label>
-                                        <select id="q-bin" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                            <option value="bin">bin</option>
-                                            <option value="binti">binti</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua</label>
-                                        <input id="q-ortu" type="text" required placeholder="H. Abdul Karim" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">No Tlp / WA</label>
-                                        <input id="q-wa" type="tel" required placeholder="0812..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah RT</label>
-                                        <select id="q-rt" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                            <option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option><option>Luar RW 09</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan Hewan</label>
-                                        <select id="q-hewan" onchange="document.getElementById('q-target').value = this.selectedOptions[0].dataset.price; updateQurbanFormSimulasi();" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                            <option data-price="3500000">Kambing Standar</option>
-                                            <option data-price="4200000" selected>Kambing Super</option>
-                                            <option data-price="4000000">Sapi 1/7 Bagian</option>
-                                            <option data-price="28000000">Sapi 1 Ekor</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Target Harga</label>
-                                        <input id="q-target" type="number" value="4200000" oninput="updateQurbanFormSimulasi()" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Uang Muka / Akad</label>
-                                        <input id="q-dp" type="number" value="1000000" oninput="updateQurbanFormSimulasi()" placeholder="Uang Muka / Akad" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-slate-700 mb-1">Opsi Cicilan</label>
-                                        <select id="q-opsi-cicilan" onchange="updateQurbanFormSimulasi()" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                            <option value="0">Lunas / Tunai</option>
-                                            <option value="3">Cicilan 3 Bulan</option>
-                                            <option value="6">Cicilan 6 Bulan</option>
-                                            <option value="10" selected>Cicilan 10 Bulan</option>
-                                            <option value="12">Cicilan 12 Bulan</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Daftar Member Qurban</button>
-                            </form>
-                        </div>
 
-                        <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-4">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-amber-300">Hasil Simulasi</span>
-                                <h3 class="text-lg font-extrabold">Ringkasan Skema Qurban (<span id="qsim-opsi">Cicilan 10 Bulan</span>)</h3>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-                                <div class="bg-white/10 p-4 rounded-xl">
-                                    <span class="text-xs text-emerald-200 block">Target Harga</span>
-                                    <b id="qsim-target" class="text-base font-extrabold">Rp. 4.200.000</b>
+                            <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-4">
+                                <div>
+                                    <span class="text-xs font-bold uppercase text-amber-300">Hasil Simulasi</span>
+                                    <h4 class="text-lg font-extrabold">Ringkasan Skema Qurban (<span id="qsim-opsi">Cicilan 10 Bulan</span>)</h4>
                                 </div>
-                                <div class="bg-white/10 p-4 rounded-xl">
-                                    <span class="text-xs text-emerald-200 block">Uang Muka / Akad</span>
-                                    <b id="qsim-dp" class="text-base font-extrabold text-emerald-300">Rp. 1.000.000</b>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                                    <div class="bg-white/10 p-4 rounded-xl"><span class="text-xs text-emerald-200 block">Target Harga</span><b id="qsim-target" class="text-base font-extrabold">Rp. 4.200.000</b></div>
+                                    <div class="bg-white/10 p-4 rounded-xl"><span class="text-xs text-emerald-200 block">Uang Muka / Akad</span><b id="qsim-dp" class="text-base font-extrabold text-emerald-300">Rp. 1.000.000</b></div>
+                                    <div class="bg-white/10 p-4 rounded-xl"><span class="text-xs text-emerald-200 block">Sisa Tagihan</span><b id="qsim-sisa" class="text-base font-extrabold text-amber-300">Rp. 3.200.000</b></div>
                                 </div>
-                                <div class="bg-white/10 p-4 rounded-xl">
-                                    <span class="text-xs text-emerald-200 block">Sisa Tagihan</span>
-                                    <b id="qsim-sisa" class="text-base font-extrabold text-amber-300">Rp. 3.200.000</b>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                    <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between"><span class="text-emerald-100">Perkiraan Cicilan / Bulan</span><b id="qsim-bulan" class="text-base font-extrabold text-amber-200">Rp. 320.000</b></div>
+                                    <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between"><span class="text-emerald-100">Perkiraan / Minggu</span><b id="qsim-minggu" class="text-base font-extrabold text-white">Rp. 80.000</b></div>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                                <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between">
-                                    <span class="text-emerald-100">Perkiraan Cicilan / Bulan</span>
-                                    <b id="qsim-bulan" class="text-base font-extrabold text-amber-200">Rp. 320.000</b>
+                        </div>`;
+                } else if (activeLayanan === 'zakat') {
+                    body = `
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 reveal">
+                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
+                                <h3 class="font-bold text-lg text-slate-900">Kalkulator Zakat Maal / Penghasilan (2,5%)</h3>
+                                <input id="zm-input" type="text" placeholder="Total Harta / Penghasilan" oninput="hitungZakatMaal(this.value)" class="w-full px-4 py-3 rounded-lg border border-slate-300 font-bold text-sm" />
+                                <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200"><span class="text-xs font-bold text-emerald-700">Zakat (2,5%)</span><div id="zm-hasil" class="text-2xl font-extrabold text-emerald-800 mt-1">Rp. 0</div></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
+                                <h3 class="font-bold text-lg text-slate-900">Kalkulator Zakat Fitrah (2,5 Kg / Jiwa)</h3>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <input id="zf-jiwa" type="number" min="1" placeholder="Jumlah Jiwa" oninput="hitungZakatFitrah()" class="w-full px-3.5 py-3 rounded-lg border border-slate-300 font-bold text-sm" />
+                                    <input id="zf-beras" type="text" value="15.000" placeholder="Harga Beras/Kg" oninput="hitungZakatFitrah()" class="w-full px-3.5 py-3 rounded-lg border border-slate-300 font-bold text-sm" />
                                 </div>
-                                <div class="bg-white/10 p-4 rounded-xl flex items-center justify-between">
-                                    <span class="text-emerald-100">Perkiraan / Minggu</span>
-                                    <b id="qsim-minggu" class="text-base font-extrabold text-white">Rp. 80.000</b>
+                                <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between">
+                                    <div><span class="text-xs font-bold text-amber-800 block">Takaran Beras</span><span id="zf-hasil-kg" class="text-xl font-extrabold text-amber-900">0 Kg</span></div>
+                                    <div class="text-right"><span class="text-xs font-bold text-emerald-700 block">Jika Diuangkan</span><span id="zf-hasil-rp" class="text-xl font-extrabold text-emerald-800">Rp. 0</span></div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                `;
-                updateQurbanFormSimulasi();
-            } else if (activeTab === 'member') {
-                if (!memberSession) {
-                    main.innerHTML = `
-                        <div class="max-w-lg mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-emerald-700">Member Terdaftar</span>
-                                <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Masuk Area Member</h2>
-                                <p class="text-xs text-slate-500 mt-1">Cukup masukkan <b>Nama</b> dan <b>No Tlp</b> yang sudah terdaftar.</p>
+                        </div>`;
+                } else {
+                    const infoMap = {
+                        beras: { title: 'Program Beras Barokah RW 09', desc: 'Gerakan sedekah beras minimal 5 kg (atau konversi dana Rp. 75.000/paket) untuk lansia dan keluarga prasejahtera di lingkungan RW 09 Cigending.', wa: 'Assalamu\'alaikum DKM Al-Barokah 09, saya ingin donasi Beras Barokah.' },
+                        jumat: { title: 'Program Jum\'at Berkah', desc: 'Berbagi paket nasi box dan minuman segar (Rp. 15.000 – Rp. 20.000/porsi) setiap hari Jum\'at bersama DKM dan Remaja Masjid.', wa: 'Assalamu\'alaikum DKM Al-Barokah 09, saya ingin ikut Jum\'at Berkah.' },
+                        infaq: { title: 'Layanan Infaq & Shodaqoh', desc: 'Penyaluran infaq operasional masjid, pembangunan sarana ibadah, serta shodaqoh jariyah dan santunan yatim/dhuafa.', wa: 'Assalamu\'alaikum DKM Al-Barokah 09, saya ingin konfirmasi Infaq / Shodaqoh.' }
+                    };
+                    const item = infoMap[activeLayanan] || infoMap.infaq;
+                    body = `
+                        <div class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200/80 shadow-2xs space-y-4 reveal">
+                            <h3 class="font-bold text-xl text-slate-900">${item.title}</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed max-w-2xl">${item.desc}</p>
+                            <div class="flex flex-wrap gap-3 pt-2">
+                                <a href="https://wa.me/${WA_ADMIN_MASJID}?text=${encodeURIComponent(item.wa)}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Konfirmasi via WhatsApp DKM</a>
+                                <button onclick="copyText('7302811959','No. Rekening BSI')" class="px-5 py-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-sm border border-slate-200 nav-wiggle">Salin Rekening BSI</button>
                             </div>
-                            <form onsubmit="loginMember(event)" class="space-y-4">
-                                <input id="m-nama" type="text" required placeholder="Nama" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                <input id="m-wa" type="tel" required placeholder="No Tlp (0812...)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Masuk</button>
-                            </form>
-                            <button onclick="goTab('beranda')" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-800">← Kembali ke Beranda</button>
-                        </div>
-                    `;
-                    return;
+                        </div>`;
                 }
-
-                const tags = memberSession.tags || [];
-                const visibleInfos = specialInfos.filter(info => info.target === 'all' || tags.includes(info.target));
-                const q = memberSession.qurban;
-                const sisaQurban = q ? Math.max(0, Number(q.target || 0) - Number(q.terkumpul || 0)) : 0;
-
                 main.innerHTML = `
-                    <div class="space-y-6">
-                        <div class="bg-slate-900 text-white p-6 rounded-2xl flex flex-wrap items-center justify-between gap-4">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-emerald-400">Member • ${memberSession.rt || 'RW 09'}</span>
-                                <h2 class="text-xl sm:text-2xl font-extrabold mt-1">${formatBinLabel(memberSession)}</h2>
-                                <p class="text-xs text-slate-300 mt-0.5">No Tlp: ${memberSession.wa}</p>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="goTab('beranda')" class="px-4 py-2 rounded-lg bg-white/10 text-xs font-bold">Beranda</button>
-                                <button onclick="logoutMember()" class="px-4 py-2 rounded-lg bg-rose-600/80 text-xs font-bold">Keluar</button>
-                            </div>
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                        <div class="border-b border-slate-200 pb-6 mb-6 reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Guest User & Member Terdaftar</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">Layanan Umat & Area Member</h2></div>
+                        <div class="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-slate-200 mb-8 text-sm">
+                            ${tabs.map(t => `<button onclick="goTab('layanan','${t.id}')" class="pb-3 whitespace-nowrap font-bold transition-colors nav-wiggle ${activeLayanan === t.id ? 'text-emerald-700 border-b-2 border-emerald-700' : 'text-slate-500 hover:text-slate-900'}">${t.label}</button>`).join('')}
                         </div>
-
-                        ${tags.includes('qurban') && q ? `
-                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h3 class="font-extrabold text-amber-950 text-lg">Update Qurban — ${formatBinLabel(memberSession)}</h3>
-                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-200/80 text-amber-950">${q.statusPembayaran || 'Aktif'}</span>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
-                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Hewan</span><b>${q.hewan}</b></div>
-                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Uang Muka / Akad</span><b class="font-bold text-emerald-700">${rp(q.dp)}</b></div>
-                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Opsi Cicilan</span><b>${q.opsiCicilan || 'Cicilan 10 Bulan'}</b></div>
-                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Total Terkumpul</span><b class="font-bold">${rp(q.terkumpul)}</b></div>
-                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Sisa Tagihan</span><b class="font-bold text-amber-800">${rp(sisaQurban)}</b></div>
-                            </div>
-                        </div>` : ''}
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            ${visibleInfos.map(info => `
-                                <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-1.5">
-                                    <div class="flex justify-between text-xs"><span class="font-bold text-emerald-700 uppercase">${info.jenis}</span><span class="text-slate-500">${info.tanggal}</span></div>
-                                    <h4 class="font-bold text-slate-900">${info.judul}</h4>
-                                    <p class="text-xs font-semibold text-emerald-800">${info.pemateri}</p>
-                                    <p class="text-sm text-slate-600">${info.isi}</p>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
+                        ${body}
+                    </div>`;
+                if (activeLayanan === 'qurban') updateQurbanFormSimulasi();
             } else if (activeTab === 'admin') {
                 if (!adminSession) {
                     main.innerHTML = `
-                        <div class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-amber-700">Khusus Pengurus DKM</span>
-                                <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Login Area Pengurus</h2>
+                        <div class="max-w-md mx-auto px-4 py-16">
+                            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5 shadow-xs">
+                                <div><span class="text-xs font-bold uppercase text-amber-700">Khusus Pengurus DKM</span><h2 class="text-2xl font-extrabold text-slate-900 mt-1">Login Area Pengurus</h2></div>
+                                <form onsubmit="loginAdmin(event)" class="space-y-4">
+                                    <input id="a-pin" type="password" required placeholder="Kode Akses Pengurus / Admin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                                    <button type="submit" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Masuk Area Pengurus</button>
+                                </form>
+                                <button onclick="goTab('beranda')" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-800">← Kembali ke Beranda</button>
                             </div>
-                            <form onsubmit="loginAdmin(event)" class="space-y-4">
-                                <input id="a-pin" type="password" required placeholder="Kode Akses Pengurus / Admin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                <button type="submit" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Masuk Area Pengurus</button>
-                            </form>
-                            <button onclick="goTab('beranda')" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-800">← Kembali ke Beranda</button>
-                        </div>
-                    `;
-                    return;
+                        </div>`;
+                } else {
+                    main.innerHTML = `
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+                            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl">
+                                <h2 class="text-2xl font-extrabold">Panel Pengurus / Admin DKM</h2>
+                                <div class="flex gap-2">
+                                    <button onclick="syncFromMemberSheet().then(() => toast('Sync selesai.'))" class="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold">Sync Sheet</button>
+                                    <button onclick="goTab('beranda')" class="px-4 py-2 rounded-lg bg-white/10 text-xs font-bold">Beranda</button>
+                                    <button onclick="logoutAdmin()" class="px-4 py-2 rounded-lg bg-rose-600/80 text-xs font-bold">Logout</button>
+                                </div>
+                            </div>
+
+                            <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-4">
+                                <div><span class="text-xs font-bold uppercase text-amber-300">Khusus Pengurus</span><h3 class="text-lg font-extrabold">Simulasi Cicilan Qurban (Setelah Uang Muka / Akad)</h3></div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <input id="sim-target" type="number" value="4200000" oninput="updateAdminSimulasi()" placeholder="Target" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm" />
+                                    <input id="sim-dp" type="number" value="1000000" oninput="updateAdminSimulasi()" placeholder="Uang Muka / Akad" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm" />
+                                    <select id="sim-tenor" onchange="updateAdminSimulasi()" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm">
+                                        <option value="3">Cicilan 3 Bulan</option><option value="6">Cicilan 6 Bulan</option><option value="10" selected>Cicilan 10 Bulan</option><option value="12">Cicilan 12 Bulan</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                    <div class="bg-white/10 p-4 rounded-xl flex justify-between"><span>Sisa Tagihan</span><b id="sim-sisa-out" class="font-extrabold text-amber-300">Rp. 3.200.000</b></div>
+                                    <div class="bg-white/10 p-4 rounded-xl flex justify-between"><span>Cicilan / Bulan</span><b id="sim-bulan-out" class="font-extrabold text-emerald-300">Rp. 320.000</b></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <form onsubmit="tambahInfoKhusus(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+                                    <h3 class="font-extrabold text-lg">Buat Pemberitahuan Khusus</h3>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <select id="info-jenis" class="px-3 py-2 rounded-lg border border-slate-300 text-sm"><option value="pengajian">Pengajian</option><option value="khatib">Khatib</option><option value="tarawih">Imam Tarawih</option><option value="qurban">Qurban</option></select>
+                                        <select id="info-target" class="px-3 py-2 rounded-lg border border-slate-300 text-sm"><option value="all">Semua</option><option value="qurban">Qurban</option><option value="pengajian">Pengajian</option><option value="tarawih">Tarawih</option></select>
+                                    </div>
+                                    <input id="info-tgl" type="text" required placeholder="Tanggal / Waktu" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                    <input id="info-judul" type="text" required placeholder="Judul" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                    <input id="info-pemateri" type="text" required placeholder="Ustadz / Khatib / Imam" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                    <textarea id="info-isi" rows="2" required placeholder="Isi pengumuman" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+                                    <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Publikasikan</button>
+                                </form>
+
+                                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                                    <div class="px-6 py-4 border-b border-slate-200 font-bold">Pemberitahuan Siap Kirim WA</div>
+                                    <div class="divide-y divide-slate-100">
+                                        ${specialInfos.map(info => `
+                                            <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+                                                <div><span class="text-xs font-bold text-emerald-700 uppercase">${info.jenis} • ${info.target}</span><div class="font-bold">${info.judul} — ${info.pemateri}</div></div>
+                                                <button onclick="kirimWAInfo(${info.id})" class="px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Salin & Buka WA</button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                                <div class="px-6 py-4 border-b border-slate-200 font-bold">Rekap Member & Qurban (${membersData.length})</div>
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="py-3 px-6">Identitas</th><th class="py-3 px-6">No Tlp</th><th class="py-3 px-6">DP / Cicilan / Terkumpul</th></tr></thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${membersData.map(m => `<tr><td class="py-3 px-6 font-semibold">${formatBinLabel(m)}</td><td class="py-3 px-6 text-xs">${m.wa}</td><td class="py-3 px-6 text-xs font-semibold">${m.qurban ? `${rp(m.qurban.dp)} • ${m.qurban.opsiCicilan || '-'} • ${rp(m.qurban.terkumpul)}` : '-'}</td></tr>`).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>`;
                 }
-
+            } else if (activeTab === 'kas') {
                 main.innerHTML = `
-                    <div class="space-y-8">
-                        <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl">
-                            <h2 class="text-2xl font-extrabold">Panel Pengurus / Admin DKM</h2>
-                            <div class="flex gap-2">
-                                <button onclick="syncFromSheet().then(() => toast('Sync selesai.'))" class="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold">Sync Sheet</button>
-                                <button onclick="goTab('beranda')" class="px-4 py-2 rounded-lg bg-white/10 text-xs font-bold">Beranda</button>
-                                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-lg bg-rose-600/80 text-xs font-bold">Logout</button>
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                        <div class="border-b border-slate-200 pb-6 mb-8 reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Transparansi Keuangan</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">Laporan Kas & Rekening Donasi</h2></div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 reveal">
+                            <div class="bg-slate-900 text-white p-6 rounded-xl shadow-xs"><span class="text-xs text-emerald-400 font-bold uppercase">Saldo Dana Pembangunan</span><div class="text-3xl font-extrabold mt-2">${rp(kasState.saldo)}</div></div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pemasukan</span><div class="text-2xl font-extrabold text-emerald-700 mt-2">${rp(kasState.masuk)}</div></div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pengeluaran</span><div class="text-2xl font-extrabold text-rose-600 mt-2">${rp(kasState.keluar)}</div></div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-xl mb-8 flex flex-wrap items-center justify-between gap-4 reveal">
+                            <div><span class="text-xs font-bold text-emerald-700 uppercase">Rekening Resmi Donasi (BSI)</span><div class="text-xl font-extrabold text-slate-900 mt-0.5">7302 811 959</div><span class="text-xs text-slate-600">a.n. MESJID AL-BAROKAH</span></div>
+                            <button onclick="copyText('7302811959','No. Rekening BSI')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Salin Rekening</button>
+                        </div>
+                        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs reveal">
+                            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 font-bold text-slate-900">Mutasi Keuangan Pembangunan (Google Sheets)</div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-slate-100 text-slate-600 border-b border-slate-200 text-xs uppercase"><tr><th class="py-3 px-6">Tanggal</th><th class="py-3 px-6 text-right">Pemasukan</th><th class="py-3 px-6 text-right">Pengeluaran</th><th class="py-3 px-6">Keterangan / Donatur</th></tr></thead>
+                                    <tbody class="divide-y divide-slate-200">${kasState.mutasi.length ? kasState.mutasi.map(m => `<tr><td class="py-3 px-6 font-medium text-slate-700">${m.tgl}</td><td class="py-3 px-6 text-right font-bold text-emerald-700">${m.masuk ? rp(m.masuk) : '-'}</td><td class="py-3 px-6 text-right font-bold text-rose-600">${m.keluar ? rp(m.keluar) : '-'}</td><td class="py-3 px-6 text-slate-600">${m.ket}</td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">Memuat data mutasi...</td></tr>`}</tbody>
+                                </table>
                             </div>
                         </div>
-
-                        <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-4">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-amber-300">Khusus Pengurus</span>
-                                <h3 class="text-lg font-extrabold">Simulasi Cicilan Qurban (Setelah Uang Muka / Akad)</h3>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <input id="sim-target" type="number" value="4200000" oninput="updateAdminSimulasi()" placeholder="Target" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm" />
-                                <input id="sim-dp" type="number" value="1000000" oninput="updateAdminSimulasi()" placeholder="Uang Muka / Akad" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm" />
-                                <select id="sim-tenor" onchange="updateAdminSimulasi()" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm">
-                                    <option value="3">Cicilan 3 Bulan</option>
-                                    <option value="6">Cicilan 6 Bulan</option>
-                                    <option value="10" selected>Cicilan 10 Bulan</option>
-                                    <option value="12">Cicilan 12 Bulan</option>
-                                </select>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                                <div class="bg-white/10 p-4 rounded-xl flex justify-between"><span>Sisa Tagihan</span><b id="sim-sisa-out" class="font-extrabold text-amber-300">Rp. 3.200.000</b></div>
-                                <div class="bg-white/10 p-4 rounded-xl flex justify-between"><span>Cicilan / Bulan</span><b id="sim-bulan-out" class="font-extrabold text-emerald-300">Rp. 320.000</b></div>
-                            </div>
+                    </div>`;
+            } else if (activeTab === 'profil') {
+                main.innerHTML = `
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                        <div class="border-b border-slate-200 pb-6 mb-8 max-w-3xl reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tentang Kami</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">Profil & Struktur Pengurus DKM</h2></div>
+                        <div class="bg-slate-900 text-white p-6 rounded-xl mb-6 shadow-xs reveal"><span class="text-xs font-bold uppercase text-emerald-400">Ketua DKM</span><h3 class="text-2xl font-extrabold mt-1">${pengurusDKM.ketua}</h3><p class="text-xs text-slate-300 mt-2">Dewan Penasehat: ${pengurusDKM.penasehat.join(' • ')}</p></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 reveal">
+                            <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs"><h4 class="font-bold text-xs text-emerald-700 uppercase mb-2">Kesekretariatan</h4><ul class="text-sm text-slate-700 space-y-1">${pengurusDKM.sekretaris.map(s=>`<li>• ${s}</li>`).join('')}</ul></div>
+                            <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs"><h4 class="font-bold text-xs text-emerald-700 uppercase mb-2">Kebendaharaan</h4><ul class="text-sm text-slate-700 space-y-1">${pengurusDKM.bendahara.map(b=>`<li>• ${b}</li>`).join('')}</ul></div>
                         </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 reveal">${pengurusDKM.seksi.map(s => `<div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs"><h4 class="font-bold text-base text-slate-900 border-b border-slate-200 pb-2 mb-3">${s.nama}</h4><ul class="text-xs sm:text-sm text-slate-600 space-y-1">${s.anggota.map(a=>`<li>• ${a}</li>`).join('')}</ul></div>`).join('')}</div>
+                    </div>`;
+            }
+            lucide.createIcons();
+            updateLiveClock();
+            initScrollReveal();
+        }
 
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <form onsubmit="tambahInfoKhusus(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                                <h3 class="font-extrabold text-lg">Buat Pemberitahuan Khusus</h3>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <select id="info-jenis" class="px-3 py-2 rounded-lg border border-slate-300 text-sm"><option value="pengajian">Pengajian</option><option value="khatib">Khatib</option><option value="tarawih">Imam Tarawih</option><option value="qurban">Qurban</option></select>
-                                    <select id="info-target" class="px-3 py-2 rounded-lg border border-slate-300 text-sm"><option value="all">Semua</option><option value="qurban">Qurban</option><option value="pengajian">Pengajian</option><option value="tarawih">Tarawih</option></select>
-                                </div>
-                                <input id="info-tgl" type="text" required placeholder="Tanggal / Waktu" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-                                <input id="info-judul" type="text" required placeholder="Judul" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-                                <input id="info-pemateri" type="text" required placeholder="Ustadz / Khatib / Imam" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-                                <textarea id="info-isi" rows="2" required placeholder="Isi pengumuman" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
-                                <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Publikasikan</button>
-                            </form>
+        function hitungZakatMaal(val) {
+            const num = Number(String(val).replace(/[^0-9]/g, '')) || 0;
+            document.getElementById('zm-input').value = num ? num.toLocaleString('id-ID') : '';
+            document.getElementById('zm-hasil').textContent = rp(Math.round(num * 0.025));
+        }
+        function hitungZakatFitrah() {
+            const jiwa = Math.max(0, Number(document.getElementById('zf-jiwa')?.value || 0));
+            const harga = Number(String(document.getElementById('zf-beras')?.value || 0).replace(/[^0-9]/g, '')) || 0;
+            if (document.getElementById('zf-beras')) document.getElementById('zf-beras').value = harga ? harga.toLocaleString('id-ID') : '';
+            const kg = jiwa * 2.5;
+            document.getElementById('zf-hasil-kg').textContent = `${kg.toLocaleString('id-ID')} Kg`;
+            document.getElementById('zf-hasil-rp').textContent = rp(Math.round(kg * harga));
+        }
 
-                            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                                <div class="px-6 py-4 border-b border-slate-200 font-bold">Pemberitahuan Siap Kirim WA</div>
-                                <div class="divide-y divide-slate-100">
-                                    ${specialInfos.map(info => `
-                                        <div class="p-4 flex flex-wrap items-center justify-between gap-3">
-                                            <div><span class="text-xs font-bold text-emerald-700 uppercase">${info.jenis} • ${info.target}</span><div class="font-bold">${info.judul} — ${info.pemateri}</div></div>
-                                            <button onclick="kirimWAInfo(${info.id})" class="px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Salin & Buka WA</button>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-                            <div class="px-6 py-4 border-b border-slate-200 font-bold">Rekap Member & Qurban (${membersData.length})</div>
-                            <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
-                                    <tr><th class="py-3 px-6">Identitas</th><th class="py-3 px-6">No Tlp</th><th class="py-3 px-6">DP / Cicilan / Terkumpul</th></tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    ${membersData.map(m => `
-                                        <tr>
-                                            <td class="py-3 px-6 font-semibold">${formatBinLabel(m)}</td>
-                                            <td class="py-3 px-6 text-xs">${m.wa}</td>
-                                            <td class="py-3 px-6 text-xs font-semibold">${m.qurban ? `${rp(m.qurban.dp)} • ${m.qurban.opsiCicilan || '-'} • ${rp(m.qurban.terkumpul)}` : '-'}</td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                `;
-                updateAdminSimulasi();
+        function setFullscreenState(full) {
+            isArtikelFullscreen = full;
+            const modal = document.getElementById('artikel-modal');
+            const box = document.getElementById('ma-box');
+            const img = document.getElementById('ma-img');
+            const btn = document.getElementById('ma-btn-fs');
+            if (!modal || !box || !btn) return;
+            if (full) {
+                modal.classList.remove('p-4'); modal.classList.add('p-0');
+                box.classList.remove('max-w-2xl', 'rounded-xl', 'max-h-[85vh]', 'border');
+                box.classList.add('max-w-none', 'w-screen', 'h-screen', 'max-h-screen', 'rounded-none', 'border-0');
+                if (img) img.classList.replace('max-h-80', 'max-h-[60vh]');
+                btn.title = 'Kembali Normal'; btn.innerHTML = '<i data-lucide="minimize-2" class="w-4 h-4"></i>';
+            } else {
+                modal.classList.remove('p-0'); modal.classList.add('p-4');
+                box.classList.remove('max-w-none', 'w-screen', 'h-screen', 'max-h-screen', 'rounded-none', 'border-0');
+                box.classList.add('max-w-2xl', 'rounded-xl', 'max-h-[85vh]', 'border');
+                if (img) img.classList.replace('max-h-[60vh]', 'max-h-80');
+                btn.title = 'Layar Penuh'; btn.innerHTML = '<i data-lucide="maximize-2" class="w-4 h-4"></i>';
             }
             lucide.createIcons();
         }
+        function toggleFullscreenArtikel() { setFullscreenState(!isArtikelFullscreen); }
+        function bukaModalArtikel(id) {
+            const a = artikelData.find(x => x.id === id); if (!a) return;
+            const theme = bgThemeMap[a.tema] || bgThemeMap.emerald;
+            setBodyTheme(a.tema); setFullscreenState(false);
+            document.getElementById('ma-header').className = `${theme.header} text-white px-6 py-4 flex items-center justify-between transition-colors duration-500 shrink-0`;
+            document.getElementById('ma-kat').textContent = a.kat;
+            document.getElementById('ma-judul').textContent = a.judul;
+            document.getElementById('ma-meta').textContent = `${a.penulis} • ${a.tgl}`;
+            const maImg = document.getElementById('ma-img');
+            if (maImg) {
+                const idx = artikelData.findIndex(x => x.id === id);
+                const fallbackUrl = FALLBACK_ARTIKEL_IMGS[Math.max(0, idx) % FALLBACK_ARTIKEL_IMGS.length];
+                const candidates = buildImgCandidates(a.rawImgSource || a.gambar, fallbackUrl);
+                delete maImg.dataset.fallbackApplied;
+                maImg.dataset.rawSrc = a.rawImgSource || a.gambar || '';
+                maImg.dataset.fallbacks = JSON.stringify(candidates.slice(1));
+                maImg.onerror = () => handleImgFallback(maImg, fallbackUrl);
+                maImg.src = candidates[0] || fallbackUrl;
+                maImg.classList.remove('hidden');
+            }
+            document.getElementById('ma-isi').innerHTML = a.isi.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('artikel-modal').classList.remove('hidden');
+        }
+        function tutupModalArtikel() {
+            document.getElementById('artikel-modal').classList.add('hidden');
+            setFullscreenState(false); setBodyTheme(null);
+        }
 
-        // Jam Digital Real-Time
-        setInterval(() => {
+        async function loadKasSheets() {
+            try {
+                const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&_=${Date.now()}`;
+                const txt = await (await fetch(url)).text();
+                const json = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+                let masuk = 0, keluar = 0, mutasi = [];
+                (json.table.rows || []).forEach(r => {
+                    const tgl = r.c[0]?.f || (r.c[0]?.v ? String(r.c[0].v) : '');
+                    if (!tgl || tgl.toLowerCase() === 'tanggal') return;
+                    const m = typeof r.c[1]?.v === 'number' ? r.c[1].v : Number(String(r.c[1]?.v || 0).replace(/[^0-9-]/g, '')) || 0;
+                    const k = typeof r.c[2]?.v === 'number' ? r.c[2].v : Number(String(r.c[2]?.v || 0).replace(/[^0-9-]/g, '')) || 0;
+                    masuk += m; keluar += k;
+                    mutasi.push({ tgl, masuk: m, keluar: k, ket: r.c[4]?.v ? String(r.c[4].v) : '-' });
+                });
+                kasState = { saldo: masuk - keluar, masuk, keluar, mutasi };
+                if (activeTab === 'beranda' || activeTab === 'kas') renderView();
+            } catch (e) {}
+        }
+        async function loadPrayerWeather() {
+            try {
+                const pRes = await (await fetch('https://api.aladhan.com/v1/timingsByCity?city=Bandung&country=Indonesia&method=20')).json();
+                jadwalSholat = pRes.data.timings;
+                const h = pRes.data.date.hijri;
+                if (h) {
+                    const b = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Sya\'ban', 'Ramadhan', 'Syawal', 'Dzulqa\'dah', 'Dzulhijjah'];
+                    hijriDateStr = `${h.day} ${b[(Number(h.month.number)||1)-1] || h.month.en} ${h.year} H`;
+                }
+                const wRes = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')).json();
+                const cw = wRes.current_weather;
+                const lbl = cw.weathercode === 0 ? '☀️ Cerah' : cw.weathercode <= 3 ? '⛅ Cerah Berawan' : cw.weathercode >= 51 ? '🌧️ Hujan' : '🌤️ Berawan';
+                weatherCigendingStr = `${lbl} • Cigending, Bandung (${cw.temperature}°C)`;
+                if (activeTab === 'beranda') renderView();
+            } catch (e) {}
+        }
+        function updateLiveClock() {
             const now = new Date();
-            const hh = document.getElementById('clk-hh');
-            const mm = document.getElementById('clk-mm');
-            if (hh) hh.textContent = String(now.getHours()).padStart(2, '0');
-            if (mm) mm.textContent = String(now.getMinutes()).padStart(2, '0');
-        }, 1000);
-
-        // Cuaca Bandung
-        fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')
-            .then(r => r.json())
-            .then(d => {
-                const cw = d?.current_weather;
-                if (!cw) return;
-                const lbl = cw.weathercode === 0 ? '☀️ Cerah' : cw.weathercode <= 3 ? '⛅ Cerah Berawan' : '🌧️ Hujan';
-                const el = document.getElementById('weather-badge');
-                if (el) el.textContent = `${lbl} • ${cw.temperature}°C`;
-            }).catch(() => {});
-
-        // Jadwal Sholat Bandung (Aladhan API)
-        fetch('https://api.aladhan.com/v1/timingsByCity?city=Bandung&country=Indonesia&method=20')
-            .then(r => r.json())
-            .then(d => {
-                const t = d?.data?.timings;
-                if (!t) return;
-                prayerTimes = { Subuh: t.Fajr, Dzuhur: t.Dhuhr, Ashar: t.Asr, Maghrib: t.Maghrib, Isya: t.Isha };
-                if (activeTab === 'beranda') render();
-            }).catch(() => {});
-
-        window.onload = () => {
-            activeTab = 'beranda';
-            render();
-            syncFromSheet();
-        };
+            const clk = document.getElementById('live-clock'); if (clk) clk.textContent = now.toTimeString().slice(0, 8);
+            const lbl = document.getElementById('date-today-label'); if (lbl) lbl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const diff = RAMADHAN_TARGET_MS - now.getTime();
+            const days = Math.floor(diff / 86400000), hours = Math.floor((diff / 3600000) % 24), minutes = Math.floor((diff / 60000) % 60), seconds = Math.floor((diff / 1000) % 60);
+            const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+            const cd = document.getElementById('ramadhan-countdown');
+            if (cd) cd.textContent = diff <= 0 ? 'Marhaban Ya Ramadhan 1448 H!' : `${days} Hr ${pad(hours)} Jm ${pad(minutes)} Mnt ${pad(seconds)} Dtk`;
+            const heroDays = document.getElementById('rc-hero-days');
+            if (heroDays) {
+                const heroHours = document.getElementById('rc-hero-hours'), heroMinutes = document.getElementById('rc-hero-minutes'), heroSeconds = document.getElementById('rc-hero-seconds'), heroBar = document.getElementById('rc-hero-bar'), heroNote = document.getElementById('rc-hero-note');
+                if (diff <= 0) {
+                    heroDays.textContent = '00'; heroHours.textContent = '00'; heroMinutes.textContent = '00'; heroSeconds.textContent = '00';
+                    if (heroBar) heroBar.style.width = '100%';
+                    if (heroNote) heroNote.textContent = 'Marhaban ya Ramadhan 1448 H! Selamat menunaikan ibadah puasa.';
+                } else {
+                    heroDays.textContent = pad(days); heroHours.textContent = pad(hours); heroMinutes.textContent = pad(minutes); heroSeconds.textContent = pad(seconds);
+                    if (heroBar) heroBar.style.width = Math.min(100, Math.max(0, ((now.getTime() - RAMADHAN_PROGRESS_START_MS) / (RAMADHAN_TARGET_MS - RAMADHAN_PROGRESS_START_MS)) * 100)).toFixed(1) + '%';
+                }
+            }
+        }
+        setInterval(updateLiveClock, 1000);
+        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); syncFromMemberSheet(); };
     </script>
 </body>
 </html>
