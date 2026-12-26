@@ -53,7 +53,7 @@
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
 
-    <!-- Top Info Bar -->
+    <!-- TOP BAR -->
     <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <span>RT 03 RW 09 Kel. Cigending, Kec. Ujungberung, Kota Bandung</span>
@@ -61,7 +61,7 @@
         </div>
     </div>
 
-    <!-- Header -->
+    <!-- HEADER -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
             <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0">
@@ -116,7 +116,7 @@
         </div>
     </header>
 
-    <!-- Status Bar -->
+    <!-- WEATHER SCROLL BAR -->
     <section class="bg-gradient-to-r from-emerald-50/70 via-white/90 to-teal-50/70 border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar whitespace-nowrap text-xs sm:text-sm">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-emerald-200/80 font-semibold text-slate-800 shrink-0">
@@ -173,9 +173,9 @@
         ];
 
         let specialInfos = JSON.parse(localStorage.getItem(STORE_INFO_KEY) || 'null') || [
-            { id: 1, tanggal: 'Jum\'at, 1 Januari 2027', jenis: 'khatib', judul: 'Pemberitahuan Khatib & Imam Jum\'at', pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', target: 'all', isi: 'Sholat Jum\'at dimulai pukul 11.55 WIB.' },
-            { id: 2, tanggal: 'Malam 1 Ramadhan 1448 H', jenis: 'tarawih', judul: 'Jadwal Imam & Bilal Tarawih', pemateri: 'Imam: Ust. Firdaus • Bilal: Remaja Masjid', target: 'all', isi: 'Sholat Isya berjama\'ah dilanjutkan Tarawih 20 rakaat + Witir.' },
-            { id: 3, tanggal: 'Rabu, 30 Desember 2026', jenis: 'pengajian', judul: 'Kajian Tahsin Al-Qur\'an Rutinan', pemateri: 'Ustadzah Siti Parlina, S.Pd', target: 'pengajian', isi: 'Materi: Makharijul huruf & evaluasi bacaan Juz 30.' },
+            { id: 1, tanggal: "Jum'at, 1 Januari 2027", jenis: 'khatib', judul: "Pemberitahuan Khatib & Imam Jum'at", pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', target: 'all', isi: "Sholat Jum'at dimulai pukul 11.55 WIB." },
+            { id: 2, tanggal: 'Malam 1 Ramadhan 1448 H', jenis: 'tarawih', judul: 'Jadwal Imam & Bilal Tarawih', pemateri: 'Imam: Ust. Firdaus • Bilal: Remaja Masjid', target: 'all', isi: "Sholat Isya berjama'ah dilanjutkan Tarawih 20 rakaat + Witir." },
+            { id: 3, tanggal: 'Rabu, 30 Desember 2026', jenis: 'pengajian', judul: "Kajian Tahsin Al-Qur'an Rutinan", pemateri: 'Ustadzah Siti Parlina, S.Pd', target: 'pengajian', isi: 'Materi: Makharijul huruf & evaluasi bacaan Juz 30.' },
             { id: 4, tanggal: 'Update Panitia Qurban', jenis: 'qurban', judul: 'Update Uang Muka / Akad & Cicilan Qurban', pemateri: 'Panitia Qurban RW 09', target: 'qurban', isi: 'Peserta yang sudah melakukan pembayaran awal mendapat update saldo & sisa tagihan.' }
         ];
 
@@ -187,7 +187,7 @@
         function rp(n) { return 'Rp. ' + Number(n || 0).toLocaleString('id-ID'); }
         function formatBinLabel(member) {
             const q = member?.qurban;
-            const nama = member?.nama || 'Jama\'ah';
+            const nama = member?.nama || "Jama'ah";
             if (!q) return `Nama Pengurban (${nama})`;
             const bin = q.binBinti || 'bin';
             const ortu = q.namaOrtu || '-';
@@ -292,7 +292,7 @@
                     const key = normWA(wa);
                     if (!key) return;
                     if (!map.has(key)) {
-                        map.set(key, { nama: nama || 'Jama\'ah', wa: key, rt: rt || 'RT 03', tags: [], qurban: null });
+                        map.set(key, { nama: nama || "Jama'ah", wa: key, rt: rt || 'RT 03', tags: [], qurban: null });
                     }
                     const rec = map.get(key);
                     if (nama) rec.nama = nama;
@@ -794,3 +794,5 @@
     </script>
 </body>
 </html>
+index.html
+Menampilkan index.html.
