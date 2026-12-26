@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masjid Jami' Al-Barokah 09 — Portal Informasi, Member & Admin</title>
+    <title>Masjid Jami' Al-Barokah 09 — Portal Informasi, Member & Pengurus</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,7 @@
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
 
+    <!-- Top Info Bar -->
     <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <span>RT 03 RW 09 Kel. Cigending, Kec. Ujungberung, Kota Bandung</span>
@@ -60,6 +61,7 @@
         </div>
     </div>
 
+    <!-- Header -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
             <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0">
@@ -68,19 +70,29 @@
                 </div>
                 <div>
                     <span class="font-extrabold text-base sm:text-lg text-slate-900 block leading-tight">Al-Barokah 09</span>
-                    <span class="text-[11px] text-slate-500 font-medium block">Portal • Member • Admin</span>
+                    <span class="text-[11px] text-slate-500 font-medium block">Portal • Member • Pengurus</span>
                 </div>
             </button>
 
+            <!-- Navigasi Publik -->
             <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
                 <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link nav-link-active">Beranda</button>
-                <button id="nav-member" onclick="goTab('member')" class="nav-link">Area Member</button>
                 <button id="nav-qurban" onclick="goTab('qurban')" class="nav-link">Daftar Qurban</button>
-                <button id="nav-admin" onclick="goTab('admin')" class="nav-link">Area Admin</button>
             </nav>
 
+            <!-- Tombol Tersendiri Member & Pengurus -->
             <div class="flex items-center gap-2">
-                <span id="header-role-badge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                <div class="hidden md:flex items-center gap-2">
+                    <button id="btn-top-member" onclick="goTab('member')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                        <span>Member</span>
+                    </button>
+                    <button id="btn-top-admin" onclick="goTab('admin')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Pengurus</span>
+                    </button>
+                </div>
+                <span id="header-role-badge" class="hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                     Publik
                 </span>
                 <button onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="md:hidden p-2 rounded-lg border border-slate-300">
@@ -88,14 +100,23 @@
                 </button>
             </div>
         </div>
-        <div id="mobile-nav" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 text-sm font-semibold">
+
+        <!-- Menu HP -->
+        <div id="mobile-nav" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2 text-sm font-semibold">
             <button onclick="goTab('beranda'); hideMobile()" class="block w-full text-left py-2">Beranda</button>
-            <button onclick="goTab('member'); hideMobile()" class="block w-full text-left py-2 text-emerald-700">Area Member / Jama'ah</button>
             <button onclick="goTab('qurban'); hideMobile()" class="block w-full text-left py-2">Daftar Qurban</button>
-            <button onclick="goTab('admin'); hideMobile()" class="block w-full text-left py-2 text-slate-900">Area Admin</button>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                <button onclick="goTab('member'); hideMobile()" class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Member
+                </button>
+                <button onclick="goTab('admin'); hideMobile()" class="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Pengurus
+                </button>
+            </div>
         </div>
     </header>
 
+    <!-- Status Bar -->
     <section class="bg-gradient-to-r from-emerald-50/70 via-white/90 to-teal-50/70 border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar whitespace-nowrap text-xs sm:text-sm">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-emerald-200/80 font-semibold text-slate-800 shrink-0">
@@ -112,7 +133,7 @@
     <main id="app-main" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8"></main>
 
     <footer class="bg-slate-900 text-slate-400 text-xs py-6 text-center mt-auto">
-        DKM Masjid Jami' Al-Barokah 09 Cigending • BSI <span class="text-white font-semibold">Rp. 7302 811 959</span>
+        DKM Masjid Jami' Al-Barokah 09 Cigending • BSI <span class="text-white font-semibold">7302 811 959</span>
     </footer>
 
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
@@ -189,22 +210,34 @@
             const el = document.getElementById('header-role-badge');
             if (!el) return;
             if (adminSession) {
-                el.textContent = 'Admin DKM';
-                el.className = 'hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+                el.textContent = 'Pengurus / Admin';
+                el.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
             } else if (memberSession) {
                 el.textContent = `Member: ${memberSession.nama}`;
-                el.className = 'hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+                el.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
             } else {
                 el.textContent = 'Publik';
-                el.className = 'hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200';
+                el.className = 'hidden lg:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200';
             }
         }
         function goTab(tab) {
             activeTab = tab;
-            ['beranda', 'member', 'qurban', 'admin'].forEach(t => {
+            ['beranda', 'qurban'].forEach(t => {
                 const n = document.getElementById('nav-' + t);
                 if (n) n.className = t === tab ? 'nav-link nav-link-active' : 'nav-link';
             });
+            const btnM = document.getElementById('btn-top-member');
+            const btnA = document.getElementById('btn-top-admin');
+            if (btnM) {
+                btnM.className = tab === 'member'
+                    ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-600 shadow-sm transition'
+                    : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition';
+            }
+            if (btnA) {
+                btnA.className = tab === 'admin'
+                    ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 shadow-sm transition'
+                    : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition';
+            }
             render();
             if (tab === 'qurban') updateQurbanFormSimulasi();
             if (tab === 'admin' && adminSession) updateAdminSimulasi();
@@ -346,7 +379,7 @@
                 }
             } catch (_) {}
             if (!ok && pin === 'BAROKAH09') ok = true;
-            if (!ok) return toast('Kode akses Admin salah.');
+            if (!ok) return toast('Kode akses Pengurus / Admin salah.');
             adminSession = { role: 'admin', loginAt: new Date().toLocaleTimeString('id-ID') };
             localStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify(adminSession));
             await syncFromSheet();
@@ -458,8 +491,9 @@
                                 Daftar Qurban otomatis membuat akun Member baru. Setelah Uang Muka / Akad tercatat, update Qurban, pengajian, Khatib, dan Imam Tarawih muncul di Area Member.
                             </p>
                             <div class="flex flex-wrap gap-3 mt-4">
-                                <button onclick="goTab('member')" class="px-5 py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm">Masuk Area Member</button>
-                                <button onclick="goTab('qurban')" class="px-5 py-2.5 rounded-lg bg-white/15 text-white font-bold text-sm border border-white/25">Daftar Qurban</button>
+                                <button onclick="goTab('qurban')" class="px-5 py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm">Daftar Qurban</button>
+                                <button onclick="goTab('member')" class="px-5 py-2.5 rounded-lg bg-white/15 text-white font-bold text-sm border border-white/25">Masuk Member</button>
+                                <button onclick="goTab('admin')" class="px-5 py-2.5 rounded-lg bg-slate-900/70 text-white font-bold text-sm border border-white/20">Login Pengurus</button>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -545,11 +579,9 @@
                         </div>
 
                         <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <span class="text-xs font-bold uppercase text-amber-300">Hasil Simulasi</span>
-                                    <h3 class="text-lg font-extrabold">Ringkasan Skema Qurban (<span id="qsim-opsi">Cicilan 10 Bulan</span>)</h3>
-                                </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase text-amber-300">Hasil Simulasi</span>
+                                <h3 class="text-lg font-extrabold">Ringkasan Skema Qurban (<span id="qsim-opsi">Cicilan 10 Bulan</span>)</h3>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                                 <div class="bg-white/10 p-4 rounded-xl">
@@ -645,10 +677,13 @@
                 if (!adminSession) {
                     main.innerHTML = `
                         <div class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
-                            <h2 class="text-2xl font-extrabold text-slate-900">Login Area Admin DKM</h2>
+                            <div>
+                                <span class="text-xs font-bold uppercase text-amber-700">Khusus Pengurus DKM</span>
+                                <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Login Area Pengurus</h2>
+                            </div>
                             <form onsubmit="loginAdmin(event)" class="space-y-4">
-                                <input id="a-pin" type="password" required placeholder="Kode Akses Admin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                <button type="submit" class="w-full py-3 rounded-lg bg-slate-900 text-white font-bold text-sm">Masuk Area Admin</button>
+                                <input id="a-pin" type="password" required placeholder="Kode Akses Pengurus / Admin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                                <button type="submit" class="w-full py-3 rounded-lg bg-slate-900 text-white font-bold text-sm">Masuk Area Pengurus</button>
                             </form>
                         </div>
                     `;
@@ -658,7 +693,7 @@
                 main.innerHTML = `
                     <div class="space-y-8">
                         <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl">
-                            <h2 class="text-2xl font-extrabold">Panel Admin DKM</h2>
+                            <h2 class="text-2xl font-extrabold">Panel Pengurus / Admin DKM</h2>
                             <div class="flex gap-2">
                                 <button onclick="syncFromSheet().then(() => toast('Sync selesai.'))" class="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold">Sync Sheet</button>
                                 <button onclick="logoutAdmin()" class="px-4 py-2 rounded-lg bg-white/10 text-xs font-bold">Logout</button>
@@ -667,7 +702,7 @@
 
                         <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-4">
                             <div>
-                                <span class="text-xs font-bold uppercase text-amber-300">Khusus Admin</span>
+                                <span class="text-xs font-bold uppercase text-amber-300">Khusus Pengurus</span>
                                 <h3 class="text-lg font-extrabold">Simulasi Cicilan Qurban (Setelah Uang Muka / Akad)</h3>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
