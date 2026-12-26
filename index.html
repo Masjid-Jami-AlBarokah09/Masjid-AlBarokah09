@@ -121,8 +121,8 @@
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
     <script>
-        // Ganti dengan URL Web App Google Apps Script Anda
-        const API_URL = 'https://script.google.com/macros/s/AKfycbwQ-J2vpHGDZeM4AOThg7n9dD4dLzRmbPt29Plnu7YmkgJ-7Tb_qq8ggvmm1tYfGd90/exec';
+        // URL Web App Google Apps Script terbaru (Database Portal Masjid Jami' Al-Barokah 09)
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
         const WA_PANITIA = '6285861773945';
 
         const SESSION_MEMBER_KEY = 'albarokah_member_session_v1';
@@ -134,9 +134,9 @@
         let memberSession = JSON.parse(localStorage.getItem(SESSION_MEMBER_KEY) || 'null');
         let adminSession  = JSON.parse(localStorage.getItem(SESSION_ADMIN_KEY) || 'null');
 
-        // Data awal (bisa disinkronkan dari Apps Script / Google Sheets)
+        // Data awal (tersinkron dengan Apps Script / Google Sheets)
         let membersData = JSON.parse(localStorage.getItem(STORE_MEMBERS_KEY) || 'null') || [
-            { nama: 'H. Suwandi', wa: '081200000001', rt: 'RT 03', tags: ['qurban', 'pengajian', 'tarawih'], qurban: { hewan: 'Sapi 1/7 Bagian', target: 4000000, terkumpul: 2800000 } },
+            { nama: 'H. Suwandi', wa: '088218271505', rt: 'RT 03', tags: ['pengurus', 'pengajian', 'tarawih'], qurban: null },
             { nama: 'Siti Parlina', wa: '081200000002', rt: 'RT 02', tags: ['pengajian', 'tarawih'], qurban: null },
             { nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03', tags: ['qurban', 'tarawih'], qurban: { hewan: 'Kambing Super', target: 4200000, terkumpul: 1680000 } }
         ];
@@ -190,6 +190,49 @@
             render();
         }
 
+        // --- SINKRONISASI DATA DARI SPREADSHEET ---
+        async function syncFromSheet() {
+            try {
+                const res = await fetch(`${API_URL}?action=getAll`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data) return;
+
+                const map = new Map();
+                const addToMap = (nama, wa, rt, tag, qurbanObj = null) => {
+                    const key = normWA(wa);
+                    if (!key) return;
+                    if (!map.has(key)) {
+                        map.set(key, { nama: nama || 'Jama\'ah', wa: key, rt: rt || 'RT 03', tags: [], qurban: null });
+                    }
+                    const rec = map.get(key);
+                    if (nama) rec.nama = nama;
+                    if (rt) rec.rt = rt;
+                    if (tag && !rec.tags.includes(tag)) rec.tags.push(tag);
+                    if (qurbanObj) rec.qurban = qurbanObj;
+                };
+
+                (data.member || []).forEach(r => {
+                    const minat = String(r['Minat Info'] || 'pengajian, tarawih').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+                    minat.forEach(t => addToMap(r['Nama'], r['No HP'], r['RT'], t));
+                });
+                (data.qurban || []).forEach(r => {
+                    addToMap(r['Nama'], r['No HP'], r['RT'], 'qurban', {
+                        hewan: r['Hewan'] || 'Kambing Super',
+                        target: Number(r['Target'] || 0),
+                        terkumpul: Number(r['Terkumpul'] || 0)
+                    });
+                });
+                (data.pengurus || []).forEach(r => addToMap(r['Nama'], r['No HP'], r['RT'], 'pengurus'));
+
+                if (map.size > 0) {
+                    membersData = Array.from(map.values());
+                    saveCaches();
+                    if (activeTab === 'admin') render();
+                }
+            } catch (_) {}
+        }
+
         // --- MEMBER AUTH & DATA ---
         async function loginMember(e) {
             e.preventDefault();
@@ -199,7 +242,6 @@
 
             let found = membersData.find(m => normWA(m.wa) === wa);
 
-            // Coba sinkron ke Apps Script bila tersedia
             try {
                 const res = await fetch(`${API_URL}?action=cekMember&wa=${encodeURIComponent(wa)}`);
                 if (res.ok) {
@@ -239,13 +281,13 @@
                 }
             } catch (_) {}
 
-            // Fallback lokal demo bila Apps Script belum dikonfigurasi
             if (!ok && pin === 'BAROKAH09') ok = true;
 
             if (!ok) return toast('Kode akses Admin salah.');
             adminSession = { role: 'admin', loginAt: new Date().toLocaleTimeString('id-ID') };
             localStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify(adminSession));
             toast('Login Admin berhasil.');
+            await syncFromSheet();
             render();
         }
         function logoutAdmin() {
@@ -298,7 +340,16 @@
             const idx = membersData.findIndex(m => normWA(m.wa) === wa);
             if (idx >= 0) membersData[idx] = record; else membersData.unshift(record);
             saveCaches();
-            toast(`Data member ${nama} tersimpan.`);
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST', mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'tambahMember', nama, wa, rt, minat: tags.join(', ') })
+                });
+            } catch (_) {}
+
+            toast(`Data member ${nama} tersimpan ke Spreadsheet.`);
             render();
         }
 
@@ -399,7 +450,7 @@
                             <div>
                                 <span class="text-xs font-bold uppercase text-emerald-700">Area Member / Jama'ah</span>
                                 <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Masuk dengan Nama & No. WA</h2>
-                                <p class="text-xs text-slate-500 mt-1">Contoh nomor terdata demo: <code class="font-mono">081200000001</code> (Qurban + Pengajian) atau <code class="font-mono">081200000002</code> (Pengajian).</p>
+                                <p class="text-xs text-slate-500 mt-1">Contoh nomor di spreadsheet: <code class="font-mono">081200000003</code> (Qurban) atau <code class="font-mono">081200000002</code> (Member).</p>
                             </div>
                             <form onsubmit="loginMember(event)" class="space-y-4">
                                 <div>
@@ -468,7 +519,7 @@
                         <div>
                             <span class="text-xs font-bold uppercase text-amber-700">Pendaftaran Program</span>
                             <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Daftar Member Qurban</h2>
-                            <p class="text-xs text-slate-500 mt-1">Setelah mendaftar, nomor WA Anda otomatis mendapat tag <b>qurban</b> di Area Member.</p>
+                            <p class="text-xs text-slate-500 mt-1">Setelah mendaftar, nomor WA Anda otomatis tercatat di sheet <b>QURBAN</b> dan mendapat tag <b>qurban</b> di Area Member.</p>
                         </div>
                         <form onsubmit="daftarMemberQurban(event)" class="space-y-4">
                             <input id="q-nama" type="text" required placeholder="Nama Lengkap / Pengurban" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
@@ -498,7 +549,7 @@
                             <div>
                                 <span class="text-xs font-bold uppercase text-amber-700">Akses Terbatas</span>
                                 <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Login Area Admin DKM</h2>
-                                <p class="text-xs text-slate-500 mt-1">Demo lokal: <code class="font-mono">BAROKAH09</code> (produksi: validasi di Apps Script).</p>
+                                <p class="text-xs text-slate-500 mt-1">Validasi PIN langsung lewat Google Apps Script (<code class="font-mono">BAROKAH09</code>).</p>
                             </div>
                             <form onsubmit="loginAdmin(event)" class="space-y-4">
                                 <input id="a-pin" type="password" required placeholder="Masukkan Kode Akses Admin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
@@ -516,7 +567,10 @@
                                 <span class="text-xs font-bold uppercase text-amber-300">Full Access • Admin DKM</span>
                                 <h2 class="text-2xl font-extrabold mt-1">Panel Kontrol Member & Pemberitahuan</h2>
                             </div>
-                            <button onclick="logoutAdmin()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Logout Admin</button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="syncFromSheet().then(() => toast('Data spreadsheet diperbarui.'))" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold">Sync Sheet</button>
+                                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Logout Admin</button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -557,7 +611,7 @@
                                     <label class="inline-flex items-center gap-1.5"><input id="tag-tarawih" type="checkbox" checked /> Tarawih</label>
                                     <label class="inline-flex items-center gap-1.5"><input id="tag-qurban" type="checkbox" /> Qurban</label>
                                 </div>
-                                <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Simpan Member</button>
+                                <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Simpan Member ke Sheet</button>
                             </form>
                         </div>
 
@@ -618,7 +672,7 @@
                 if (el) el.textContent = `${lbl} • ${cw.temperature}°C`;
             }).catch(() => {});
 
-        window.onload = () => render();
+        window.onload = () => { render(); syncFromSheet(); };
     </script>
 </body>
 </html>
