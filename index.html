@@ -53,7 +53,6 @@
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
 
-    <!-- TOP BAR -->
     <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <span>RT 03 RW 09 Kel. Cigending, Kec. Ujungberung, Kota Bandung</span>
@@ -61,7 +60,6 @@
         </div>
     </div>
 
-    <!-- HEADER -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
             <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0">
@@ -98,7 +96,6 @@
         </div>
     </header>
 
-    <!-- WEATHER SCROLL BAR -->
     <section class="bg-gradient-to-r from-emerald-50/70 via-white/90 to-teal-50/70 border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar whitespace-nowrap text-xs sm:text-sm">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-emerald-200/80 font-semibold text-slate-800 shrink-0">
@@ -121,31 +118,33 @@
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
     <script>
-        // URL Web App Google Apps Script terbaru (Database Portal Masjid Jami' Al-Barokah 09)
         const API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
         const WA_PANITIA = '6285861773945';
 
         const SESSION_MEMBER_KEY = 'albarokah_member_session_v1';
         const SESSION_ADMIN_KEY  = 'albarokah_admin_session_v1';
-        const STORE_MEMBERS_KEY  = 'albarokah_members_cache_v1';
+        const STORE_MEMBERS_KEY  = 'albarokah_members_cache_v2';
         const STORE_INFO_KEY     = 'albarokah_info_cache_v1';
 
         let activeTab = 'beranda';
         let memberSession = JSON.parse(localStorage.getItem(SESSION_MEMBER_KEY) || 'null');
         let adminSession  = JSON.parse(localStorage.getItem(SESSION_ADMIN_KEY) || 'null');
 
-        // Data awal (tersinkron dengan Apps Script / Google Sheets)
         let membersData = JSON.parse(localStorage.getItem(STORE_MEMBERS_KEY) || 'null') || [
             { nama: 'H. Suwandi', wa: '088218271505', rt: 'RT 03', tags: ['pengurus', 'pengajian', 'tarawih'], qurban: null },
             { nama: 'Siti Parlina', wa: '081200000002', rt: 'RT 02', tags: ['pengajian', 'tarawih'], qurban: null },
-            { nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03', tags: ['qurban', 'tarawih'], qurban: { hewan: 'Kambing Super', target: 4200000, terkumpul: 1680000 } }
+            {
+                nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03',
+                tags: ['qurban', 'tarawih'],
+                qurban: { binBinti: 'bin', namaOrtu: 'H. Abdul Karim', hewan: 'Kambing Super', target: 4200000, tenor: 10, cicilan: 420000, terkumpul: 1680000 }
+            }
         ];
 
         let specialInfos = JSON.parse(localStorage.getItem(STORE_INFO_KEY) || 'null') || [
-            { id: 1, tanggal: 'Jum\'at, 1 Januari 2027', jenis: 'khatib', judul: 'Pemberitahuan Khatib & Imam Jum\'at', pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', target: 'all', isi: 'Sholat Jum\'at dimulai pukul 11.55 WIB. Mohon jama\'ah hadir 15 menit lebih awal.' },
+            { id: 1, tanggal: 'Jum\'at, 1 Januari 2027', jenis: 'khatib', judul: 'Pemberitahuan Khatib & Imam Jum\'at', pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', target: 'all', isi: 'Sholat Jum\'at dimulai pukul 11.55 WIB.' },
             { id: 2, tanggal: 'Malam 1 Ramadhan 1448 H', jenis: 'tarawih', judul: 'Jadwal Imam & Bilal Tarawih', pemateri: 'Imam: Ust. Firdaus • Bilal: Remaja Masjid', target: 'all', isi: 'Sholat Isya berjama\'ah dilanjutkan Tarawih 20 rakaat + Witir.' },
-            { id: 3, tanggal: 'Rabu, 30 Desember 2026', jenis: 'pengajian', judul: 'Kajian Tahsin Al-Qur\'an Rutinan', pemateri: 'Ustadzah Siti Parlina, S.Pd', target: 'pengajian', isi: 'Materi: Makharijul huruf & evaluasi bacaan Juz 30 di ruang utama.' },
-            { id: 4, tanggal: 'Update Panitia Qurban', jenis: 'qurban', judul: 'Info Setoran & Pemilihan Hewan Qurban', pemateri: 'Panitia Qurban RW 09', target: 'qurban', isi: 'Rekap setoran bulan ini sudah diperbarui. Konfirmasi bukti transfer ke WA Panitia.' }
+            { id: 3, tanggal: 'Rabu, 30 Desember 2026', jenis: 'pengajian', judul: 'Kajian Tahsin Al-Qur\'an Rutinan', pemateri: 'Ustadzah Siti Parlina, S.Pd', target: 'pengajian', isi: 'Materi: Makharijul huruf & evaluasi bacaan Juz 30.' },
+            { id: 4, tanggal: 'Update Panitia Qurban', jenis: 'qurban', judul: 'Info Setoran & Cicilan Qurban', pemateri: 'Panitia Qurban RW 09', target: 'qurban', isi: 'Rekap setoran & jadwal cicilan sudah diperbarui.' }
         ];
 
         function normWA(v) {
@@ -188,9 +187,24 @@
                 if (n) n.className = t === tab ? 'nav-link nav-link-active' : 'nav-link';
             });
             render();
+            if (tab === 'qurban') updateQurbanSimulation();
         }
 
-        // --- SINKRONISASI DATA DARI SPREADSHEET ---
+        function updateQurbanSimulation() {
+            const target = Math.max(0, Number(document.getElementById('q-target')?.value || 0));
+            const tenor = Math.max(1, Number(document.getElementById('q-tenor')?.value || 10));
+            const perBulan = Math.ceil(target / tenor);
+            const perMinggu = Math.ceil(target / (tenor * 4));
+            const perHari = Math.ceil(target / (tenor * 30));
+
+            const elBulan = document.getElementById('sim-bulanan');
+            const elMinggu = document.getElementById('sim-mingguan');
+            const elHari = document.getElementById('sim-harian');
+            if (elBulan) elBulan.textContent = rp(perBulan);
+            if (elMinggu) elMinggu.textContent = rp(perMinggu);
+            if (elHari) elHari.textContent = rp(perHari);
+        }
+
         async function syncFromSheet() {
             try {
                 const res = await fetch(`${API_URL}?action=getAll`);
@@ -217,9 +231,15 @@
                     minat.forEach(t => addToMap(r['Nama'], r['No HP'], r['RT'], t));
                 });
                 (data.qurban || []).forEach(r => {
-                    addToMap(r['Nama'], r['No HP'], r['RT'], 'qurban', {
+                    const target = Number(r['Target'] || 0);
+                    const tenor = Number(r['Tenor (Bulan)'] || 10);
+                    addToMap(r['Nama Pengurban'] || r['Nama'], r['No HP'], r['RT'], 'qurban', {
+                        binBinti: r['Bin / Binti'] || 'bin',
+                        namaOrtu: r['Nama Orang Tua'] || '-',
                         hewan: r['Hewan'] || 'Kambing Super',
-                        target: Number(r['Target'] || 0),
+                        target,
+                        tenor,
+                        cicilan: Number(r['Cicilan / Bulan'] || (tenor > 0 ? Math.ceil(target / tenor) : target)),
                         terkumpul: Number(r['Terkumpul'] || 0)
                     });
                 });
@@ -233,7 +253,6 @@
             } catch (_) {}
         }
 
-        // --- MEMBER AUTH & DATA ---
         async function loginMember(e) {
             e.preventDefault();
             const nama = document.getElementById('m-nama').value.trim();
@@ -241,21 +260,15 @@
             if (!wa) return toast('Masukkan nomor WA yang valid.');
 
             let found = membersData.find(m => normWA(m.wa) === wa);
-
             try {
                 const res = await fetch(`${API_URL}?action=cekMember&wa=${encodeURIComponent(wa)}`);
                 if (res.ok) {
                     const data = await res.json();
-                    if (data && data.found && data.member) {
-                        found = data.member;
-                    }
+                    if (data && data.found && data.member) found = data.member;
                 }
             } catch (_) {}
 
-            memberSession = found
-                ? { ...found, wa }
-                : { nama: nama || 'Jama\'ah', wa, rt: 'RT 03', tags: ['pengajian', 'tarawih'], qurban: null };
-
+            memberSession = found ? { ...found, wa } : { nama: nama || 'Jama\'ah', wa, rt: 'RT 03', tags: ['pengajian', 'tarawih'], qurban: null };
             localStorage.setItem(SESSION_MEMBER_KEY, JSON.stringify(memberSession));
             toast(`Masuk sebagai Member: ${memberSession.nama}`);
             render();
@@ -263,16 +276,13 @@
         function logoutMember() {
             memberSession = null;
             localStorage.removeItem(SESSION_MEMBER_KEY);
-            toast('Keluar dari Area Member.');
             render();
         }
 
-        // --- ADMIN AUTH ---
         async function loginAdmin(e) {
             e.preventDefault();
             const pin = document.getElementById('a-pin').value.trim();
             let ok = false;
-
             try {
                 const res = await fetch(`${API_URL}?action=adminLogin&pin=${encodeURIComponent(pin)}`);
                 if (res.ok) {
@@ -280,24 +290,19 @@
                     ok = Boolean(data && data.ok);
                 }
             } catch (_) {}
-
             if (!ok && pin === 'BAROKAH09') ok = true;
-
             if (!ok) return toast('Kode akses Admin salah.');
             adminSession = { role: 'admin', loginAt: new Date().toLocaleTimeString('id-ID') };
             localStorage.setItem(SESSION_ADMIN_KEY, JSON.stringify(adminSession));
-            toast('Login Admin berhasil.');
             await syncFromSheet();
             render();
         }
         function logoutAdmin() {
             adminSession = null;
             localStorage.removeItem(SESSION_ADMIN_KEY);
-            toast('Keluar dari Area Admin.');
             render();
         }
 
-        // --- ADMIN ACTIONS ---
         async function tambahInfoKhusus(e) {
             e.preventDefault();
             const item = {
@@ -311,13 +316,6 @@
             };
             specialInfos.unshift(item);
             saveCaches();
-            try {
-                await fetch(API_URL, {
-                    method: 'POST', mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'addInfo', item })
-                });
-            } catch (_) {}
             toast('Pemberitahuan khusus dipublikasikan.');
             render();
         }
@@ -333,12 +331,9 @@
             if (document.getElementById('tag-qurban').checked) tags.push('qurban');
             if (!tags.length) tags.push('pengajian');
 
-            const record = {
-                nama, wa, rt, tags,
-                qurban: tags.includes('qurban') ? { hewan: 'Kambing Super', target: 4200000, terkumpul: 0 } : null
-            };
+            const record = { nama, wa, rt, tags, qurban: null };
             const idx = membersData.findIndex(m => normWA(m.wa) === wa);
-            if (idx >= 0) membersData[idx] = record; else membersData.unshift(record);
+            if (idx >= 0) membersData[idx] = { ...membersData[idx], ...record }; else membersData.unshift(record);
             saveCaches();
 
             try {
@@ -348,44 +343,44 @@
                     body: JSON.stringify({ action: 'tambahMember', nama, wa, rt, minat: tags.join(', ') })
                 });
             } catch (_) {}
-
-            toast(`Data member ${nama} tersimpan ke Spreadsheet.`);
+            toast(`Data member ${nama} tersimpan.`);
             render();
         }
 
         function kirimWAInfo(infoId) {
             const info = specialInfos.find(x => x.id === infoId);
             if (!info) return;
-            const targets = info.target === 'all'
-                ? membersData
-                : membersData.filter(m => (m.tags || []).includes(info.target));
-
+            const targets = info.target === 'all' ? membersData : membersData.filter(m => (m.tags || []).includes(info.target));
             const msg = `Assalamu'alaikum Wr. Wb. Jama'ah Masjid Al-Barokah 09\n\n*${info.judul}*\n📅 ${info.tanggal}\n👤 ${info.pemateri}\n${info.isi}\n\n_(Target: ${targets.length} member terdata)_`;
             navigator.clipboard?.writeText(msg);
-            toast(`Template WA disalin (${targets.length} penerima). Membuka WA...`);
+            toast(`Template WA disalin (${targets.length} penerima).`);
             window.open(`https://wa.me/${WA_PANITIA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         }
 
-        // --- QURBAN REGISTER ---
         async function daftarMemberQurban(e) {
             e.preventDefault();
             const nama = document.getElementById('q-nama').value.trim();
+            const binBinti = document.getElementById('q-bin').value;
+            const namaOrtu = document.getElementById('q-ortu').value.trim();
             const wa = normWA(document.getElementById('q-wa').value);
             const rt = document.getElementById('q-rt').value;
             const hewan = document.getElementById('q-hewan').value;
             const target = Number(document.getElementById('q-target').value || 4200000);
+            const tenor = Number(document.getElementById('q-tenor').value || 10);
+            const cicilan = Math.ceil(target / tenor);
 
+            const qObj = { binBinti, namaOrtu, hewan, target, tenor, cicilan, terkumpul: 0 };
             const idx = membersData.findIndex(m => normWA(m.wa) === wa);
-            const qObj = { hewan, target, terkumpul: idx >= 0 && membersData[idx].qurban ? membersData[idx].qurban.terkumpul : 0 };
             if (idx >= 0) {
                 membersData[idx].nama = nama;
                 membersData[idx].rt = rt;
                 if (!membersData[idx].tags.includes('qurban')) membersData[idx].tags.push('qurban');
-                membersData[idx].qurban = qObj;
+                membersData[idx].qurban = { ...qObj, terkumpul: membersData[idx].qurban?.terkumpul || 0 };
             } else {
                 membersData.unshift({ nama, wa, rt, tags: ['qurban', 'pengajian', 'tarawih'], qurban: qObj });
             }
             saveCaches();
+
             memberSession = { nama, wa, rt, tags: ['qurban', 'pengajian', 'tarawih'], qurban: qObj };
             localStorage.setItem(SESSION_MEMBER_KEY, JSON.stringify(memberSession));
 
@@ -393,14 +388,14 @@
                 await fetch(API_URL, {
                     method: 'POST', mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'daftarQurban', nama, wa, rt, hewan, target })
+                    body: JSON.stringify({ action: 'daftarQurban', nama, binBinti, namaOrtu, wa, rt, hewan, target, tenor, cicilan })
                 });
             } catch (_) {}
-            toast('Terdaftar sebagai Member Qurban! Info khusus Qurban sudah aktif.');
+
+            toast(`Terdaftar: ${nama} ${binBinti} ${namaOrtu} (${rp(cicilan)}/bln).`);
             goTab('member');
         }
 
-        // --- RENDER VIEWS ---
         function render() {
             updateRoleBadge();
             const main = document.getElementById('app-main');
@@ -415,11 +410,11 @@
                             <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Portal Publik • Semua Bisa Akses</span>
                             <h1 class="text-2xl sm:text-4xl font-extrabold mt-1">Masjid Jami' Al-Barokah 09</h1>
                             <p class="text-sm text-emerald-100/90 mt-2 max-w-xl">
-                                Informasi umum terbuka untuk semua. Jama'ah yang terdaftar (nama & no. WA) mendapat pemberitahuan khusus pengajian, Khatib, Imam Tarawih, dan update Qurban.
+                                Area Member khusus pengajian, Khatib, Imam Tarawih & Qurban. Area Admin untuk kelola seluruh data & spreadsheet.
                             </p>
                             <div class="flex flex-wrap gap-3 mt-4">
                                 <button onclick="goTab('member')" class="px-5 py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm">Masuk Area Member</button>
-                                <button onclick="goTab('qurban')" class="px-5 py-2.5 rounded-lg bg-white/15 text-white font-bold text-sm border border-white/25">Daftar Member Qurban</button>
+                                <button onclick="goTab('qurban')" class="px-5 py-2.5 rounded-lg bg-white/15 text-white font-bold text-sm border border-white/25">Daftar & Simulasi Qurban</button>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -429,39 +424,90 @@
                             <span class="text-xs font-bold text-amber-200 ml-1">WIB</span>
                         </div>
                     </div>
+                `;
+            } else if (activeTab === 'qurban') {
+                main.innerHTML = `
+                    <div class="max-w-3xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6">
+                        <form onsubmit="daftarMemberQurban(event)" class="lg:col-span-3 bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-amber-700">Pendaftaran Program</span>
+                                <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Daftar Member Qurban</h2>
+                            </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div class="bg-white p-6 rounded-xl border border-slate-200">
-                            <h2 class="font-bold text-lg">Area Member / Jama'ah</h2>
-                            <p class="text-sm text-slate-600 mt-1">Cek jadwal pengajian lengkap dengan ustad/ustadzah, pemberitahuan Khatib & Imam Tarawih, serta status Qurban sesuai akun Anda.</p>
-                            <button onclick="goTab('member')" class="mt-4 text-sm font-bold text-emerald-700 hover:underline">Buka Area Member →</button>
-                        </div>
-                        <div class="bg-white p-6 rounded-xl border border-slate-200">
-                            <h2 class="font-bold text-lg">Area Admin DKM</h2>
-                            <p class="text-sm text-slate-600 mt-1">Kelola data jama'ah & no. WA, atur tag program (Qurban, Pengajian, Tarawih), dan buat pemberitahuan khusus siap kirim WA.</p>
-                            <button onclick="goTab('admin')" class="mt-4 text-sm font-bold text-slate-900 hover:underline">Buka Area Admin →</button>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="sm:col-span-1">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengurban</label>
+                                    <input id="q-nama" type="text" required placeholder="Ahmad Fauzi" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Bin / Binti</label>
+                                    <select id="q-bin" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                                        <option value="bin">bin</option>
+                                        <option value="binti">binti</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua</label>
+                                    <input id="q-ortu" type="text" required placeholder="H. Abdul Karim" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input id="q-wa" type="tel" required placeholder="No. WhatsApp (0812...)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono" />
+                                <select id="q-rt" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                                    <option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option><option>Luar RW 09</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <select id="q-hewan" onchange="document.getElementById('q-target').value = this.selectedOptions[0].dataset.price; updateQurbanSimulation();" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                                    <option data-price="3500000">Kambing Standar</option>
+                                    <option data-price="4200000" selected>Kambing Super</option>
+                                    <option data-price="4000000">Sapi 1/7 Bagian</option>
+                                    <option data-price="28000000">Sapi 1 Ekor</option>
+                                </select>
+                                <input id="q-target" type="number" value="4200000" oninput="updateQurbanSimulation()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono" />
+                                <select id="q-tenor" onchange="updateQurbanSimulation()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                                    <option value="3">3 Bulan</option>
+                                    <option value="6">6 Bulan</option>
+                                    <option value="10" selected>10 Bulan</option>
+                                    <option value="12">12 Bulan</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Simpan ke Sheet QURBAN & Aktifkan Member</button>
+                        </form>
+
+                        <div class="lg:col-span-2 bg-emerald-950 text-white p-6 rounded-2xl space-y-4 h-fit">
+                            <span class="text-xs font-bold uppercase text-amber-300">Simulasi Cicilan</span>
+                            <h3 class="text-lg font-extrabold">Perkiraan Setoran</h3>
+                            <div class="space-y-3 text-sm">
+                                <div class="bg-white/10 p-3.5 rounded-xl flex items-center justify-between">
+                                    <span class="text-emerald-100">Per Bulan</span>
+                                    <b id="sim-bulanan" class="font-mono text-amber-300 text-base">Rp 420.000</b>
+                                </div>
+                                <div class="bg-white/10 p-3.5 rounded-xl flex items-center justify-between">
+                                    <span class="text-emerald-100">Per Minggu (est.)</span>
+                                    <b id="sim-mingguan" class="font-mono text-white">Rp 105.000</b>
+                                </div>
+                                <div class="bg-white/10 p-3.5 rounded-xl flex items-center justify-between">
+                                    <span class="text-emerald-100">Per Hari (est.)</span>
+                                    <b id="sim-harian" class="font-mono text-white">Rp 14.000</b>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 `;
+                updateQurbanSimulation();
             } else if (activeTab === 'member') {
                 if (!memberSession) {
                     main.innerHTML = `
-                        <div class="max-w-lg mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-emerald-700">Area Member / Jama'ah</span>
-                                <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Masuk dengan Nama & No. WA</h2>
-                                <p class="text-xs text-slate-500 mt-1">Contoh nomor di spreadsheet: <code class="font-mono">081200000003</code> (Qurban) atau <code class="font-mono">081200000002</code> (Member).</p>
-                            </div>
+                        <div class="max-w-lg mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
+                            <h2 class="text-2xl font-extrabold text-slate-900">Masuk Area Member</h2>
                             <form onsubmit="loginMember(event)" class="space-y-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
-                                    <input id="m-nama" type="text" required placeholder="Nama Anda" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
-                                    <input id="m-wa" type="tel" required placeholder="0812..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
-                                </div>
-                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Masuk Area Member</button>
+                                <input id="m-nama" type="text" required placeholder="Nama Lengkap" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                                <input id="m-wa" type="tel" required placeholder="Nomor WhatsApp (0812...)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
+                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 text-white font-bold text-sm">Masuk</button>
                             </form>
                         </div>
                     `;
@@ -470,90 +516,50 @@
 
                 const tags = memberSession.tags || [];
                 const visibleInfos = specialInfos.filter(info => info.target === 'all' || tags.includes(info.target));
+                const q = memberSession.qurban;
 
                 main.innerHTML = `
                     <div class="space-y-6">
                         <div class="bg-slate-900 text-white p-6 rounded-2xl flex flex-wrap items-center justify-between gap-4">
                             <div>
-                                <span class="text-xs font-bold uppercase text-emerald-400">Member Terverifikasi • ${memberSession.rt || 'RW 09'}</span>
+                                <span class="text-xs font-bold uppercase text-emerald-400">Member • ${memberSession.rt || 'RW 09'}</span>
                                 <h2 class="text-2xl font-extrabold mt-1">${memberSession.nama}</h2>
-                                <p class="text-xs text-slate-300 font-mono mt-0.5">WA: ${memberSession.wa}</p>
-                                <div class="flex flex-wrap gap-1.5 mt-3">
-                                    ${tags.map(t => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 uppercase">${t}</span>`).join('')}
-                                </div>
+                                <p class="text-xs text-slate-300 font-mono">WA: ${memberSession.wa}</p>
                             </div>
-                            <button onclick="logoutMember()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Keluar</button>
+                            <button onclick="logoutMember()" class="px-4 py-2 rounded-lg bg-white/10 text-xs font-bold">Keluar</button>
                         </div>
 
-                        ${tags.includes('qurban') && memberSession.qurban ? `
-                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6">
-                            <h3 class="font-extrabold text-amber-950 text-lg">Status Khusus Member Qurban</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-3 text-sm">
-                                <div class="bg-white p-4 rounded-xl border border-amber-200/80"><span class="text-xs text-slate-500 block">Hewan</span><b>${memberSession.qurban.hewan}</b></div>
-                                <div class="bg-white p-4 rounded-xl border border-amber-200/80"><span class="text-xs text-slate-500 block">Target</span><b class="font-mono text-slate-900">${rp(memberSession.qurban.target)}</b></div>
-                                <div class="bg-white p-4 rounded-xl border border-amber-200/80"><span class="text-xs text-slate-500 block">Terkumpul</span><b class="font-mono text-emerald-700">${rp(memberSession.qurban.terkumpul)}</b></div>
+                        ${tags.includes('qurban') && q ? `
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-3">
+                            <h3 class="font-extrabold text-amber-950 text-lg">Kartu Qurban: ${memberSession.nama} ${q.binBinti || ''} ${q.namaOrtu || ''}</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Hewan</span><b>${q.hewan}</b></div>
+                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Target</span><b class="font-mono">${rp(q.target)}</b></div>
+                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Cicilan (${q.tenor || 10} bln)</span><b class="font-mono text-amber-800">${rp(q.cicilan || Math.ceil((q.target || 0) / (q.tenor || 10)))}</b></div>
+                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Terkumpul</span><b class="font-mono text-emerald-700">${rp(q.terkumpul)}</b></div>
                             </div>
                         </div>` : ''}
 
-                        <div class="space-y-3">
-                            <h3 class="font-extrabold text-xl text-slate-900">Pemberitahuan Khusus untuk Akun Anda</h3>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                ${visibleInfos.map(info => `
-                                    <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-2">
-                                        <div class="flex items-center justify-between text-xs">
-                                            <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 uppercase">${info.jenis}</span>
-                                            <span class="text-slate-500">${info.tanggal}</span>
-                                        </div>
-                                        <h4 class="font-bold text-slate-900 text-base">${info.judul}</h4>
-                                        <p class="text-xs font-semibold text-emerald-800">${info.pemateri}</p>
-                                        <p class="text-sm text-slate-600">${info.isi}</p>
-                                    </div>
-                                `).join('')}
-                            </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${visibleInfos.map(info => `
+                                <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-1.5">
+                                    <div class="flex justify-between text-xs"><span class="font-bold text-emerald-700 uppercase">${info.jenis}</span><span class="text-slate-500">${info.tanggal}</span></div>
+                                    <h4 class="font-bold text-slate-900">${info.judul}</h4>
+                                    <p class="text-xs font-semibold text-emerald-800">${info.pemateri}</p>
+                                    <p class="text-sm text-slate-600">${info.isi}</p>
+                                </div>
+                            `).join('')}
                         </div>
-                    </div>
-                `;
-            } else if (activeTab === 'qurban') {
-                main.innerHTML = `
-                    <div class="max-w-xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
-                        <div>
-                            <span class="text-xs font-bold uppercase text-amber-700">Pendaftaran Program</span>
-                            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Daftar Member Qurban</h2>
-                            <p class="text-xs text-slate-500 mt-1">Setelah mendaftar, nomor WA Anda otomatis tercatat di sheet <b>QURBAN</b> dan mendapat tag <b>qurban</b> di Area Member.</p>
-                        </div>
-                        <form onsubmit="daftarMemberQurban(event)" class="space-y-4">
-                            <input id="q-nama" type="text" required placeholder="Nama Lengkap / Pengurban" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <input id="q-wa" type="tel" required placeholder="No. WhatsApp (0812...)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
-                                <select id="q-rt" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                    <option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option><option>Luar RW 09</option>
-                                </select>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <select id="q-hewan" onchange="document.getElementById('q-target').value = this.selectedOptions[0].dataset.price" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                    <option data-price="3500000">Kambing Standar</option>
-                                    <option data-price="4200000" selected>Kambing Super</option>
-                                    <option data-price="4000000">Sapi 1/7 Bagian</option>
-                                    <option data-price="28000000">Sapi 1 Ekor</option>
-                                </select>
-                                <input id="q-target" type="number" value="4200000" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
-                            </div>
-                            <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Daftar & Aktifkan Info Qurban</button>
-                        </form>
                     </div>
                 `;
             } else if (activeTab === 'admin') {
                 if (!adminSession) {
                     main.innerHTML = `
                         <div class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-amber-700">Akses Terbatas</span>
-                                <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Login Area Admin DKM</h2>
-                                <p class="text-xs text-slate-500 mt-1">Validasi PIN langsung lewat Google Apps Script (<code class="font-mono">BAROKAH09</code>).</p>
-                            </div>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Login Area Admin DKM</h2>
                             <form onsubmit="loginAdmin(event)" class="space-y-4">
-                                <input id="a-pin" type="password" required placeholder="Masukkan Kode Akses Admin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
-                                <button type="submit" class="w-full py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Masuk Area Admin</button>
+                                <input id="a-pin" type="password" required placeholder="Kode Akses Admin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
+                                <button type="submit" class="w-full py-3 rounded-lg bg-slate-900 text-white font-bold text-sm">Masuk Area Admin</button>
                             </form>
                         </div>
                     `;
@@ -563,90 +569,53 @@
                 main.innerHTML = `
                     <div class="space-y-8">
                         <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-amber-300">Full Access • Admin DKM</span>
-                                <h2 class="text-2xl font-extrabold mt-1">Panel Kontrol Member & Pemberitahuan</h2>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button onclick="syncFromSheet().then(() => toast('Data spreadsheet diperbarui.'))" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold">Sync Sheet</button>
-                                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">Logout Admin</button>
+                            <h2 class="text-2xl font-extrabold">Panel Admin DKM</h2>
+                            <div class="flex gap-2">
+                                <button onclick="syncFromSheet().then(() => toast('Sync selesai.'))" class="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold">Sync Sheet</button>
+                                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-lg bg-white/10 text-xs font-bold">Logout</button>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             <form onsubmit="tambahInfoKhusus(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                                <h3 class="font-extrabold text-lg text-slate-900">Buat Pemberitahuan Khusus (Pengajian / Khatib / Tarawih / Qurban)</h3>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <select id="info-jenis" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                                        <option value="pengajian">Pengajian & Ustadz/ah</option>
-                                        <option value="khatib">Pemberitahuan Khatib</option>
-                                        <option value="tarawih">Imam Tarawih</option>
-                                        <option value="qurban">Info Member Qurban</option>
-                                    </select>
-                                    <select id="info-target" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                                        <option value="all">Semua Member</option>
-                                        <option value="qurban">Khusus Tag: Qurban</option>
-                                        <option value="pengajian">Khusus Tag: Pengajian</option>
-                                        <option value="tarawih">Khusus Tag: Tarawih</option>
-                                    </select>
+                                <h3 class="font-extrabold text-lg">Buat Pemberitahuan Khusus</h3>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <select id="info-jenis" class="px-3 py-2 rounded-lg border border-slate-300 text-sm"><option value="pengajian">Pengajian</option><option value="khatib">Khatib</option><option value="tarawih">Imam Tarawih</option><option value="qurban">Qurban</option></select>
+                                    <select id="info-target" class="px-3 py-2 rounded-lg border border-slate-300 text-sm"><option value="all">Semua</option><option value="qurban">Qurban</option><option value="pengajian">Pengajian</option><option value="tarawih">Tarawih</option></select>
                                 </div>
-                                <input id="info-tgl" type="text" required placeholder="Tanggal / Waktu (mis. Jum'at, 1 Jan 2027)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-                                <input id="info-judul" type="text" required placeholder="Judul Pemberitahuan" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-                                <input id="info-pemateri" type="text" required placeholder="Nama Ustadz/Ustadzah / Khatib / Imam" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-                                <textarea id="info-isi" rows="2" required placeholder="Detail pengumuman..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
-                                <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Publikasikan ke Area Member</button>
+                                <input id="info-tgl" type="text" required placeholder="Tanggal / Waktu" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                <input id="info-judul" type="text" required placeholder="Judul" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                <input id="info-pemateri" type="text" required placeholder="Ustadz / Khatib / Imam" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                                <textarea id="info-isi" rows="2" required placeholder="Isi pengumuman" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+                                <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Publikasikan</button>
                             </form>
 
                             <form onsubmit="tambahMember(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                                <h3 class="font-extrabold text-lg text-slate-900">Tambah / Update Member & Tag Info</h3>
+                                <h3 class="font-extrabold text-lg">Tambah / Update Member</h3>
                                 <input id="add-m-nama" type="text" required placeholder="Nama Jama'ah" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
                                 <div class="grid grid-cols-2 gap-3">
-                                    <input id="add-m-wa" type="tel" required placeholder="No. WA (0812...)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono" />
-                                    <select id="add-m-rt" class="px-3 py-2 rounded-lg border border-slate-300 text-sm">
-                                        <option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option>
-                                    </select>
+                                    <input id="add-m-wa" type="tel" required placeholder="No. WA" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono" />
+                                    <select id="add-m-rt" class="px-3 py-2 rounded-lg border border-slate-300 text-sm"><option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option></select>
                                 </div>
-                                <div class="flex flex-wrap gap-4 text-sm pt-1">
+                                <div class="flex gap-4 text-sm">
                                     <label class="inline-flex items-center gap-1.5"><input id="tag-pengajian" type="checkbox" checked /> Pengajian</label>
                                     <label class="inline-flex items-center gap-1.5"><input id="tag-tarawih" type="checkbox" checked /> Tarawih</label>
                                     <label class="inline-flex items-center gap-1.5"><input id="tag-qurban" type="checkbox" /> Qurban</label>
                                 </div>
-                                <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">Simpan Member ke Sheet</button>
+                                <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 text-white font-bold text-sm">Simpan Member</button>
                             </form>
                         </div>
 
                         <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                            <div class="px-6 py-4 border-b border-slate-200 font-bold">Daftar Pemberitahuan (Siap Kirim WA)</div>
+                            <div class="px-6 py-4 border-b border-slate-200 font-bold">Pemberitahuan Siap Kirim WA</div>
                             <div class="divide-y divide-slate-100">
                                 ${specialInfos.map(info => `
                                     <div class="p-4 flex flex-wrap items-center justify-between gap-3">
-                                        <div>
-                                            <span class="text-[11px] font-bold uppercase text-emerald-700">${info.jenis} • Target: ${info.target}</span>
-                                            <div class="font-bold text-slate-900">${info.judul} — <span class="text-slate-600 font-medium">${info.pemateri}</span></div>
-                                        </div>
-                                        <button onclick="kirimWAInfo(${info.id})" class="px-3.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">Salin & Buka WA</button>
+                                        <div><span class="text-xs font-bold text-emerald-700 uppercase">${info.jenis} • ${info.target}</span><div class="font-bold">${info.judul} — ${info.pemateri}</div></div>
+                                        <button onclick="kirimWAInfo(${info.id})" class="px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">Salin & Buka WA</button>
                                     </div>
                                 `).join('')}
                             </div>
-                        </div>
-
-                        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-                            <div class="px-6 py-4 border-b border-slate-200 font-bold">Data Jama'ah Terdata (${membersData.length})</div>
-                            <table class="w-full text-left text-sm">
-                                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
-                                    <tr><th class="py-3 px-6">Nama</th><th class="py-3 px-6">No. WA</th><th class="py-3 px-6">RT</th><th class="py-3 px-6">Tag Info</th></tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    ${membersData.map(m => `
-                                        <tr>
-                                            <td class="py-3 px-6 font-semibold">${m.nama}</td>
-                                            <td class="py-3 px-6 font-mono text-xs">${m.wa}</td>
-                                            <td class="py-3 px-6">${m.rt || '-'}</td>
-                                            <td class="py-3 px-6 text-xs font-bold text-emerald-700 uppercase">${(m.tags || []).join(', ')}</td>
-                                        </tr>
-                                    `).join('')}
-                                </tbody>
-                            </table>
                         </div>
                     </div>
                 `;
