@@ -121,9 +121,9 @@
         const API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
         const WA_PANITIA = '6285861773945';
 
-        const SESSION_MEMBER_KEY = 'albarokah_member_session_v2';
+        const SESSION_MEMBER_KEY = 'albarokah_member_session_v3';
         const SESSION_ADMIN_KEY  = 'albarokah_admin_session_v1';
-        const STORE_MEMBERS_KEY  = 'albarokah_members_cache_v3';
+        const STORE_MEMBERS_KEY  = 'albarokah_members_cache_v4';
         const STORE_INFO_KEY     = 'albarokah_info_cache_v1';
 
         let activeTab = 'beranda';
@@ -142,10 +142,11 @@
                     hewan: 'Kambing Super',
                     target: 4200000,
                     dp: 1000000,
+                    opsiCicilan: 'Cicilan 10 Bulan',
                     tenor: 10,
                     cicilan: 320000,
                     terkumpul: 1680000,
-                    statusPembayaran: 'Pembayaran Awal Terkonfirmasi'
+                    statusPembayaran: 'Uang Muka / Akad Terkonfirmasi'
                 }
             }
         ];
@@ -154,7 +155,7 @@
             { id: 1, tanggal: 'Jum\'at, 1 Januari 2027', jenis: 'khatib', judul: 'Pemberitahuan Khatib & Imam Jum\'at', pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', target: 'all', isi: 'Sholat Jum\'at dimulai pukul 11.55 WIB.' },
             { id: 2, tanggal: 'Malam 1 Ramadhan 1448 H', jenis: 'tarawih', judul: 'Jadwal Imam & Bilal Tarawih', pemateri: 'Imam: Ust. Firdaus • Bilal: Remaja Masjid', target: 'all', isi: 'Sholat Isya berjama\'ah dilanjutkan Tarawih 20 rakaat + Witir.' },
             { id: 3, tanggal: 'Rabu, 30 Desember 2026', jenis: 'pengajian', judul: 'Kajian Tahsin Al-Qur\'an Rutinan', pemateri: 'Ustadzah Siti Parlina, S.Pd', target: 'pengajian', isi: 'Materi: Makharijul huruf & evaluasi bacaan Juz 30.' },
-            { id: 4, tanggal: 'Update Panitia Qurban', jenis: 'qurban', judul: 'Update Setoran & Cicilan Qurban', pemateri: 'Panitia Qurban RW 09', target: 'qurban', isi: 'Peserta yang sudah melakukan pembayaran awal mendapat update saldo & sisa tagihan.' }
+            { id: 4, tanggal: 'Update Panitia Qurban', jenis: 'qurban', judul: 'Update Uang Muka / Akad & Cicilan Qurban', pemateri: 'Panitia Qurban RW 09', target: 'qurban', isi: 'Peserta yang sudah melakukan pembayaran awal mendapat update saldo & sisa tagihan.' }
         ];
 
         function normWA(v) {
@@ -247,8 +248,9 @@
                 });
                 (data.qurban || []).forEach(r => {
                     const target = Number(r['Target'] || 0);
-                    const dp = Number(r['Pembayaran Awal'] || 0);
-                    const tenor = Number(r['Tenor (Bulan)'] || 10);
+                    const dp = Number(r['Uang Muka / Akad'] || r['Pembayaran Awal'] || 0);
+                    const opsiCicilan = r['Opsi Cicilan'] || 'Cicilan 10 Bulan';
+                    const tenor = Number(r['Tenor (Bulan)'] || 0);
                     const terkumpul = Number(r['Terkumpul'] || dp);
                     addToMap(r['Nama Pengurban'] || r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], 'qurban', {
                         binBinti: r['Bin / Binti'] || 'bin',
@@ -256,10 +258,11 @@
                         hewan: r['Hewan'] || 'Kambing Super',
                         target,
                         dp,
+                        opsiCicilan,
                         tenor,
                         cicilan: Number(r['Cicilan / Bulan'] || (tenor > 0 ? Math.ceil(Math.max(0, target - dp) / tenor) : 0)),
                         terkumpul,
-                        statusPembayaran: terkumpul > 0 ? 'Pembayaran Awal Terkonfirmasi' : 'Menunggu Pembayaran Awal'
+                        statusPembayaran: terkumpul > 0 ? 'Uang Muka / Akad Terkonfirmasi' : 'Menunggu Uang Muka / Akad'
                     });
                 });
                 (data.pengurus || []).forEach(r => addToMap(r['Nama'], r['No Tlp'] || r['No HP'], r['RT'], 'pengurus'));
@@ -340,8 +343,10 @@
             const hewan = document.getElementById('q-hewan').value;
             const target = Number(document.getElementById('q-target').value || 4200000);
             const dp = Number(document.getElementById('q-dp').value || 0);
-            const tenor = 10;
-            const cicilan = Math.ceil(Math.max(0, target - dp) / tenor);
+            const tenor = Number(document.getElementById('q-opsi-cicilan').value || 0);
+            const opsiCicilan = document.getElementById('q-opsi-cicilan').selectedOptions[0].text;
+            const sisa = Math.max(0, target - dp);
+            const cicilan = tenor > 0 ? Math.ceil(sisa / tenor) : 0;
 
             const qObj = {
                 binBinti,
@@ -349,10 +354,11 @@
                 hewan,
                 target,
                 dp,
+                opsiCicilan,
                 tenor,
                 cicilan,
                 terkumpul: dp,
-                statusPembayaran: dp > 0 ? 'Pembayaran Awal Tercatat (Menunggu Verifikasi)' : 'Menunggu Pembayaran Awal'
+                statusPembayaran: dp > 0 ? 'Uang Muka / Akad Tercatat (Menunggu Verifikasi)' : 'Menunggu Uang Muka / Akad'
             };
 
             const idx = membersData.findIndex(m => normWA(m.wa) === wa);
@@ -373,11 +379,11 @@
                 await fetch(API_URL, {
                     method: 'POST', mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'daftarQurban', nama, binBinti, namaOrtu, wa, rt, hewan, target, dp, tenor, cicilan })
+                    body: JSON.stringify({ action: 'daftarQurban', nama, binBinti, namaOrtu, wa, rt, hewan, target, dp, opsiCicilan, tenor, cicilan })
                 });
             } catch (_) {}
 
-            toast('Member Qurban baru tersimpan! Silakan lanjut konfirmasi pembayaran awal.');
+            toast('Member Qurban baru tersimpan! Silakan lanjut konfirmasi Uang Muka / Akad.');
             goTab('member');
         }
 
@@ -422,7 +428,7 @@
                             <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Portal Publik • Semua Bisa Akses</span>
                             <h1 class="text-2xl sm:text-4xl font-extrabold mt-1">Masjid Jami' Al-Barokah 09</h1>
                             <p class="text-sm text-emerald-100/90 mt-2 max-w-xl">
-                                Daftar Qurban otomatis membuat akun Member baru. Setelah pembayaran awal tercatat, update Qurban, pengajian, Khatib, dan Imam Tarawih muncul di Area Member.
+                                Daftar Qurban otomatis membuat akun Member baru. Setelah Uang Muka / Akad tercatat, update Qurban, pengajian, Khatib, dan Imam Tarawih muncul di Area Member.
                             </p>
                             <div class="flex flex-wrap gap-3 mt-4">
                                 <button onclick="goTab('member')" class="px-5 py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm">Masuk Area Member</button>
@@ -442,8 +448,8 @@
                     <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
                         <div>
                             <span class="text-xs font-bold uppercase text-amber-700">Pendaftaran Member Baru</span>
-                            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Daftar Qurban & Pembayaran Awal</h2>
-                            <p class="text-xs text-slate-500 mt-1">Data langsung masuk ke sheet <b>QURBAN</b>. Setelah pembayaran awal, update muncul di Area Member.</p>
+                            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Daftar Qurban & Uang Muka / Akad</h2>
+                            <p class="text-xs text-slate-500 mt-1">Data langsung masuk ke sheet <b>QURBAN</b>. Setelah Uang Muka / Akad, update muncul di Area Member.</p>
                         </div>
                         <form onsubmit="daftarMemberQurban(event)" class="space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -464,20 +470,47 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <input id="q-wa" type="tel" required placeholder="No Tlp / WA (0812...)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
-                                <select id="q-rt" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                    <option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option><option>Luar RW 09</option>
-                                </select>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">No Tlp / WA</label>
+                                    <input id="q-wa" type="tel" required placeholder="0812..." class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Wilayah RT</label>
+                                    <select id="q-rt" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">
+                                        <option>RT 01</option><option>RT 02</option><option selected>RT 03</option><option>RT 04</option><option>RT 05</option><option>Luar RW 09</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <select id="q-hewan" onchange="document.getElementById('q-target').value = this.selectedOptions[0].dataset.price" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
-                                    <option data-price="3500000">Kambing Standar</option>
-                                    <option data-price="4200000" selected>Kambing Super</option>
-                                    <option data-price="4000000">Sapi 1/7 Bagian</option>
-                                    <option data-price="28000000">Sapi 1 Ekor</option>
-                                </select>
-                                <input id="q-target" type="number" value="4200000" placeholder="Target" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
-                                <input id="q-dp" type="number" value="1000000" placeholder="Pembayaran Awal" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilihan Hewan</label>
+                                    <select id="q-hewan" onchange="document.getElementById('q-target').value = this.selectedOptions[0].dataset.price" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
+                                        <option data-price="3500000">Kambing Standar</option>
+                                        <option data-price="4200000" selected>Kambing Super</option>
+                                        <option data-price="4000000">Sapi 1/7 Bagian</option>
+                                        <option data-price="28000000">Sapi 1 Ekor</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Target Harga</label>
+                                    <input id="q-target" type="number" value="4200000" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Uang Muka / Akad</label>
+                                    <input id="q-dp" type="number" value="1000000" placeholder="Rp Uang Muka / Akad" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-mono" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Opsi Cicilan</label>
+                                    <select id="q-opsi-cicilan" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm">
+                                        <option value="0">Lunas / Tunai</option>
+                                        <option value="3">Cicilan 3 Bulan</option>
+                                        <option value="6">Cicilan 6 Bulan</option>
+                                        <option value="10" selected>Cicilan 10 Bulan</option>
+                                        <option value="12">Cicilan 12 Bulan</option>
+                                    </select>
+                                </div>
                             </div>
                             <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Daftar Member Qurban</button>
                         </form>
@@ -524,9 +557,10 @@
                                 <h3 class="font-extrabold text-amber-950 text-lg">Update Qurban — ${formatBinLabel(memberSession)}</h3>
                                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-200/80 text-amber-950">${q.statusPembayaran || 'Aktif'}</span>
                             </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
                                 <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Hewan</span><b>${q.hewan}</b></div>
-                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Pembayaran Awal</span><b class="font-mono text-emerald-700">${rp(q.dp)}</b></div>
+                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Uang Muka / Akad</span><b class="font-mono text-emerald-700">${rp(q.dp)}</b></div>
+                                <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Opsi Cicilan</span><b>${q.opsiCicilan || 'Cicilan 10 Bulan'}</b></div>
                                 <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Total Terkumpul</span><b class="font-mono">${rp(q.terkumpul)}</b></div>
                                 <div class="bg-white p-3.5 rounded-xl border border-amber-200"><span class="text-xs text-slate-500 block">Sisa Tagihan</span><b class="font-mono text-amber-800">${rp(sisaQurban)}</b></div>
                             </div>
@@ -569,20 +603,18 @@
                         </div>
 
                         <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <span class="text-xs font-bold uppercase text-amber-300">Khusus Admin</span>
-                                    <h3 class="text-lg font-extrabold">Simulasi Cicilan Qurban (Setelah Pembayaran Awal)</h3>
-                                </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase text-amber-300">Khusus Admin</span>
+                                <h3 class="text-lg font-extrabold">Simulasi Cicilan Qurban (Setelah Uang Muka / Akad)</h3>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <input id="sim-target" type="number" value="4200000" oninput="updateAdminSimulasi()" placeholder="Target" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm font-mono" />
-                                <input id="sim-dp" type="number" value="1000000" oninput="updateAdminSimulasi()" placeholder="Pembayaran Awal" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm font-mono" />
+                                <input id="sim-dp" type="number" value="1000000" oninput="updateAdminSimulasi()" placeholder="Uang Muka / Akad" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm font-mono" />
                                 <select id="sim-tenor" onchange="updateAdminSimulasi()" class="px-3 py-2 rounded-lg bg-white text-slate-900 text-sm">
-                                    <option value="3">3 Bulan</option>
-                                    <option value="6">6 Bulan</option>
-                                    <option value="10" selected>10 Bulan</option>
-                                    <option value="12">12 Bulan</option>
+                                    <option value="3">Cicilan 3 Bulan</option>
+                                    <option value="6">Cicilan 6 Bulan</option>
+                                    <option value="10" selected>Cicilan 10 Bulan</option>
+                                    <option value="12">Cicilan 12 Bulan</option>
                                 </select>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -622,14 +654,14 @@
                             <div class="px-6 py-4 border-b border-slate-200 font-bold">Rekap Member & Qurban (${membersData.length})</div>
                             <table class="w-full text-left text-sm">
                                 <thead class="bg-slate-50 text-xs uppercase text-slate-500">
-                                    <tr><th class="py-3 px-6">Identitas</th><th class="py-3 px-6">No Tlp</th><th class="py-3 px-6">DP / Terkumpul</th></tr>
+                                    <tr><th class="py-3 px-6">Identitas</th><th class="py-3 px-6">No Tlp</th><th class="py-3 px-6">DP / Cicilan / Terkumpul</th></tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     ${membersData.map(m => `
                                         <tr>
                                             <td class="py-3 px-6 font-semibold">${formatBinLabel(m)}</td>
                                             <td class="py-3 px-6 font-mono text-xs">${m.wa}</td>
-                                            <td class="py-3 px-6 font-mono text-xs">${m.qurban ? `${rp(m.qurban.dp)} / ${rp(m.qurban.terkumpul)}` : '-'}</td>
+                                            <td class="py-3 px-6 font-mono text-xs">${m.qurban ? `${rp(m.qurban.dp)} • ${m.qurban.opsiCicilan || '-'} • ${rp(m.qurban.terkumpul)}` : '-'}</td>
                                         </tr>
                                     `).join('')}
                                 </tbody>
