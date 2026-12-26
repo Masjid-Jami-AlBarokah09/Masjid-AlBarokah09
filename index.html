@@ -42,6 +42,31 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        @keyframes wiggleSoft {
+            0%   { transform: rotate(0deg) scale(1); }
+            50%  { transform: rotate(-1.2deg) scale(1.02); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .nav-wiggle:hover, .nav-wiggle:active, .nav-dropdown.open > button {
+            animation: wiggleSoft 0.32s ease-out;
+        }
+
+        @keyframes menuSmoothPress {
+            0%   { transform: scale(1); }
+            45%  { transform: scale(0.92); }
+            100% { transform: scale(1); }
+        }
+        .menu-btn-smooth {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.2s ease,
+                        border-color 0.2s ease;
+        }
+        .menu-btn-smooth:hover { transform: scale(1.03); }
+        .menu-btn-smooth:active,
+        .menu-btn-smooth.is-pressed {
+            animation: menuSmoothPress 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         .nav-dropdown { position: relative; }
         .nav-popup {
             display: block; opacity: 0; visibility: hidden;
@@ -78,7 +103,7 @@
 
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-            <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0">
+            <button onclick="goTab('beranda')" class="flex items-center gap-3 text-left shrink-0 nav-wiggle">
                 <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm">
                     <i data-lucide="landmark" class="w-5 h-5"></i>
                 </div>
@@ -89,9 +114,9 @@
             </button>
 
             <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
-                <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link nav-link-active">Beranda</button>
+                <button id="nav-beranda" onclick="goTab('beranda')" class="nav-link nav-link-active nav-wiggle">Beranda</button>
                 <div class="nav-dropdown" data-dd="agenda">
-                    <button id="nav-agenda" type="button" onclick="toggleDesktopDropdown(event, 'agenda')" class="nav-link inline-flex items-center gap-1">
+                    <button id="nav-agenda" type="button" onclick="toggleDesktopDropdown(event, 'agenda')" class="nav-link inline-flex items-center gap-1 nav-wiggle">
                         <span>Program & Agenda</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
                     </button>
                     <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
@@ -103,7 +128,7 @@
                     </div>
                 </div>
                 <div class="nav-dropdown" data-dd="layanan">
-                    <button id="nav-layanan" type="button" onclick="toggleDesktopDropdown(event, 'layanan')" class="nav-link inline-flex items-center gap-1">
+                    <button id="nav-layanan" type="button" onclick="toggleDesktopDropdown(event, 'layanan')" class="nav-link inline-flex items-center gap-1 nav-wiggle">
                         <span>Layanan Umat</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
                     </button>
                     <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
@@ -116,19 +141,24 @@
                         </div>
                     </div>
                 </div>
-                <button id="nav-kas" onclick="goTab('kas')" class="nav-link">Laporan & Donasi</button>
-                <button id="nav-profil" onclick="goTab('profil')" class="nav-link">Tentang Kami</button>
+                <button id="nav-kas" onclick="goTab('kas')" class="nav-link nav-wiggle">Laporan & Donasi</button>
+                <button id="nav-profil" onclick="goTab('profil')" class="nav-link nav-wiggle">Tentang Kami</button>
             </nav>
 
             <div class="flex items-center gap-2">
-                <button id="btn-top-member" onclick="goTab('layanan','akun')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-bold text-xs">
+                <button id="btn-top-member" onclick="goTab('layanan','akun')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-bold text-xs nav-wiggle">
                     <i data-lucide="user-check" class="w-3.5 h-3.5"></i><span>Member</span>
                 </button>
-                <button id="btn-top-admin" onclick="goTab('admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+                <button id="btn-top-admin" onclick="goTab('admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs nav-wiggle">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>Pengurus</span>
                 </button>
-                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg border border-slate-300">
-                    <i data-lucide="menu" class="w-6 h-6"></i>
+                <button
+                    id="btn-mobile-menu"
+                    type="button"
+                    onclick="toggleMobileMenu()"
+                    class="lg:hidden p-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 menu-btn-smooth"
+                    aria-label="Buka menu">
+                    <i id="mobile-menu-icon" data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
         </div>
@@ -175,10 +205,7 @@
         let activeAgendaFilter = 'semua';
         let currentUser  = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
         let adminSession = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || 'null');
-        let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
-        let hijriDateStr = '10 Rajab 1448 H';
-        let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
 
         let membersData = JSON.parse(localStorage.getItem(STORE_MEMBERS_KEY) || 'null') || [
             { nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03', tags: ['qurban', 'tarawih'], qurban: { binBinti: 'bin', namaOrtu: 'H. Abdul Karim', hewan: 'Kambing Super', target: 4200000, dp: 1000000, opsiCicilan: 'Cicilan 10 Bulan', tenor: 10, cicilan: 320000, terkumpul: 1680000, statusPembayaran: 'Uang Muka / Akad Terkonfirmasi' } }
@@ -206,7 +233,29 @@
             el.className = 'px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold border-l-4 border-emerald-500 shadow-lg';
             el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 3200);
         }
-        function tutupMobileMenu() { document.getElementById('mobile-menu').classList.add('hidden'); }
+        function syncMobileMenuIcon(isOpen) {
+            const btn = document.getElementById('btn-mobile-menu');
+            if (!btn) return;
+            btn.innerHTML = `<i id="mobile-menu-icon" data-lucide="${isOpen ? 'x' : 'menu'}" class="w-6 h-6"></i>`;
+            lucide.createIcons();
+        }
+        function toggleMobileMenu() {
+            const btn = document.getElementById('btn-mobile-menu');
+            const menu = document.getElementById('mobile-menu');
+            if (!menu) return;
+            if (btn) {
+                btn.classList.remove('is-pressed');
+                void btn.offsetWidth;
+                btn.classList.add('is-pressed');
+            }
+            const isOpen = !menu.classList.toggle('hidden');
+            syncMobileMenuIcon(isOpen);
+        }
+        function tutupMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.add('hidden');
+            syncMobileMenuIcon(false);
+        }
         function toggleDesktopDropdown(e, name) {
             e.stopPropagation();
             const el = document.querySelector(`.nav-dropdown[data-dd="${name}"]`);
@@ -223,7 +272,7 @@
             if (agendaFilter) activeAgendaFilter = agendaFilter;
             ['beranda', 'agenda', 'layanan', 'kas', 'profil'].forEach(t => {
                 const n = document.getElementById('nav-' + t);
-                if (n) n.className = t === tab ? 'nav-link nav-link-active' : 'nav-link';
+                if (n) n.className = t === tab ? 'nav-link nav-link-active nav-wiggle' : 'nav-link nav-wiggle';
             });
             renderView();
             if (tab === 'layanan' && activeLayanan === 'qurban') updateQurbanFormSimulasi();
@@ -318,9 +367,9 @@
                                 <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">Portal Informasi, Edukasi & Donasi Terpercaya</h1>
                                 <p class="text-slate-300 text-base max-w-2xl">Terhubung dengan Area Member dan Panel Pengurus DKM tanpa mengubah alur beranda utama.</p>
                                 <div class="flex flex-wrap gap-3 pt-2">
-                                    <button onclick="goTab('layanan','qurban')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Daftar Qurban</button>
-                                    <button onclick="goTab('layanan','akun')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20">Area Member</button>
-                                    <button onclick="goTab('admin')" class="px-6 py-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-sm border border-amber-400/30">Area Pengurus</button>
+                                    <button onclick="goTab('layanan','qurban')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Daftar Qurban</button>
+                                    <button onclick="goTab('layanan','akun')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Area Member</button>
+                                    <button onclick="goTab('admin')" class="px-6 py-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-sm border border-amber-400/30 nav-wiggle">Area Pengurus</button>
                                 </div>
                             </div>
                             <div class="lg:col-span-5 ramadhan-hero-card text-white p-6 rounded-2xl text-center space-y-4">
