@@ -79,61 +79,11 @@
             border: 1px solid rgba(255, 255, 255, 0.18);
         }
 
-        /* Strip gabungan Cuaca + Tanggal + Flipbook WIB */
-        .info-strip-unified {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px 16px;
-        }
-        .flip-clock {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            font-variant-numeric: tabular-nums;
-        }
-        .flip-unit {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 28px;
-            height: 28px;
-            padding: 0 6px;
-            border-radius: 6px;
-            background: #0f172a;
-            color: #f8fafc;
-            font-size: 12px;
-            font-weight: 800;
-            line-height: 1;
-            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(15, 23, 42, 0.2);
-            overflow: hidden;
-            perspective: 240px;
-        }
-        .flip-unit::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 50%;
-            height: 1px;
-            background: rgba(255, 255, 255, 0.12);
-            pointer-events: none;
-        }
-        @keyframes flipTick {
-            0%   { transform: rotateX(0deg) scale(1); }
-            45%  { transform: rotateX(-78deg) scale(0.97); }
-            55%  { transform: rotateX(78deg) scale(0.97); }
-            100% { transform: rotateX(0deg) scale(1); }
-        }
-        .flip-unit.is-flipping {
-            animation: flipTick 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .flip-sep {
-            font-weight: 800;
-            color: #059669;
-            font-size: 12px;
+        /* Frame Jadwal Khatib, Kultum & Tarawih di Hero */
+        .ops-frame {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(15, 23, 42, 0.72) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -12px rgba(0, 0, 0, 0.5);
         }
     </style>
 </head>
@@ -292,7 +242,6 @@
     <script>
         const SHEET_ID = '135ZDz6L9AKgm4znvvPPkJxCdtCjy_Qd8EBhEcAVv7D0';
         const SHEET_GID = '0';
-        const WA_ADMIN_MASJID = '6288218271505';
         const MEMBER_API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
         const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
 
@@ -312,10 +261,21 @@
         let activeLayanan = 'qurban';
         let isArtikelFullscreen = false;
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
-        let jadwalSholat = { Imsak: '03:59', Fajr: '04:09', Dhuhr: '11:50', Asr: '15:17', Maghrib: '18:06', Isha: '19:22' };
-        let hijriDateStr = '17 Rajab 1448 H';
-        let weatherCigendingStr = '🌧️ Hujan • Cigending, Bandung (23.3°C)';
-        let dateTodayStr = 'Selasa, 29 Desember 2026';
+        let jadwalIbadahList = [
+            { label: 'Sahur', time: '03:50' },
+            { label: 'Imsak', time: '04:00' },
+            { label: 'Subuh', time: '04:10' },
+            { label: 'Terbit', time: '05:36' },
+            { label: 'Syuruq', time: '05:40' },
+            { label: 'Dhuha', time: '06:15' },
+            { label: 'Dzuhur', time: '11:51' },
+            { label: 'Ashar', time: '15:18' },
+            { label: 'Tenggelam', time: '18:07' },
+            { label: 'Maghrib', time: '18:07' },
+            { label: 'Isya', time: '19:24' }
+        ];
+        let hijriDateStr = '20 Rajab 1448 H';
+        let weatherCigendingStr = '🌤️ Cigending: 23.3°C';
 
         let roleSession = JSON.parse(localStorage.getItem(ROLE_SESSION_KEY) || 'null');
         let currentUser = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
@@ -327,7 +287,7 @@
 
         let membersData = JSON.parse(localStorage.getItem(STORE_MEMBERS_KEY) || 'null') || [
             { nama: 'H. Suwandi', wa: '088218271505', rt: 'RT 03', tags: ['pengurus', 'pengajian', 'tarawih'], qurban: null },
-            { nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03', tags: ['qurban', 'tarawih'], qurban: { binBinti: 'bin', namaOrtu: 'H. Abdul Karim', hewan: 'Kambing Super', target: 4200000, dp: 1000000, opsiCicilan: 'Cicilan 10 Bulan', tenor: 10, cicilan: 320000, terkumpul: 1680000, statusPembayaran: 'Akad Awal / DP Tercatat' } }
+            { nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03', tags: ['qurban', 'tarawih'], qurban: { binBinti: 'bin', namaOrtu: 'H. Abdul Karim', hewan: 'Kambing Super', target: 4200000, dp: 1000000, opsiCicilan: 'Cicilan 10 Bulan', tenor: 10, cicilan: 320000, terkumpul: 1680000 } }
         ];
 
         let artikelData = [
@@ -342,12 +302,16 @@
             slate:   { body: 'bg-theme-slate',   header: 'bg-slate-700' }
         };
 
-        const prevFlipState = { hh: '', mm: '', ss: '' };
-
         function rp(n) { const num = Number(n || 0); return (num < 0 ? '-Rp. ' : 'Rp. ') + Math.abs(num).toLocaleString('id-ID'); }
         function normWA(s) { let d = String(s || '').replace(/[^0-9]/g, ''); if (d.startsWith('62')) d = '0' + d.slice(2); return d; }
         function formatQurbanIdentitas(nama, binBinti, namaAyah) {
             return `( ${String(nama || "Jama'ah").trim() || "Jama'ah"} ) - ( ${String(binBinti || 'bin').trim() || 'bin'} ) - ( ${String(namaAyah || '-').trim() || '-'} )`;
+        }
+        function addMinutesToTime(hhmm, deltaMin) {
+            const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+            if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
+            const total = (h * 60 + m + deltaMin + 1440) % 1440;
+            return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
         }
         function saveCaches() {
             localStorage.setItem(STORE_MEMBERS_KEY, JSON.stringify(membersData));
@@ -508,7 +472,7 @@
                 tarawih: document.getElementById('op-tarawih').value.trim()
             };
             saveCaches();
-            toast('Jadwal Khutbah, Kultum & Tarawih tersimpan.');
+            toast('Jadwal Khatib, Kultum & Tarawih tersimpan.');
             renderView();
         }
 
@@ -567,24 +531,20 @@
             const main = document.getElementById('app-main');
             if (!main) return;
 
-            prevFlipState.hh = '';
-            prevFlipState.mm = '';
-            prevFlipState.ss = '';
-
             if (activeTab === 'beranda') {
                 main.innerHTML = `
                     <section class="bg-slate-900 text-white border-b border-slate-800">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                             <div class="lg:col-span-7 space-y-4">
-                                <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30">Masjid Jami' Al-Barokah 09 • Cigending, Bandung</span>
-                                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">Portal Informasi, Edukasi & Donasi</h1>
-                                <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-xs sm:text-sm space-y-1 text-slate-200">
+                                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">Portal Informasi, Edukasi &amp; Donasi</h1>
+                                <div class="ops-frame rounded-xl p-4 text-xs sm:text-sm space-y-1.5 text-slate-100">
+                                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 mb-1">Jadwal Khatib, Kultum &amp; Tarawih</div>
                                     <div><b class="text-emerald-300">Khutbah:</b> ${opsJadwal.khutbah}</div>
                                     <div><b class="text-amber-300">Kultum:</b> ${opsJadwal.kultum}</div>
                                     <div><b class="text-teal-300">Tarawih:</b> ${opsJadwal.tarawih}</div>
                                 </div>
                                 <div class="flex flex-wrap gap-3 pt-1">
-                                    <button type="button" onclick="goTab('layanan','qurban')" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Layanan Umat (Qurban)</button>
+                                    <button type="button" onclick="goTab('layanan','qurban')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">Layanan Umat (Qurban)</button>
                                     <button type="button" onclick="goTab('pengurus')" class="px-5 py-2.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/30 font-bold text-sm">Ruang Pengurus</button>
                                     <button type="button" onclick="goTab('admin')" class="px-5 py-2.5 rounded-lg bg-white/10 text-white border border-white/20 font-bold text-sm">Ruang Admin</button>
                                 </div>
@@ -601,41 +561,23 @@
                         </div>
                     </section>
 
-                    <!-- STRIP GABUNGAN: CUACA + TANGGAL MASEHI & HIJRIAH + JAM FLIPBOOK WIB -->
-                    <section class="bg-white/90 backdrop-blur-sm border-b border-slate-200/80">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-                            <div class="info-strip-unified text-xs sm:text-sm">
-                                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90">
-                                    <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
-                                    <span class="text-slate-300">|</span>
-                                    <span class="font-medium text-slate-700">
-                                        <span id="date-today-label">${dateTodayStr}</span>
-                                        <span class="text-slate-300 mx-1">•</span>
-                                        <b id="hijri-bottom-badge" class="text-emerald-700 font-bold">${hijriDateStr}</b>
-                                    </span>
-                                    <span class="text-slate-300">|</span>
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">WIB</span>
-                                        <div class="flip-clock" aria-label="Jam real-time WIB">
-                                            <span id="flip-hh" class="flip-unit">--</span>
-                                            <span class="flip-sep">:</span>
-                                            <span id="flip-mm" class="flip-unit">--</span>
-                                            <span class="flip-sep">:</span>
-                                            <span id="flip-ss" class="flip-unit">--</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-                                    <span>🌙 Ramadhan 1448 H:</span>
-                                    <span id="ramadhan-countdown">-- Hr -- Jm -- Mnt -- Dtk</span>
-                                </span>
-                            </div>
+                    <!-- STRIP BAWAH SEPERTI AWAL -->
+                    <section class="bg-white/80 border-b border-slate-200/80">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between gap-2 text-xs sm:text-sm">
+                            <span>${weatherCigendingStr} • WIB: <b id="live-clock">00:00:00</b></span>
+                            <span id="hijri-bottom-badge" class="font-bold text-emerald-700">${hijriDateStr}</span>
                         </div>
                     </section>
 
+                    <!-- JADWAL WAKTU IBADAH LENGKAP -->
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
-                            ${Object.entries(jadwalSholat).map(([k, v]) => `<div class="p-4 rounded-xl bg-white border border-slate-200 text-center"><span class="text-xs font-bold text-slate-500 block">${k}</span><b class="text-xl font-extrabold">${v}</b></div>`).join('')}
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                            ${jadwalIbadahList.map(item => `
+                                <div class="p-4 rounded-xl bg-white border border-slate-200 text-center shadow-2xs">
+                                    <span class="text-xs font-bold text-slate-500 block">${item.label}</span>
+                                    <b class="text-xl font-extrabold text-slate-900">${item.time}</b>
+                                </div>
+                            `).join('')}
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                             ${artikelData.map(a => `<article class="bg-white rounded-xl border border-slate-200 overflow-hidden"><img src="${a.gambar}" alt="${a.judul}" class="h-44 w-full object-cover" /><div class="p-5 space-y-2"><span class="text-xs font-bold text-emerald-700">${a.kat}</span><h3 class="font-bold text-lg cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3><p class="text-xs text-slate-600">${a.ringkasan}</p></div></article>`).join('')}
@@ -664,7 +606,7 @@
                                     <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Publikasikan Artikel</button>
                                 </form>
                                 <form onsubmit="simpanOperasionalJadwal(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                                    <h3 class="font-extrabold text-lg">Operasional (Khutbah, Kultum & Tarawih)</h3>
+                                    <h3 class="font-extrabold text-lg">Operasional (Khatib, Kultum &amp; Tarawih)</h3>
                                     <input id="op-khutbah" type="text" value="${opsJadwal.khutbah}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                                     <input id="op-kultum" type="text" value="${opsJadwal.kultum}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                                     <input id="op-tarawih" type="text" value="${opsJadwal.tarawih}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
@@ -672,7 +614,7 @@
                                 </form>
                             </div>
                             <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-3">
-                                <h3 class="font-extrabold text-lg">Update Qurban & Simulasi Operator</h3>
+                                <h3 class="font-extrabold text-lg">Update Qurban &amp; Simulasi Operator</h3>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <input id="sim-target" type="number" value="4200000" oninput="updateAdminSimulasi()" class="px-3 py-2 rounded-lg text-slate-900 text-sm" />
                                     <input id="sim-dp" type="number" value="1000000" oninput="updateAdminSimulasi()" class="px-3 py-2 rounded-lg text-slate-900 text-sm" />
@@ -721,7 +663,7 @@
                                         <option value="0">Lunas / Tunai</option><option value="3">Cicilan 3 Bulan</option><option value="6">Cicilan 6 Bulan</option><option value="10" selected>Cicilan 10 Bulan</option>
                                     </select>
                                 </div>
-                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 text-white font-bold text-sm">Simpan & Daftar Qurban</button>
+                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 text-white font-bold text-sm">Simpan &amp; Daftar Qurban</button>
                             </form>
                             <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-2 text-sm">
                                 <div id="qsim-identitas" class="font-extrabold text-base">( Jama'ah ) - ( bin ) - ( - )</div>
@@ -750,54 +692,21 @@
                 main.innerHTML = `<div class="max-w-4xl mx-auto px-4 py-10"><div class="bg-white p-6 rounded-2xl border border-slate-200"><h2 class="text-2xl font-extrabold">Masjid Jami' Al-Barokah 09</h2><p class="text-sm text-slate-600 mt-2">Ketua DKM: H. Suwandi • RT 03 RW 09 Cigending, Bandung.</p></div></div>`;
             }
             lucide.createIcons();
-            updateLiveClock();
         }
 
-        function updateFlipUnit(id, key, nextVal) {
-            const el = document.getElementById(id);
-            if (!el) return;
-            if (prevFlipState[key] !== nextVal) {
-                el.textContent = nextVal;
-                el.classList.remove('is-flipping');
-                void el.offsetWidth;
-                el.classList.add('is-flipping');
-                prevFlipState[key] = nextVal;
-            }
-        }
-
-        function updateLiveClock() {
+        setInterval(() => {
             const now = new Date();
-            const p = n => String(Math.max(0, n)).padStart(2, '0');
-            const hh = p(now.getHours());
-            const mm = p(now.getMinutes());
-            const ss = p(now.getSeconds());
-
-            updateFlipUnit('flip-hh', 'hh', hh);
-            updateFlipUnit('flip-mm', 'mm', mm);
-            updateFlipUnit('flip-ss', 'ss', ss);
-
-            dateTodayStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            const lbl = document.getElementById('date-today-label');
-            if (lbl) lbl.textContent = dateTodayStr;
-
+            const clk = document.getElementById('live-clock');
+            if (clk) clk.textContent = now.toTimeString().slice(0, 8);
             const diff = Math.max(0, RAMADHAN_TARGET_MS - now.getTime());
-            const days = Math.floor(diff / 86400000);
-            const hours = Math.floor((diff / 3600000) % 24);
-            const minutes = Math.floor((diff / 60000) % 60);
-            const seconds = Math.floor((diff / 1000) % 60);
-
-            const cd = document.getElementById('ramadhan-countdown');
-            if (cd) cd.textContent = diff <= 0 ? 'Marhaban Ya Ramadhan 1448 H!' : `${days} Hr ${p(hours)} Jm ${p(minutes)} Mnt ${p(seconds)} Dtk`;
-
+            const p = n => String(n).padStart(2, '0');
             if (document.getElementById('rc-hero-days')) {
-                document.getElementById('rc-hero-days').textContent = p(days);
-                document.getElementById('rc-hero-hours').textContent = p(hours);
-                document.getElementById('rc-hero-minutes').textContent = p(minutes);
-                document.getElementById('rc-hero-seconds').textContent = p(seconds);
+                document.getElementById('rc-hero-days').textContent = p(Math.floor(diff / 86400000));
+                document.getElementById('rc-hero-hours').textContent = p(Math.floor((diff / 3600000) % 24));
+                document.getElementById('rc-hero-minutes').textContent = p(Math.floor((diff / 60000) % 60));
+                document.getElementById('rc-hero-seconds').textContent = p(Math.floor((diff / 1000) % 60));
             }
-        }
-
-        setInterval(updateLiveClock, 1000);
+        }, 1000);
 
         async function loadKasSheets() {
             try {
@@ -821,11 +730,37 @@
         async function loadPrayerWeather() {
             try {
                 const pRes = await (await fetch('https://api.aladhan.com/v1/timingsByCity?city=Bandung&country=Indonesia&method=20')).json();
-                jadwalSholat = pRes.data.timings;
+                const t = pRes.data.timings;
+                const imsak = (t.Imsak || '04:00').slice(0, 5);
+                const subuh = (t.Fajr || '04:10').slice(0, 5);
+                const terbit = (t.Sunrise || '05:36').slice(0, 5);
+                const syuruq = addMinutesToTime(terbit, 4);
+                const dhuha = addMinutesToTime(terbit, 39);
+                const dzuhur = (t.Dhuhr || '11:51').slice(0, 5);
+                const ashar = (t.Asr || '15:18').slice(0, 5);
+                const tenggelam = (t.Sunset || '18:07').slice(0, 5);
+                const maghrib = (t.Maghrib || tenggelam).slice(0, 5);
+                const isya = (t.Isha || '19:24').slice(0, 5);
+                const sahur = addMinutesToTime(imsak, -10);
+
+                jadwalIbadahList = [
+                    { label: 'Sahur', time: sahur },
+                    { label: 'Imsak', time: imsak },
+                    { label: 'Subuh', time: subuh },
+                    { label: 'Terbit', time: terbit },
+                    { label: 'Syuruq', time: syuruq },
+                    { label: 'Dhuha', time: dhuha },
+                    { label: 'Dzuhur', time: dzuhur },
+                    { label: 'Ashar', time: ashar },
+                    { label: 'Tenggelam', time: tenggelam },
+                    { label: 'Maghrib', time: maghrib },
+                    { label: 'Isya', time: isya }
+                ];
+
                 const h = pRes.data.date.hijri;
                 if (h) hijriDateStr = `${h.day} ${h.month.en} ${h.year} H`;
                 const wRes = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')).json();
-                weatherCigendingStr = `🌧️ Cigending, Bandung (${wRes.current_weather.temperature}°C)`;
+                weatherCigendingStr = `🌤️ Cigending: ${wRes.current_weather.temperature}°C`;
                 if (activeTab === 'beranda') renderView();
             } catch (_) {}
         }
