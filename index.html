@@ -66,6 +66,10 @@
         .nav-popup-item { transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease; }
         .nav-popup-item:hover { transform: translateX(5px); background-color: #ECFDF5; color: #047857; }
 
+        .mobile-sub { max-height: 0; overflow: hidden; transition: max-height 0.35s ease-out, opacity 0.3s ease; opacity: 0; }
+        .mobile-sub.open { max-height: 600px; opacity: 1; }
+
+        .reveal { opacity: 1; transform: translateY(0); transition: opacity 0.65s ease-out, transform 0.65s ease-out; }
         .agenda-scroll { scroll-snap-type: x mandatory; scroll-behavior: smooth; }
         .agenda-card { scroll-snap-align: start; }
 
@@ -80,11 +84,6 @@
             background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.18);
-        }
-        .ops-frame {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.78) 100%);
-            border: 1px solid rgba(16, 185, 129, 0.38);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -12px rgba(0, 0, 0, 0.5);
         }
     </style>
 </head>
@@ -202,7 +201,6 @@
                 <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Navigasi Cepat</h4>
                 <ul class="space-y-2.5 text-sm text-slate-400">
                     <li><button type="button" onclick="goTab('beranda')" class="hover:text-emerald-400">Beranda</button></li>
-                    <li><button type="button" onclick="goTab('agenda', null, 'semua')" class="hover:text-emerald-400">Info Kegiatan & Agenda</button></li>
                     <li><button type="button" onclick="goTab('layanan','qurban')" class="hover:text-emerald-400">Layanan Umat (Qurban)</button></li>
                     <li><button type="button" onclick="goTab('pengurus')" class="hover:text-emerald-400">Ruang Pengurus (Keuangan)</button></li>
                     <li><button type="button" onclick="goTab('admin')" class="hover:text-emerald-400">Ruang Admin (Operator)</button></li>
@@ -246,8 +244,10 @@
         const SHEET_GID = '0';
         const WA_PANITIA_QURBAN = '6285861773945';
         const WA_ADMIN_MASJID = '6288218271505';
+        const ARTIKEL_CMS_API_URL = 'https://script.google.com/macros/s/AKfycbwKpe6e7JTtc_8ghftQub4yErbz4wBsChx-QSNEIBWoEEidfD4r-EFn33xVGiTUVy2u/exec';
         const MEMBER_API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
         const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
+        const RAMADHAN_PROGRESS_START_MS = RAMADHAN_TARGET_MS - 100 * 24 * 60 * 60 * 1000;
 
         const ROLE_SESSION_KEY = 'albarokah_role_session_v1';
         const USER_STORAGE_KEY  = 'albarokah_member_session_v3';
@@ -266,25 +266,10 @@
         let activeTab = 'beranda';
         let activeLayanan = 'qurban';
         let activeAgendaFilter = 'semua';
-        let artikelSearch = '';
-        let artikelKatFilter = 'Semua';
         let isArtikelFullscreen = false;
-
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
-        let jadwalIbadahList = [
-            { label: 'Sahur', time: '03:55' },
-            { label: 'Imsak', time: '04:05' },
-            { label: 'Subuh', time: '04:15' },
-            { label: 'Terbit', time: '05:36' },
-            { label: 'Syuruq', time: '05:40' },
-            { label: 'Dhuha', time: '06:15' },
-            { label: 'Dzuhur', time: '11:48' },
-            { label: 'Ashar', time: '15:12' },
-            { label: 'Tenggelam', time: '17:58' },
-            { label: 'Maghrib', time: '17:58' },
-            { label: 'Isya', time: '19:12' }
-        ];
-        let hijriDateStr = '20 Rajab 1448 H';
+        let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
+        let hijriDateStr = '10 Rajab 1448 H';
         let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
 
         let roleSession = JSON.parse(localStorage.getItem(ROLE_SESSION_KEY) || 'null');
@@ -305,21 +290,17 @@
             { id: 2, tanggal: 'Ramadhan 1448 H', jenis: 'tarawih', judul: 'Kultum & Imam Tarawih', pemateri: 'Imam: Ust. Firdaus • Bilal: Remaja Masjid', target: 'all', isi: 'Kultum singkat dilanjutkan Tarawih berjamaah.' }
         ];
 
-        // Info Qurban tetap berbentuk artikel (sesuai struktur asli Kang)
         let artikelData = [
             { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu untuk warga RW 09.', gambar: FALLBACK_ARTIKEL_IMGS[0], isi: ['Mari ramaikan sholat berjamaah lima waktu, kajian rutin, dan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
-            { id: 2, tema: 'amber', kat: 'Info Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Info Tabungan Qurban: Paket Kambing & Sapi 1/7 Bagian', ringkasan: 'Kambing Standar (Rp. 3.500.000), Kambing Super (Rp. 4.200.000), Sapi 1/7 Bagian (Rp. 4.000.000) dengan akad bin/binti & cicilan.', gambar: FALLBACK_ARTIKEL_IMGS[2], isi: [
-                'Program Tabungan Qurban Masjid Jami\' Al-Barokah 09 membuka pendaftaran dengan akad identitas lengkap: ( Nama ) - ( bin/binti ) - ( Nama Ayah ).',
-                'Pilihan paket: Kambing Standar (Rp. 3.500.000), Kambing Super (Rp. 4.200.000), dan Sapi 1/7 Bagian (Rp. 4.000.000). Tersedia opsi tunai atau cicilan 3, 6, dan 10 bulan.'
-            ] },
-            { id: 3, tema: 'teal', kat: 'Keuangan & Zakat', tgl: 'Desember 2026', penulis: 'Bendahara DKM', judul: 'Transparansi Kas & Program Beras Barokah', ringkasan: 'Rekapitulasi pemasukan, penyaluran, dan laporan mutasi kas yang dapat dipantau jamaah.', gambar: FALLBACK_ARTIKEL_IMGS[3], isi: ['Setiap pemasukan infaq, zakat, dan tabungan qurban dicatat secara berkala oleh pengurus dan operator.'] }
+            { id: 2, tema: 'amber', kat: 'Info Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Info Tabungan Qurban: Akad Awal & Cicilan Jamaah', ringkasan: 'Pilihan hewan Kambing Standar, Kambing Super, dan Sapi 1/7 Bagian dengan format akad bin/binti.', gambar: FALLBACK_ARTIKEL_IMGS[2], isi: [
+                'Program Tabungan Qurban Masjid Jami\' Al-Barokah 09 membuka pendaftaran dengan format identitas akad: ( Nama ) - ( bin/binti ) - ( Nama Ayah ).',
+                'Tersedia opsi tunai maupun cicilan 3, 6, dan 10 bulan. Silakan buka menu Layanan Umat (Qurban) untuk simulasi & pendaftaran.'
+            ] }
         ];
 
         let agendaData = [
             { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Setiap Rabu • 13.00 WIB', judul: "Kajian Tahsin Al-Qur'an", pemateri: 'Siti Parlina, S.Pd', ket: 'Tajwid & makharijul huruf.', foto: FALLBACK_ARTIKEL_IMGS[1] },
-            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: "Setiap Jum'at • 11.55 WIB", judul: "Sholat Jum'at & Khutbah", pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', ket: 'Kajian tematik mingguan untuk jamaah RW 09.', foto: FALLBACK_ARTIKEL_IMGS[0] },
-            { tipe: 'phbi', kategori: 'PHBI', hari: '10 Dzulhijjah', judul: 'Idul Adha & Qurban', pemateri: 'Panitia Qurban RW 09', ket: 'Tabungan & distribusi qurban.', foto: FALLBACK_ARTIKEL_IMGS[2] },
-            { tipe: 'phbi', kategori: 'PHBI', hari: 'Ramadhan 1448 H', judul: 'Tarawih & Tadarus', pemateri: 'Seksi Dakwah DKM', ket: 'Rangkaian ibadah malam & santunan warga.', foto: FALLBACK_ARTIKEL_IMGS[3] }
+            { tipe: 'phbi', kategori: 'PHBI', hari: '10 Dzulhijjah', judul: 'Idul Adha & Qurban', pemateri: 'Panitia Qurban RW 09', ket: 'Tabungan & distribusi qurban.', foto: FALLBACK_ARTIKEL_IMGS[2] }
         ];
 
         const bgThemeMap = {
@@ -335,12 +316,6 @@
         function formatQurbanIdentitas(nama, binBinti, namaAyah) {
             return `( ${String(nama || "Jama'ah").trim() || "Jama'ah"} ) - ( ${String(binBinti || 'bin').trim() || 'bin'} ) - ( ${String(namaAyah || '-').trim() || '-'} )`;
         }
-        function addMinutesToTime(hhmm, deltaMin) {
-            const [h, m] = String(hhmm || '00:00').split(':').map(Number);
-            if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
-            const total = (h * 60 + m + deltaMin + 1440) % 1440;
-            return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-        }
         function saveCaches() {
             localStorage.setItem(STORE_MEMBERS_KEY, JSON.stringify(membersData));
             localStorage.setItem(STORE_INFO_KEY, JSON.stringify(specialInfos));
@@ -352,6 +327,9 @@
             const el = document.createElement('div');
             el.className = 'px-4 py-3 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border-l-4 border-emerald-500';
             el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 3200);
+        }
+        function copyText(text, label) {
+            navigator.clipboard?.writeText(text).then(() => toast(`${label} disalin!`)).catch(() => toast(label));
         }
         function setBodyTheme(themeName) {
             Object.values(bgThemeMap).forEach(t => document.body.classList.remove(t.body));
@@ -469,11 +447,7 @@
             localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
             renderView();
         }
-        function logoutAreaJamaah() {
-            currentUser = null;
-            localStorage.removeItem(USER_STORAGE_KEY);
-            renderView();
-        }
+        function logoutAreaJamaah() { currentUser = null; localStorage.removeItem(USER_STORAGE_KEY); renderView(); }
 
         function tambahMutasiKeuangan(e) {
             e.preventDefault();
@@ -511,7 +485,7 @@
                 tarawih: document.getElementById('op-tarawih').value.trim()
             };
             saveCaches();
-            toast('Jadwal Khatib, Kultum & Tarawih tersimpan.');
+            toast('Jadwal Khutbah, Kultum & Tarawih tersimpan.');
             renderView();
         }
 
@@ -547,80 +521,6 @@
             document.getElementById('ma-box').classList.toggle('h-screen', isArtikelFullscreen);
         }
 
-        function renderAgendaCards(list) {
-            return list.map(ag => `
-                <div class="agenda-card shrink-0 w-72 sm:w-80 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
-                    <img src="${ag.foto || FALLBACK_ARTIKEL_IMGS[1]}" alt="${ag.judul}" class="h-36 w-full object-cover" />
-                    <div class="p-4 flex-grow flex flex-col justify-between space-y-2">
-                        <div>
-                            <span class="text-[11px] font-bold uppercase text-emerald-700">${ag.kategori}</span>
-                            <h4 class="font-bold text-slate-900 text-base mt-0.5">${ag.judul}</h4>
-                            <p class="text-xs text-slate-500 mt-1">${ag.hari} • ${ag.pemateri}</p>
-                            <p class="text-xs text-slate-600 mt-1.5">${ag.ket}</p>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderArtikelSection() {
-            const cats = ['Semua', ...new Set(artikelData.map(a => a.kat))];
-            const q = artikelSearch.trim().toLowerCase();
-            const filtered = artikelData.filter(a => {
-                const matchCat = artikelKatFilter === 'Semua' || a.kat === artikelKatFilter;
-                const matchQ = !q || a.judul.toLowerCase().includes(q) || a.ringkasan.toLowerCase().includes(q);
-                return matchCat && matchQ;
-            });
-            const featured = filtered[0] || artikelData[0];
-            const rest = filtered.slice(1);
-
-            return `
-                <section class="space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                        <div>
-                            <h2 class="text-2xl font-extrabold text-slate-900">Artikel &amp; Edukasi</h2>
-                            <p class="text-sm text-slate-500">Catatan dakwah, fiqih ibadah, info Qurban, dan informasi DKM.</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <input type="search" value="${artikelSearch}" oninput="artikelSearch=this.value; renderView();" placeholder="Cari artikel..." class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm w-48" />
-                            <select onchange="artikelKatFilter=this.value; renderView();" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
-                                ${cats.map(c => `<option value="${c}" ${c === artikelKatFilter ? 'selected' : ''}>${c}</option>`).join('')}
-                            </select>
-                        </div>
-                    </div>
-
-                    ${featured ? `
-                        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-2xs">
-                            <img src="${featured.gambar}" alt="${featured.judul}" class="lg:col-span-6 h-60 lg:h-full w-full object-cover" />
-                            <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-center space-y-3">
-                                <span class="text-xs font-bold uppercase text-emerald-700">${featured.kat} • ${featured.tgl}</span>
-                                <h3 class="text-2xl font-extrabold text-slate-900 cursor-pointer hover:text-emerald-700" onclick="bukaModalArtikel(${featured.id})">${featured.judul}</h3>
-                                <p class="text-sm text-slate-600 leading-relaxed">${featured.ringkasan}</p>
-                                <div class="pt-2">
-                                    <button type="button" onclick="bukaModalArtikel(${featured.id})" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Baca Selengkapnya</button>
-                                </div>
-                            </div>
-                        </div>
-                    ` : ''}
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        ${(rest.length ? rest : filtered).map(a => `
-                            <article class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
-                                <img src="${a.gambar}" alt="${a.judul}" class="h-44 w-full object-cover" />
-                                <div class="p-5 space-y-2 flex-grow flex flex-col justify-between">
-                                    <div>
-                                        <span class="text-xs font-bold text-emerald-700">${a.kat}</span>
-                                        <h3 class="font-bold text-lg text-slate-900 mt-1 cursor-pointer hover:text-emerald-700" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3>
-                                        <p class="text-xs text-slate-600 mt-1.5">${a.ringkasan}</p>
-                                    </div>
-                                    <button type="button" onclick="bukaModalArtikel(${a.id})" class="text-left text-xs font-bold text-emerald-700 hover:underline pt-2">Baca Artikel →</button>
-                                </div>
-                            </article>
-                        `).join('')}
-                    </div>
-                </section>`;
-        }
-
         function renderKeuanganPanel(roleLabel) {
             return `
                 <div class="space-y-6">
@@ -631,7 +531,7 @@
                     </div>
                     <form onsubmit="tambahMutasiKeuangan(event)" class="bg-white p-6 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
                         <div class="sm:col-span-4 font-extrabold text-slate-900">Update Keuangan (${roleLabel})</div>
-                        <input id="k-tgl" type="text" placeholder="Tanggal (mis. 29/12/2026)" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                        <input id="k-tgl" type="text" placeholder="Tanggal (mis. 26/12/2026)" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                         <input id="k-masuk" type="number" min="0" value="0" placeholder="Pemasukan" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                         <input id="k-keluar" type="number" min="0" value="0" placeholder="Pengeluaran" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                         <input id="k-ket" type="text" required placeholder="Keterangan / Donatur" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
@@ -645,20 +545,19 @@
             if (!main) return;
 
             if (activeTab === 'beranda') {
-                const agendaFiltered = activeAgendaFilter === 'semua' ? agendaData : agendaData.filter(a => a.tipe === activeAgendaFilter);
                 main.innerHTML = `
                     <section class="bg-slate-900 text-white border-b border-slate-800">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                             <div class="lg:col-span-7 space-y-4">
-                                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">Portal Informasi, Edukasi &amp; Donasi</h1>
-                                <div class="ops-frame rounded-xl p-4 text-xs sm:text-sm space-y-1.5 text-slate-100">
-                                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 mb-1">Jadwal Khatib, Kultum &amp; Tarawih</div>
+                                <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30">Masjid Jami' Al-Barokah 09 • Cigending, Bandung</span>
+                                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">Portal Informasi, Edukasi & Donasi</h1>
+                                <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-xs sm:text-sm space-y-1 text-slate-200">
                                     <div><b class="text-emerald-300">Khutbah:</b> ${opsJadwal.khutbah}</div>
                                     <div><b class="text-amber-300">Kultum:</b> ${opsJadwal.kultum}</div>
                                     <div><b class="text-teal-300">Tarawih:</b> ${opsJadwal.tarawih}</div>
                                 </div>
                                 <div class="flex flex-wrap gap-3 pt-1">
-                                    <button type="button" onclick="goTab('layanan','qurban')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">Layanan Umat (Qurban)</button>
+                                    <button type="button" onclick="goTab('layanan','qurban')" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Layanan Umat (Qurban)</button>
                                     <button type="button" onclick="goTab('pengurus')" class="px-5 py-2.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-400/30 font-bold text-sm">Ruang Pengurus</button>
                                     <button type="button" onclick="goTab('admin')" class="px-5 py-2.5 rounded-lg bg-white/10 text-white border border-white/20 font-bold text-sm">Ruang Admin</button>
                                 </div>
@@ -674,48 +573,20 @@
                             </div>
                         </div>
                     </section>
-
                     <section class="bg-white/80 border-b border-slate-200/80">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between gap-2 text-xs sm:text-sm">
                             <span>${weatherCigendingStr} • WIB: <b id="live-clock">00:00:00</b></span>
                             <span id="hijri-bottom-badge" class="font-bold text-emerald-700">${hijriDateStr}</span>
                         </div>
                     </section>
-
-                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                            ${jadwalIbadahList.map(item => `
-                                <div class="p-4 rounded-xl bg-white border border-slate-200 text-center shadow-2xs">
-                                    <span class="text-xs font-bold text-slate-500 block">${item.label}</span>
-                                    <b class="text-xl font-extrabold text-slate-900">${item.time}</b>
-                                </div>
-                            `).join('')}
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                            ${Object.entries(jadwalSholat).map(([k, v]) => `<div class="p-4 rounded-xl bg-white border border-slate-200 text-center"><span class="text-xs font-bold text-slate-500 block">${k}</span><b class="text-xl font-extrabold">${v}</b></div>`).join('')}
                         </div>
-
-                        <div class="space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h2 class="text-2xl font-extrabold text-slate-900">Info Kegiatan &amp; Agenda</h2>
-                                    <p class="text-sm text-slate-500">Rutinan mingguan dan PHBI Masjid Jami' Al-Barokah 09.</p>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    ${['semua', 'rutinan', 'phbi'].map(f => `
-                                        <button type="button" onclick="activeAgendaFilter='${f}'; renderView();" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${activeAgendaFilter === f ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">${f === 'semua' ? 'Semua' : f === 'rutinan' ? 'Rutinan' : 'PHBI'}</button>
-                                    `).join('')}
-                                    <button type="button" onclick="slideAgenda(-1)" class="p-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50" aria-label="Geser kiri"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                                    <button type="button" onclick="slideAgenda(1)" class="p-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50" aria-label="Geser kanan"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-                                </div>
-                            </div>
-                            <div id="agenda-slider" class="agenda-scroll flex gap-4 overflow-x-auto no-scrollbar pb-2">
-                                ${renderAgendaCards(agendaFiltered)}
-                            </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            ${artikelData.map(a => `<article class="bg-white rounded-xl border border-slate-200 overflow-hidden"><img src="${a.gambar}" alt="${a.judul}" class="h-44 w-full object-cover" /><div class="p-5 space-y-2"><span class="text-xs font-bold text-emerald-700">${a.kat}</span><h3 class="font-bold text-lg cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3><p class="text-xs text-slate-600">${a.ringkasan}</p></div></article>`).join('')}
                         </div>
-
-                        ${renderArtikelSection()}
                     </section>`;
-            } else if (activeTab === 'agenda') {
-                const list = activeAgendaFilter === 'semua' ? agendaData : agendaData.filter(a => a.tipe === activeAgendaFilter);
-                main.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-10 space-y-6"><h2 class="text-2xl font-extrabold">Program &amp; Agenda</h2><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${renderAgendaCards(list)}</div></div>`;
             } else if (activeTab === 'pengurus') {
                 if (!roleSession || (roleSession.role !== 'pengurus' && roleSession.role !== 'admin')) {
                     main.innerHTML = `<div class="max-w-md mx-auto px-4 py-16"><form onsubmit="loginStaf('pengurus', event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-4"><span class="text-xs font-bold uppercase text-amber-700">Ruang 2 • Pengurus</span><h2 class="text-2xl font-extrabold">Update Keuangan DKM</h2><input id="pengurus-pin" type="password" required placeholder="Kode Pengurus (KASDKM09)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" /><button type="submit" class="w-full py-3 rounded-lg bg-amber-600 text-white font-bold text-sm">Masuk Ruang Pengurus</button></form></div>`;
@@ -739,7 +610,7 @@
                                     <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-sm">Publikasikan Artikel</button>
                                 </form>
                                 <form onsubmit="simpanOperasionalJadwal(event)" class="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                                    <h3 class="font-extrabold text-lg">Operasional (Khatib, Kultum &amp; Tarawih)</h3>
+                                    <h3 class="font-extrabold text-lg">Operasional (Khutbah, Kultum & Tarawih)</h3>
                                     <input id="op-khutbah" type="text" value="${opsJadwal.khutbah}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                                     <input id="op-kultum" type="text" value="${opsJadwal.kultum}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                                     <input id="op-tarawih" type="text" value="${opsJadwal.tarawih}" class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
@@ -747,7 +618,7 @@
                                 </form>
                             </div>
                             <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-3">
-                                <h3 class="font-extrabold text-lg">Update Qurban &amp; Simulasi Operator</h3>
+                                <h3 class="font-extrabold text-lg">Update Qurban & Simulasi Operator</h3>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <input id="sim-target" type="number" value="4200000" oninput="updateAdminSimulasi()" class="px-3 py-2 rounded-lg text-slate-900 text-sm" />
                                     <input id="sim-dp" type="number" value="1000000" oninput="updateAdminSimulasi()" class="px-3 py-2 rounded-lg text-slate-900 text-sm" />
@@ -796,7 +667,7 @@
                                         <option value="0">Lunas / Tunai</option><option value="3">Cicilan 3 Bulan</option><option value="6">Cicilan 6 Bulan</option><option value="10" selected>Cicilan 10 Bulan</option>
                                     </select>
                                 </div>
-                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 text-white font-bold text-sm">Simpan &amp; Daftar Qurban</button>
+                                <button type="submit" class="w-full py-3 rounded-lg bg-emerald-600 text-white font-bold text-sm">Simpan & Daftar Qurban</button>
                             </form>
                             <div class="bg-emerald-950 text-white p-6 rounded-2xl space-y-2 text-sm">
                                 <div id="qsim-identitas" class="font-extrabold text-base">( Jama'ah ) - ( bin ) - ( - )</div>
@@ -863,33 +734,7 @@
         async function loadPrayerWeather() {
             try {
                 const pRes = await (await fetch('https://api.aladhan.com/v1/timingsByCity?city=Bandung&country=Indonesia&method=20')).json();
-                const t = pRes.data.timings;
-                const imsak = (t.Imsak || '04:05').slice(0, 5);
-                const subuh = (t.Fajr || '04:15').slice(0, 5);
-                const terbit = (t.Sunrise || '05:36').slice(0, 5);
-                const syuruq = addMinutesToTime(terbit, 4);
-                const dhuha = addMinutesToTime(terbit, 39);
-                const dzuhur = (t.Dhuhr || '11:48').slice(0, 5);
-                const ashar = (t.Asr || '15:12').slice(0, 5);
-                const tenggelam = (t.Sunset || '17:58').slice(0, 5);
-                const maghrib = (t.Maghrib || tenggelam).slice(0, 5);
-                const isya = (t.Isha || '19:12').slice(0, 5);
-                const sahur = addMinutesToTime(imsak, -10);
-
-                jadwalIbadahList = [
-                    { label: 'Sahur', time: sahur },
-                    { label: 'Imsak', time: imsak },
-                    { label: 'Subuh', time: subuh },
-                    { label: 'Terbit', time: terbit },
-                    { label: 'Syuruq', time: syuruq },
-                    { label: 'Dhuha', time: dhuha },
-                    { label: 'Dzuhur', time: dzuhur },
-                    { label: 'Ashar', time: ashar },
-                    { label: 'Tenggelam', time: tenggelam },
-                    { label: 'Maghrib', time: maghrib },
-                    { label: 'Isya', time: isya }
-                ];
-
+                jadwalSholat = pRes.data.timings;
                 const h = pRes.data.date.hijri;
                 if (h) hijriDateStr = `${h.day} ${h.month.en} ${h.year} H`;
                 const wRes = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')).json();
