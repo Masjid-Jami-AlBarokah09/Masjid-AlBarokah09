@@ -112,7 +112,7 @@
             </button>
 
             <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
-                <button id="nav-beranda" type="button" onclick="goTab('beranda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors">Beranda</button>
+                <button id="nav-beranda" type="button" onclick="goTab('beranda')" class="nav-link nav-wiggle nav-link-active hover:text-emerald-600 transition-colors">Beranda</button>
 
                 <div class="nav-dropdown" data-dd="agenda">
                     <button id="nav-agenda" type="button" onclick="toggleDesktopDropdown(event, 'agenda')" class="nav-link nav-wiggle hover:text-emerald-600 transition-colors inline-flex items-center gap-1">
@@ -153,13 +153,13 @@
 
             <!-- 3 RUANG AKSES -->
             <div class="flex items-center gap-2">
-                <button type="button" onclick="goTab('layanan','akun')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-bold text-xs transition-colors nav-wiggle">
+                <button id="btn-top-jamaah" type="button" onclick="goTab('layanan','akun')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-bold text-xs transition-colors nav-wiggle">
                     <i data-lucide="users" class="w-3.5 h-3.5"></i><span>Jamaah</span>
                 </button>
-                <button type="button" onclick="goTab('pengurus')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 font-bold text-xs transition-colors nav-wiggle">
+                <button id="btn-top-pengurus" type="button" onclick="goTab('pengurus')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 font-bold text-xs transition-colors nav-wiggle">
                     <i data-lucide="wallet" class="w-3.5 h-3.5"></i><span>Pengurus</span>
                 </button>
-                <button type="button" onclick="goTab('admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors nav-wiggle">
+                <button id="btn-top-admin" type="button" onclick="goTab('admin')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors nav-wiggle">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>Admin</span>
                 </button>
                 <button type="button" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 nav-wiggle" aria-label="Buka menu">
@@ -244,12 +244,15 @@
     <script>
         const SHEET_ID = '135ZDz6L9AKgm4znvvPPkJxCdtCjy_Qd8EBhEcAVv7D0';
         const SHEET_GID = '0';
+        const WA_PANITIA_QURBAN = '6285861773945';
+        const WA_ADMIN_MASJID = '6288218271505';
         const MEMBER_API_URL = 'https://script.google.com/macros/s/AKfycbwjq-ygq1dyCDO5MtPZoCmi2CEaWipCub29lHOY-Bql6pSAFh-ZojN5MUtOq76LCDg/exec';
         const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
 
         const ROLE_SESSION_KEY = 'albarokah_role_session_v1';
         const USER_STORAGE_KEY  = 'albarokah_member_session_v3';
         const STORE_MEMBERS_KEY = 'albarokah_members_cache_v4';
+        const STORE_INFO_KEY    = 'albarokah_info_cache_v1';
         const STORE_OPS_KEY     = 'albarokah_ops_jadwal_v1';
         const ROLE_PINS = { admin: 'BAROKAH09', pengurus: 'KASDKM09' };
 
@@ -275,20 +278,20 @@
 
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
         let jadwalIbadahList = [
-            { label: 'Sahur', time: '03:50' },
-            { label: 'Imsak', time: '04:00' },
-            { label: 'Subuh', time: '04:10' },
+            { label: 'Sahur', time: '03:55' },
+            { label: 'Imsak', time: '04:05' },
+            { label: 'Subuh', time: '04:15' },
             { label: 'Terbit', time: '05:36' },
             { label: 'Syuruq', time: '05:40' },
             { label: 'Dhuha', time: '06:15' },
-            { label: 'Dzuhur', time: '11:51' },
-            { label: 'Ashar', time: '15:18' },
-            { label: 'Tenggelam', time: '18:07' },
-            { label: 'Maghrib', time: '18:07' },
-            { label: 'Isya', time: '19:24' }
+            { label: 'Dzuhur', time: '11:48' },
+            { label: 'Ashar', time: '15:12' },
+            { label: 'Tenggelam', time: '17:58' },
+            { label: 'Maghrib', time: '17:58' },
+            { label: 'Isya', time: '19:12' }
         ];
         let hijriDateStr = '20 Rajab 1448 H';
-        let weatherCigendingStr = '🌤️ Cigending: 23.3°C';
+        let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
 
         let roleSession = JSON.parse(localStorage.getItem(ROLE_SESSION_KEY) || 'null');
         let currentUser = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
@@ -300,20 +303,25 @@
 
         let membersData = JSON.parse(localStorage.getItem(STORE_MEMBERS_KEY) || 'null') || [
             { nama: 'H. Suwandi', wa: '088218271505', rt: 'RT 03', tags: ['pengurus', 'pengajian', 'tarawih'], qurban: null },
-            { nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03', tags: ['qurban', 'tarawih'], qurban: { binBinti: 'bin', namaOrtu: 'H. Abdul Karim', hewan: 'Kambing Super', target: 4200000, dp: 1000000, opsiCicilan: 'Cicilan 10 Bulan', tenor: 10, cicilan: 320000, terkumpul: 1680000 } }
+            { nama: 'Ahmad Fauzi', wa: '081200000003', rt: 'RT 03', tags: ['qurban', 'tarawih'], qurban: { binBinti: 'bin', namaOrtu: 'H. Abdul Karim', hewan: 'Kambing Super', target: 4200000, dp: 1000000, opsiCicilan: 'Cicilan 10 Bulan', tenor: 10, cicilan: 320000, terkumpul: 1680000, statusPembayaran: 'Uang Muka / Akad Terkonfirmasi' } }
         ];
 
-        let agendaData = [
-            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Setiap Rabu • 13.00 WIB', judul: "Kajian Tahsin Al-Qur'an", pemateri: 'Siti Parlina, S.Pd', ket: 'Pembinaan tajwid, makharijul huruf, dan setoran hafalan.', foto: FALLBACK_ARTIKEL_IMGS[1] },
-            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: "Setiap Jum'at • 11.55 WIB", judul: "Sholat Jum'at & Khutbah", pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', ket: 'Kajian tematik mingguan untuk jamaah RW 09.', foto: FALLBACK_ARTIKEL_IMGS[0] },
-            { tipe: 'phbi', kategori: 'PHBI', hari: '10 Dzulhijjah', judul: 'Idul Adha & Qurban', pemateri: 'Panitia Qurban RW 09', ket: 'Tabungan, penyembelihan, dan distribusi daging qurban.', foto: FALLBACK_ARTIKEL_IMGS[2] },
-            { tipe: 'phbi', kategori: 'PHBI', hari: 'Ramadhan 1448 H', judul: 'Tarawih & Tadarus', pemateri: 'Seksi Dakwah DKM', ket: 'Rangkaian ibadah malam dan santunan warga.', foto: FALLBACK_ARTIKEL_IMGS[3] }
+        let specialInfos = JSON.parse(localStorage.getItem(STORE_INFO_KEY) || 'null') || [
+            { id: 1, tanggal: "Jum'at, 1 Januari 2027", jenis: 'khatib', judul: "Jadwal Khutbah & Imam Jum'at", pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', target: 'all', isi: "Sholat Jum'at dimulai pukul 11.55 WIB." },
+            { id: 2, tanggal: 'Ramadhan 1448 H', jenis: 'tarawih', judul: 'Kultum & Imam Tarawih', pemateri: 'Imam: Ust. Firdaus • Bilal: Remaja Masjid', target: 'all', isi: 'Kultum singkat dilanjutkan Tarawih berjamaah.' }
         ];
 
         let artikelData = [
-            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah, kajian rutin, dan TPA anak-anak di Masjid Jami\' Al-Barokah 09.', gambar: FALLBACK_ARTIKEL_IMGS[0], isi: ['Mari ramaikan sholat berjamaah lima waktu, kajian rutin, dan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
+            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu untuk warga RW 09.', gambar: FALLBACK_ARTIKEL_IMGS[0], isi: ['Mari ramaikan sholat berjamaah lima waktu, kajian rutin, dan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
             { id: 2, tema: 'amber', kat: 'Keuangan & Zakat', tgl: 'Desember 2026', penulis: 'Bendahara DKM', judul: 'Transparansi Kas & Program Beras Barokah', ringkasan: 'Rekapitulasi pemasukan, penyaluran, dan laporan mutasi kas yang dapat dipantau jamaah.', gambar: FALLBACK_ARTIKEL_IMGS[3], isi: ['Setiap pemasukan infaq, zakat, dan tabungan qurban dicatat secara berkala oleh pengurus dan operator.'] },
             { id: 3, tema: 'teal', kat: 'Info Kegiatan', tgl: 'Desember 2026', penulis: 'Panitia Qurban', judul: 'Panduan Akad Awal & Cicilan Tabungan Qurban', ringkasan: 'Simulasi target hewan qurban, akad bin/binti, dan opsi cicilan ringan untuk jamaah.', gambar: FALLBACK_ARTIKEL_IMGS[2], isi: ['Jamaah dapat mendaftar tabungan qurban dengan format identitas lengkap serta simulasi cicilan bulanan.'] }
+        ];
+
+        let agendaData = [
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: 'Setiap Rabu • 13.00 WIB', judul: "Kajian Tahsin Al-Qur'an", pemateri: 'Siti Parlina, S.Pd', ket: 'Tajwid & makharijul huruf.', foto: FALLBACK_ARTIKEL_IMGS[1] },
+            { tipe: 'rutinan', kategori: 'Rutinan Mingguan', hari: "Setiap Jum'at • 11.55 WIB", judul: "Sholat Jum'at & Khutbah", pemateri: 'Ust. Dr. H. Asep Hilman, M.Pd', ket: 'Kajian tematik mingguan untuk jamaah RW 09.', foto: FALLBACK_ARTIKEL_IMGS[0] },
+            { tipe: 'phbi', kategori: 'PHBI', hari: '10 Dzulhijjah', judul: 'Idul Adha & Qurban', pemateri: 'Panitia Qurban RW 09', ket: 'Tabungan & distribusi qurban.', foto: FALLBACK_ARTIKEL_IMGS[2] },
+            { tipe: 'phbi', kategori: 'PHBI', hari: 'Ramadhan 1448 H', judul: 'Tarawih & Tadarus', pemateri: 'Seksi Dakwah DKM', ket: 'Rangkaian ibadah malam & santunan warga.', foto: FALLBACK_ARTIKEL_IMGS[3] }
         ];
 
         const bgThemeMap = {
@@ -337,6 +345,7 @@
         }
         function saveCaches() {
             localStorage.setItem(STORE_MEMBERS_KEY, JSON.stringify(membersData));
+            localStorage.setItem(STORE_INFO_KEY, JSON.stringify(specialInfos));
             localStorage.setItem(STORE_OPS_KEY, JSON.stringify(opsJadwal));
         }
         function toast(msg) {
@@ -385,7 +394,11 @@
             renderView();
             if (role === 'admin') updateAdminSimulasi();
         }
-        function logoutStaf() { roleSession = null; localStorage.removeItem(ROLE_SESSION_KEY); renderView(); }
+        function logoutStaf() {
+            roleSession = null;
+            localStorage.removeItem(ROLE_SESSION_KEY);
+            renderView();
+        }
 
         function updateQurbanFormSimulasi() {
             const elTarget = document.getElementById('q-target');
@@ -428,7 +441,7 @@
             const sisa = Math.max(0, target - dp);
             const cicilan = tenor > 0 ? Math.ceil(sisa / tenor) : 0;
 
-            const qObj = { binBinti, namaOrtu, hewan, target, dp, opsiCicilan, tenor, cicilan, terkumpul: dp };
+            const qObj = { binBinti, namaOrtu, hewan, target, dp, opsiCicilan, tenor, cicilan, terkumpul: dp, statusPembayaran: dp > 0 ? 'Akad Awal / DP Tercatat' : 'Menunggu Akad' };
             const idx = membersData.findIndex(m => normWA(m.wa) === wa);
             if (idx >= 0) { membersData[idx].nama = nama; membersData[idx].rt = rt; membersData[idx].qurban = qObj; }
             else membersData.unshift({ nama, wa, rt, tags: ['qurban', 'pengajian', 'tarawih'], qurban: qObj });
@@ -458,7 +471,11 @@
             localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
             renderView();
         }
-        function logoutAreaJamaah() { currentUser = null; localStorage.removeItem(USER_STORAGE_KEY); renderView(); }
+        function logoutAreaJamaah() {
+            currentUser = null;
+            localStorage.removeItem(USER_STORAGE_KEY);
+            renderView();
+        }
 
         function tambahMutasiKeuangan(e) {
             e.preventDefault();
@@ -724,7 +741,6 @@
                     </section>
 
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-                        <!-- JADWAL WAKTU IBADAH -->
                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                             ${jadwalIbadahList.map(item => `
                                 <div class="p-4 rounded-xl bg-white border border-slate-200 text-center shadow-2xs">
@@ -734,7 +750,6 @@
                             `).join('')}
                         </div>
 
-                        <!-- INFO KEGIATAN / AGENDA -->
                         <div class="space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div>
@@ -754,10 +769,7 @@
                             </div>
                         </div>
 
-                        <!-- INFO QURBAN -->
                         ${renderQurbanBerandaSection()}
-
-                        <!-- KOLOM ARTIKEL -->
                         ${renderArtikelSection()}
                     </section>`;
             } else if (activeTab === 'agenda') {
@@ -911,16 +923,16 @@
             try {
                 const pRes = await (await fetch('https://api.aladhan.com/v1/timingsByCity?city=Bandung&country=Indonesia&method=20')).json();
                 const t = pRes.data.timings;
-                const imsak = (t.Imsak || '04:00').slice(0, 5);
-                const subuh = (t.Fajr || '04:10').slice(0, 5);
+                const imsak = (t.Imsak || '04:05').slice(0, 5);
+                const subuh = (t.Fajr || '04:15').slice(0, 5);
                 const terbit = (t.Sunrise || '05:36').slice(0, 5);
                 const syuruq = addMinutesToTime(terbit, 4);
                 const dhuha = addMinutesToTime(terbit, 39);
-                const dzuhur = (t.Dhuhr || '11:51').slice(0, 5);
-                const ashar = (t.Asr || '15:18').slice(0, 5);
-                const tenggelam = (t.Sunset || '18:07').slice(0, 5);
+                const dzuhur = (t.Dhuhr || '11:48').slice(0, 5);
+                const ashar = (t.Asr || '15:12').slice(0, 5);
+                const tenggelam = (t.Sunset || '17:58').slice(0, 5);
                 const maghrib = (t.Maghrib || tenggelam).slice(0, 5);
-                const isya = (t.Isha || '19:24').slice(0, 5);
+                const isya = (t.Isha || '19:12').slice(0, 5);
                 const sahur = addMinutesToTime(imsak, -10);
 
                 jadwalIbadahList = [
