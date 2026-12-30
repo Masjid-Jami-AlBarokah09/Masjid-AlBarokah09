@@ -346,7 +346,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengurban *</label>
-                        <input id="fq-pengurban" type="text" required placeholder="Atas nama pengurban" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                        <input id="fq-pengurban" type="text" readonly required placeholder="Atas nama pengurban" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
                     </div>
                 </div>
                 <div>
@@ -630,44 +630,13 @@
             return hasil;
         }
 
-        // Hanya kotak jadwal yang digambar ulang, dan hanya jika isinya berubah
-        let jadwalTerakhir = '', petugasTerakhir = '';
-        function htmlJadwal() {
-            const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
-            const khutbah = { ...jadwalKhutbah, rows: jadwalKhutbah.rows.filter(r => !tanggalSel(r[0]) || tanggalSel(r[0]) >= hariIni).slice(0, 4) };
-            return tabelJadwal('🕌', "Jadwal Khutbah Jum'at", ['Tanggal', 'Khatib', 'Imam', 'Jam'], khutbah, 'hijau')
-                + tabelJadwal('🌙', 'Jadwal Imam Tarawih & Kultum', ['Malam', 'Tanggal', 'Imam', 'Penceramah'], jadwalTarawih, 'emas');
-        }
+        // Hanya kotak petugas yang digambar ulang, dan hanya jika isinya berubah
+        let petugasTerakhir = '';
         function perbaruiTampilanJadwal() {
-            const box = document.getElementById('jadwal-petugas');
-            const baru = htmlJadwal();
-            if (box && baru !== jadwalTerakhir) box.innerHTML = baru;
-            jadwalTerakhir = baru;
             const kotak = document.getElementById('petugas-hari-ini');
             const petugas = htmlPetugas();
             if (kotak && petugas !== petugasTerakhir) kotak.innerHTML = petugas;
             petugasTerakhir = petugas;
-        }
-
-        function tabelJadwal(ikon, judul, kepala, data, warna) {
-            const pesan = data.status === 'memuat' ? 'Memuat jadwal...' : data.status === 'gagal' ? 'Jadwal belum tersedia.' : 'Belum ada jadwal yang akan datang.';
-            const kolomTanggal = kepala.indexOf('Tanggal');
-            const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
-            const terdekat = data.rows.findIndex(r => tanggalSel(r[kolomTanggal]) >= hariIni);
-            const tampil = (s, i) => {
-                const t = i === kolomTanggal && tanggalSel(s);
-                return t ? t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : (esc(s.teks) || '-');
-            };
-            const isi = data.rows.length
-                ? data.rows.map((r, n) => `<tr class="jd-baris ${n === terdekat ? 'jd-dekat' : ''}" style="animation-delay:${Math.min(n, 10) * 90}ms">${r.map((s, i) => `<td class="py-3 px-4">${tampil(s, i)}${i === 0 && n === terdekat ? '<span class="jd-label">Terdekat</span>' : ''}</td>`).join('')}</tr>`).join('')
-                : `<tr><td colspan="${kepala.length}" class="py-8 px-4 text-center text-slate-400">${pesan}</td></tr>`;
-            return `<div class="jd-kartu jd-${warna}">
-                <div class="jd-judul"><span class="jd-ikon">${ikon}</span><h3>${judul}</h3><span class="jd-live">Otomatis</span></div>
-                <div class="overflow-x-auto max-h-96 overflow-y-auto"><table class="w-full text-left text-sm">
-                    <thead><tr>${kepala.map(k => `<th class="py-2.5 px-4 text-xs uppercase">${k}</th>`).join('')}</tr></thead>
-                    <tbody>${isi}</tbody>
-                </table></div>
-            </div>`;
         }
 
         async function loadDynamicContent() {
@@ -1022,10 +991,6 @@
                         </div>
                     </section>
 
-                    <section id="jadwal-petugas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
-                        ${jadwalTerakhir = htmlJadwal()}
-                    </section>
-
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
                         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
                             <div>
@@ -1198,25 +1163,34 @@
                         <div class="bg-white p-6 sm:p-8 rounded-xl border border-slate-200/80 shadow-2xs space-y-6 reveal">
                             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
                                 <div><h3 class="font-bold text-xl text-slate-900">Simulasi & Pendaftaran Tabungan Qurban</h3><p class="text-xs text-slate-500 mt-0.5">Terbuka untuk Guest User • Tercatat otomatis di Spreadsheet</p></div>
-                                <span id="q-persen" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">100% Terkumpul</span>
+                            </div>
+                            <div class="rounded-xl bg-emerald-900 text-white p-5 text-center space-y-3">
+                                <p class="text-sm font-bold">Menuju Idul Adha 1448 H <span class="block text-xs font-normal text-emerald-200">Perkiraan 17 Mei 2027, menunggu sidang isbat</span></p>
+                                <div class="grid grid-cols-4 gap-2 max-w-md mx-auto"><div class="rounded-lg bg-white/10 py-2"><b id="qh-d" class="block text-2xl font-mono text-amber-200">--</b><span class="text-[10px] uppercase">Hari</span></div><div class="rounded-lg bg-white/10 py-2"><b id="qh-h" class="block text-2xl font-mono text-amber-200">--</b><span class="text-[10px] uppercase">Jam</span></div><div class="rounded-lg bg-white/10 py-2"><b id="qh-m" class="block text-2xl font-mono text-amber-200">--</b><span class="text-[10px] uppercase">Menit</span></div><div class="rounded-lg bg-white/10 py-2"><b id="qh-s" class="block text-2xl font-mono text-amber-200">--</b><span class="text-[10px] uppercase">Detik</span></div></div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Pengurban *</label><input id="q-nama" type="text" placeholder="Contoh: Ahmad" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white" /></div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">bin / binti *</label><select id="q-bin" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white"><option value="bin">bin</option><option value="binti">binti</option></select></div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Ayah *</label><input id="q-ayah" type="text" placeholder="Contoh: Yusuf" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white" /></div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Hewan Qurban</label>
-                                    <select id="q-jenis" onchange="pilihHewanQurban(this.value)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Jenis Qurban</label><select id="q-jenis" onchange="pilihHewanQurban(this.value)" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white">
                                         <option value="3500000" data-label="Kambing Standar">Kambing Standar (Rp 3.500.000)</option>
                                         <option value="4200000" data-label="Kambing Super" selected>Kambing Super (Rp 4.200.000)</option>
                                         <option value="4000000" data-label="Sapi 1/7 Bagian">Sapi 1/7 Bagian (Rp 4.000.000)</option>
                                         <option value="28000000" data-label="Sapi 1 Ekor">Sapi 1 Ekor (Rp 28.000.000)</option>
-                                    </select>
-                                </div>
-                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Target Harga (Rp)</label><input id="q-harga" type="text" value="4.200.000" oninput="hitungQurban()" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono font-bold" /></div>
-                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Setoran per Bulan (Rp)</label><input id="q-cicil" type="text" value="420.000" oninput="hitungQurban()" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono font-bold" /></div>
-                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Tenor (Bulan)</label><input id="q-bulan" type="number" min="1" max="60" value="10" oninput="hitungQurban()" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-mono font-bold" /></div>
+                                    </select></div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Harga (Rp)</label><input id="q-harga" type="text" inputmode="numeric" value="4.200.000" oninput="hitungQurban()" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white" /></div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">DP Awal / Akad (Rp)</label><input id="q-dp" type="text" inputmode="numeric" value="500.000" oninput="hitungQurban()" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white" /></div>
+                                <div><label class="block text-xs font-bold text-slate-700 mb-1">Tenor</label><select id="q-bulan" onchange="hitungQurban()" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold bg-white">${opsiTenor()}</select></div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200"><span class="text-xs font-bold text-emerald-700">Estimasi Terkumpul</span><div id="q-terkumpul" class="text-2xl font-extrabold text-emerald-800 font-mono mt-1">Rp 4.200.000</div></div>
-                                <div class="p-4 rounded-lg bg-amber-50 border border-amber-200"><span class="text-xs font-bold text-amber-800">Sisa Kekurangan</span><div id="q-kurang" class="text-2xl font-extrabold text-amber-900 font-mono mt-1">Rp 0</div></div>
+                                <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-200"><span class="text-xs font-bold text-emerald-700">Cicilan per Bulan</span><div id="q-cicil" class="text-2xl font-extrabold text-emerald-800 font-mono mt-1"></div></div>
+                                <div class="p-4 rounded-lg bg-amber-50 border border-amber-200"><span class="text-xs font-bold text-amber-800">Sisa Setelah DP</span><div id="q-kurang" class="text-2xl font-extrabold text-amber-900 font-mono mt-1"></div></div>
+                            </div>
+                            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+                                <h4 class="px-4 py-3 bg-slate-50 font-bold text-slate-900">Simulasi Cicilan</h4>
+                                <table class="w-full text-sm text-left"><thead class="bg-slate-100 text-xs uppercase text-slate-600"><tr><th class="px-4 py-2">Tahap</th><th class="px-4 py-2">Tanggal</th><th class="px-4 py-2 text-right">Setoran</th><th class="px-4 py-2 text-right">Sisa</th></tr></thead><tbody id="q-simulasi" class="divide-y divide-slate-200"></tbody></table>
                             </div>
                             <button onclick="bukaModalQurban()" class="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Daftar Tabungan Qurban →</button>
                         </div>`;
@@ -1304,33 +1278,67 @@
                     </div>`;
             }
             lucide.createIcons();
+            if (activeTab === 'layanan' && activeLayanan === 'qurban') hitungQurban();
             updateLiveClock();
             initScrollReveal();
         }
 
+        const IDUL_ADHA_MS = new Date('2027-05-17T07:00:00+07:00').getTime(); // perkiraan
+
+        function angka(id) { return Number(String(document.getElementById(id)?.value || 0).replace(/[^0-9]/g, '')) || 0; }
+
+        // Jatuh tempo bulanan yang masih sebelum hari H
+        function jatuhTempo() {
+            const kini = new Date(), daftar = [];
+            for (let i = 1; i <= 24; i++) {
+                const akhirBulan = new Date(kini.getFullYear(), kini.getMonth() + i + 1, 0).getDate();
+                const d = new Date(kini.getFullYear(), kini.getMonth() + i, Math.min(kini.getDate(), akhirBulan));
+                if (d.getTime() >= IDUL_ADHA_MS) break;
+                daftar.push(d);
+            }
+            return daftar;
+        }
+        function opsiTenor() {
+            const n = jatuhTempo().length;
+            if (!n) return '<option value="0">Lunas saat akad</option>';
+            return Array.from({ length: n }, (_, i) => `<option value="${i + 1}" ${i + 1 === n ? 'selected' : ''}>${i + 1} bulan</option>`).join('');
+        }
+        function simulasiQurban() {
+            const harga = angka('q-harga'), tenor = Number(document.getElementById('q-bulan')?.value || 0);
+            const dp = tenor ? Math.min(angka('q-dp'), harga) : harga;
+            const sisa = harga - dp;
+            const cicilan = tenor ? Math.min(sisa, Math.ceil(sisa / tenor / 1000) * 1000) : 0;
+            let saldo = sisa;
+            const baris = jatuhTempo().slice(0, tenor).map((tgl, i) => {
+                const setor = i === tenor - 1 ? saldo : Math.min(cicilan, saldo);
+                saldo -= setor;
+                return { tahap: `Cicilan ${i + 1}`, tgl, setor, sisa: saldo };
+            });
+            return { harga, dp, sisa, tenor, cicilan, baris: [{ tahap: 'DP / Akad', tgl: new Date(), setor: dp, sisa }, ...baris] };
+        }
         function pilihHewanQurban(val) {
-            const h = Number(val) || 0, b = Math.max(1, Number(document.getElementById('q-bulan')?.value || 10));
-            document.getElementById('q-harga').value = h.toLocaleString('id-ID');
-            document.getElementById('q-cicil').value = Math.round(h / b).toLocaleString('id-ID');
+            document.getElementById('q-harga').value = Number(val).toLocaleString('id-ID');
             hitungQurban();
         }
         function hitungQurban() {
-            const harga = Number(String(document.getElementById('q-harga')?.value || 0).replace(/[^0-9]/g, '')) || 0;
-            const cicil = Number(String(document.getElementById('q-cicil')?.value || 0).replace(/[^0-9]/g, '')) || 0;
-            const bulan = Math.max(0, Number(document.getElementById('q-bulan')?.value || 0));
-            document.getElementById('q-harga').value = harga ? harga.toLocaleString('id-ID') : '';
-            document.getElementById('q-cicil').value = cicil ? cicil.toLocaleString('id-ID') : '';
-            const terkumpul = cicil * bulan, kurang = Math.max(0, harga - terkumpul);
-            document.getElementById('q-terkumpul').textContent = rp(terkumpul);
-            document.getElementById('q-kurang').textContent = rp(kurang);
-            document.getElementById('q-persen').textContent = `${harga > 0 ? Math.min(100, Math.round((terkumpul/harga)*100)) : 0}% Terkumpul`;
+            ['q-harga', 'q-dp'].forEach(id => { const n = angka(id); document.getElementById(id).value = n ? n.toLocaleString('id-ID') : ''; });
+            const q = simulasiQurban();
+            document.getElementById('q-cicil').textContent = rp(q.cicilan);
+            document.getElementById('q-kurang').textContent = rp(q.sisa);
+            document.getElementById('q-simulasi').innerHTML = q.baris.map(b => `<tr><td class="px-4 py-2">${b.tahap}</td><td class="px-4 py-2">${b.tgl.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</td><td class="px-4 py-2 text-right font-mono">${rp(b.setor)}</td><td class="px-4 py-2 text-right font-mono">${rp(b.sisa)}</td></tr>`).join('');
+        }
+        function namaLengkapPengurban() {
+            const v = id => (document.getElementById(id)?.value || '').trim();
+            return v('q-nama') && v('q-ayah') ? `${v('q-nama')} ${v('q-bin')} ${v('q-ayah')}` : '';
         }
         function bukaModalQurban() {
-            const sel = document.getElementById('q-jenis');
-            document.getElementById('mq-jenis').textContent = sel?.options[sel.selectedIndex]?.dataset?.label || 'Kambing Super';
-            document.getElementById('mq-harga').textContent = rp(Number(String(document.getElementById('q-harga')?.value || 0).replace(/[^0-9]/g, '')) || 0);
-            document.getElementById('mq-tenor').textContent = `${Number(document.getElementById('q-bulan')?.value || 10)} Bulan`;
-            document.getElementById('mq-cicil').textContent = `${rp(Number(String(document.getElementById('q-cicil')?.value || 0).replace(/[^0-9]/g, '')) || 0)} / bln`;
+            if (!namaLengkapPengurban()) { toast('Isi Nama Pengurban dan Nama Ayah terlebih dahulu.'); return; }
+            const q = simulasiQurban(), sel = document.getElementById('q-jenis');
+            document.getElementById('mq-jenis').textContent = sel.options[sel.selectedIndex]?.dataset?.label || '-';
+            document.getElementById('mq-harga').textContent = rp(q.harga);
+            document.getElementById('mq-tenor').textContent = `DP ${rp(q.dp)} + ${q.tenor} bulan`;
+            document.getElementById('mq-cicil').textContent = `${rp(q.cicilan)} / bln`;
+            document.getElementById('fq-pengurban').value = namaLengkapPengurban();
             document.getElementById('qurban-modal').classList.remove('hidden');
         }
         function tutupModalQurban() { document.getElementById('qurban-modal').classList.add('hidden'); }
@@ -1344,9 +1352,13 @@
                 alamat: document.getElementById('fq-alamat').value.trim(),
                 rt: document.getElementById('fq-rt').value,
                 jenisHewan: sel?.options[sel.selectedIndex]?.dataset?.label || 'Kambing Super',
-                harga: Number(String(document.getElementById('q-harga')?.value || 0).replace(/[^0-9]/g, '')) || 0,
-                tenor: Number(document.getElementById('q-bulan')?.value || 10),
-                cicilan: Number(String(document.getElementById('q-cicil')?.value || 0).replace(/[^0-9]/g, '')) || 0
+                namaPanggilan: document.getElementById('q-nama').value.trim(),
+                bin: document.getElementById('q-bin').value,
+                namaAyah: document.getElementById('q-ayah').value.trim(),
+                harga: simulasiQurban().harga,
+                dp: simulasiQurban().dp,
+                tenor: simulasiQurban().tenor,
+                cicilan: simulasiQurban().cicilan
             };
             btn.disabled = true; btn.textContent = 'Menyimpan data...';
             // Jendela dibuka sebelum menunggu server agar tidak diblokir browser
@@ -1359,7 +1371,7 @@
                 tersimpan = res.ok && !/"(success|ok)"\s*:\s*false|"(status|result)"\s*:\s*"(error|gagal)"/i.test(balasan);
             } catch (err) {}
             toast(tersimpan ? 'Data pendaftaran qurban terkirim.' : 'Penyimpanan belum bisa dipastikan. Mohon kirim pesan WhatsApp ke Panitia.');
-            const waMsg = `Assalamu'alaikum Panitia Qurban Al-Barokah 09,\nSaya mendaftar Tabungan Qurban:\n• Nama Pendaftar: ${payload.namaPendaftar}\n• Nama Pengurban: ${payload.namaPengurban}\n• No. WA/Telp: ${payload.telepon}\n• Alamat: ${payload.alamat} (${payload.rt})\n• Hewan: ${payload.jenisHewan} (${rp(payload.harga)})\n• Cicilan: ${rp(payload.cicilan)}/bln (${payload.tenor} bulan)`;
+            const waMsg = `Assalamu'alaikum Panitia Qurban Al-Barokah 09,\nSaya mendaftar Tabungan Qurban:\n• Nama Pendaftar: ${payload.namaPendaftar}\n• Nama Pengurban: ${payload.namaPengurban}\n• No. WA/Telp: ${payload.telepon}\n• Alamat: ${payload.alamat} (${payload.rt})\n• Hewan: ${payload.jenisHewan} (${rp(payload.harga)})\n• DP/Akad: ${rp(payload.dp)}\n• Cicilan: ${rp(payload.cicilan)}/bln (${payload.tenor} bulan)`;
             btn.disabled = false; btn.textContent = 'Simpan ke Spreadsheet & Konfirmasi WA Panitia';
             const waUrl = `https://wa.me/${WA_PANITIA_QURBAN}?text=${encodeURIComponent(waMsg)}`;
             if (waWindow) waWindow.location.href = waUrl; else window.location.href = waUrl;
@@ -1483,6 +1495,10 @@
             const now = new Date();
             now.toTimeString().slice(0, 8).split(':').forEach((v, i) => { const el = document.getElementById(['clk-h', 'clk-m', 'clk-s'][i]); if (el) el.textContent = v; });
             const lbl = document.getElementById('date-today-label'); if (lbl) lbl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const sisaH = Math.max(0, IDUL_ADHA_MS - now.getTime()) / 1000;
+            [['qh-d', sisaH / 86400], ['qh-h', sisaH / 3600 % 24], ['qh-m', sisaH / 60 % 60], ['qh-s', sisaH % 60]].forEach(([id, v]) => {
+                const el = document.getElementById(id); if (el) el.textContent = String(Math.floor(v)).padStart(2, '0');
+            });
             const diff = RAMADHAN_TARGET_MS - now.getTime();
             const days = Math.floor(diff / 86400000);
             const hours = Math.floor((diff / 3600000) % 24);
