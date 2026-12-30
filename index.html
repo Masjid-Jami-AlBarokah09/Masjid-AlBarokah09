@@ -126,6 +126,27 @@
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.18);
         }
+
+        /* Jadwal Khutbah & Tarawih */
+        .jd-kartu { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid var(--garis); box-shadow: 0 12px 28px -16px var(--bayang); animation: jdMasuk .6s ease both; transition: transform .25s ease, box-shadow .25s ease; }
+        .jd-kartu:hover { transform: translateY(-4px); box-shadow: 0 20px 34px -16px var(--bayang); }
+        .jd-hijau { --garis: #a7f3d0; --bayang: rgba(5,150,105,.55); --g1: #065f46; --g2: #10b981; --muda: #ecfdf5; --teks: #065f46; }
+        .jd-emas { --garis: #fde68a; --bayang: rgba(217,119,6,.55); --g1: #92400e; --g2: #f59e0b; --muda: #fffbeb; --teks: #92400e; }
+        .jd-judul { display: flex; align-items: center; gap: 10px; padding: 14px 16px; color: #fff; font-weight: 800; background: linear-gradient(110deg, var(--g1), var(--g2), var(--g1)); background-size: 220% 100%; animation: jdKilau 6s ease-in-out infinite; }
+        .jd-judul h3 { flex: 1; }
+        .jd-ikon { font-size: 22px; animation: jdAyun 3s ease-in-out infinite; }
+        .jd-live { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; text-transform: uppercase; background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 99px; }
+        .jd-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: jdDenyut 1.6s ease-in-out infinite; }
+        .jd-kartu thead { background: var(--muda); color: var(--teks); }
+        .jd-baris { border-top: 1px solid var(--garis); animation: jdMasuk .5s ease both; transition: background-color .2s ease; }
+        .jd-baris:hover, .jd-dekat { background: var(--muda); }
+        .jd-dekat { font-weight: 700; color: var(--teks); }
+        .jd-label { display: block; width: fit-content; margin-top: 4px; font-size: 9px; text-transform: uppercase; color: #fff; background: var(--g2); padding: 1px 7px; border-radius: 99px; }
+        @keyframes jdMasuk { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes jdKilau { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+        @keyframes jdAyun { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+        @keyframes jdDenyut { 50% { opacity: .3; transform: scale(.7); } }
+        @media (prefers-reduced-motion: reduce) { .jd-kartu, .jd-judul, .jd-ikon, .jd-live::before, .jd-baris { animation: none; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
@@ -565,33 +586,56 @@
             })).filter(baris => baris.some(s => s.teks));
         }
 
+        const JEDA_UPDATE_JADWAL = 60 * 1000; // cek Spreadsheet setiap 1 menit
+
+        function tanggalSel(sel) {
+            const m = String(sel.v).match(/^Date\((\d+),(\d+),(\d+)/);
+            return m ? new Date(+m[1], +m[2], +m[3]) : null;
+        }
+
         async function loadJadwalPetugas() {
             const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
-            const belumLewat = sel => {
-                const m = String(sel.v).match(/^Date\((\d+),(\d+),(\d+)/);
-                return !m || new Date(+m[1], +m[2], +m[3]) >= hariIni;
-            };
             try {
                 const rows = await fetchJadwal('KHUTBAH', ['Tanggal', 'Khatib', 'Imam', 'Tema']);
-                jadwalKhutbah = { status: 'siap', rows: rows.filter(r => belumLewat(r[0])).slice(0, 4) };
-            } catch (e) { jadwalKhutbah.status = 'gagal'; }
+                jadwalKhutbah = { status: 'siap', rows: rows.filter(r => !tanggalSel(r[0]) || tanggalSel(r[0]) >= hariIni).slice(0, 4) };
+            } catch (e) { if (jadwalKhutbah.status !== 'siap') jadwalKhutbah.status = 'gagal'; }
             try {
                 const rows = await fetchJadwal('TARAWIH', ['Malam', 'Tanggal', 'Imam', 'Penceramah']);
                 jadwalTarawih = { status: 'siap', rows };
-            } catch (e) { jadwalTarawih.status = 'gagal'; }
-            if (activeTab === 'beranda') renderView();
+            } catch (e) { if (jadwalTarawih.status !== 'siap') jadwalTarawih.status = 'gagal'; }
+            perbaruiTampilanJadwal();
         }
 
-        function tabelJadwal(judul, kepala, data) {
+        // Hanya kotak jadwal yang digambar ulang, dan hanya jika isinya berubah
+        let jadwalTerakhir = '';
+        function htmlJadwal() {
+            return tabelJadwal('🕌', "Jadwal Khutbah Jum'at", ['Tanggal', 'Khatib', 'Imam', 'Tema'], jadwalKhutbah, 'hijau')
+                + tabelJadwal('🌙', 'Jadwal Imam Tarawih', ['Malam', 'Tanggal', 'Imam', 'Penceramah'], jadwalTarawih, 'emas');
+        }
+        function perbaruiTampilanJadwal() {
+            const box = document.getElementById('jadwal-petugas');
+            const baru = htmlJadwal();
+            if (box && baru !== jadwalTerakhir) box.innerHTML = baru;
+            jadwalTerakhir = baru;
+        }
+
+        function tabelJadwal(ikon, judul, kepala, data, warna) {
             const pesan = data.status === 'memuat' ? 'Memuat jadwal...' : data.status === 'gagal' ? 'Jadwal belum tersedia.' : 'Belum ada jadwal yang akan datang.';
+            const kolomTanggal = kepala.indexOf('Tanggal');
+            const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+            const terdekat = data.rows.findIndex(r => tanggalSel(r[kolomTanggal]) >= hariIni);
+            const tampil = (s, i) => {
+                const t = i === kolomTanggal && tanggalSel(s);
+                return t ? t.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : (esc(s.teks) || '-');
+            };
             const isi = data.rows.length
-                ? data.rows.map(r => `<tr>${r.map(s => `<td class="py-2.5 px-4">${esc(s.teks) || '-'}</td>`).join('')}</tr>`).join('')
-                : `<tr><td colspan="${kepala.length}" class="py-6 px-4 text-center text-slate-400">${pesan}</td></tr>`;
-            return `<div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs">
-                <h3 class="bg-slate-50 px-4 py-3 border-b border-slate-200 font-bold text-slate-900">${judul}</h3>
+                ? data.rows.map((r, n) => `<tr class="jd-baris ${n === terdekat ? 'jd-dekat' : ''}" style="animation-delay:${Math.min(n, 10) * 90}ms">${r.map((s, i) => `<td class="py-3 px-4">${tampil(s, i)}${i === 0 && n === terdekat ? '<span class="jd-label">Terdekat</span>' : ''}</td>`).join('')}</tr>`).join('')
+                : `<tr><td colspan="${kepala.length}" class="py-8 px-4 text-center text-slate-400">${pesan}</td></tr>`;
+            return `<div class="jd-kartu jd-${warna}">
+                <div class="jd-judul"><span class="jd-ikon">${ikon}</span><h3>${judul}</h3><span class="jd-live">Otomatis</span></div>
                 <div class="overflow-x-auto max-h-96 overflow-y-auto"><table class="w-full text-left text-sm">
-                    <thead class="bg-slate-100 text-slate-600 text-xs uppercase"><tr>${kepala.map(k => `<th class="py-2.5 px-4">${k}</th>`).join('')}</tr></thead>
-                    <tbody class="divide-y divide-slate-200">${isi}</tbody>
+                    <thead><tr>${kepala.map(k => `<th class="py-2.5 px-4 text-xs uppercase">${k}</th>`).join('')}</tr></thead>
+                    <tbody>${isi}</tbody>
                 </table></div>
             </div>`;
         }
@@ -944,9 +988,8 @@
                         </div>
                     </section>
 
-                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
-                        ${tabelJadwal("Jadwal Khutbah Jum'at", ['Tanggal', 'Khatib', 'Imam', 'Tema'], jadwalKhutbah)}
-                        ${tabelJadwal('Jadwal Imam Tarawih', ['Malam', 'Tanggal', 'Imam', 'Penceramah'], jadwalTarawih)}
+                    <section id="jadwal-petugas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        ${jadwalTerakhir = htmlJadwal()}
                     </section>
 
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
@@ -1440,7 +1483,10 @@
             }
         }
         setInterval(updateLiveClock, 1000);
-        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas(); };
+        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas();
+            setInterval(() => { if (!document.hidden) loadJadwalPetugas(); }, JEDA_UPDATE_JADWAL);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) loadJadwalPetugas(); });
+        };
     </script>
 </body>
 </html>
