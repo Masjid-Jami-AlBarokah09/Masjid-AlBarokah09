@@ -291,7 +291,11 @@
         ];
 
         let artikelData = [
-            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu untuk warga RW 09.', gambar: FALLBACK_ARTIKEL_IMGS[0], isi: ['Mari ramaikan sholat berjamaah lima waktu, kajian rutin, dan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] }
+            { id: 1, tema: 'emerald', kat: 'Fiqih Ibadah', tgl: 'Desember 2026', penulis: 'Seksi Dakwah DKM', judul: 'Keutamaan Memakmurkan Masjid & Sholat Berjamaah', ringkasan: 'Menghidupkan sholat berjamaah dan majelis ilmu untuk warga RW 09.', gambar: FALLBACK_ARTIKEL_IMGS[0], isi: ['Mari ramaikan sholat berjamaah lima waktu, kajian rutin, dan TPA anak-anak di Masjid Jami\' Al-Barokah 09.'] },
+            { id: 2, tema: 'amber', kat: 'Info Qurban', tgl: 'Desember 2026', penulis: 'Panitia Qurban RW 09', judul: 'Info Tabungan Qurban: Akad Awal & Cicilan Jamaah', ringkasan: 'Pilihan hewan Kambing Standar, Kambing Super, dan Sapi 1/7 Bagian dengan format akad bin/binti.', gambar: FALLBACK_ARTIKEL_IMGS[2], isi: [
+                'Program Tabungan Qurban Masjid Jami\' Al-Barokah 09 membuka pendaftaran dengan format identitas akad: ( Nama ) - ( bin/binti ) - ( Nama Ayah ).',
+                'Tersedia opsi tunai maupun cicilan 3, 6, dan 10 bulan. Silakan buka menu Layanan Umat (Qurban) untuk simulasi & pendaftaran.'
+            ] }
         ];
 
         let agendaData = [
@@ -527,7 +531,7 @@
                     </div>
                     <form onsubmit="tambahMutasiKeuangan(event)" class="bg-white p-6 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
                         <div class="sm:col-span-4 font-extrabold text-slate-900">Update Keuangan (${roleLabel})</div>
-                        <input id="k-tgl" type="text" placeholder="Tanggal (mis. 26/12/2026)" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
+                        <input id="k-tgl" type="text" placeholder="Tanggal (mis. 30/12/2026)" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                         <input id="k-masuk" type="number" min="0" value="0" placeholder="Pemasukan" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                         <input id="k-keluar" type="number" min="0" value="0" placeholder="Pengeluaran" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
                         <input id="k-ket" type="text" required placeholder="Keterangan / Donatur" class="px-3 py-2.5 rounded-lg border border-slate-300 text-sm" />
@@ -579,8 +583,11 @@
                         <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
                             ${Object.entries(jadwalSholat).map(([k, v]) => `<div class="p-4 rounded-xl bg-white border border-slate-200 text-center"><span class="text-xs font-bold text-slate-500 block">${k}</span><b class="text-xl font-extrabold">${v}</b></div>`).join('')}
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                            ${artikelData.map(a => `<article class="bg-white rounded-xl border border-slate-200 overflow-hidden"><img src="${a.gambar}" alt="${a.judul}" class="h-44 w-full object-cover" /><div class="p-5 space-y-2"><span class="text-xs font-bold text-emerald-700">${a.kat}</span><h3 class="font-bold text-lg cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3><p class="text-xs text-slate-600">${a.ringkasan}</p></div></article>`).join('')}
+                        <div class="space-y-4">
+                            <h2 class="text-2xl font-extrabold text-slate-900">Artikel & Edukasi</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                ${artikelData.map(a => `<article class="bg-white rounded-xl border border-slate-200 overflow-hidden"><img src="${a.gambar}" alt="${a.judul}" class="h-44 w-full object-cover" /><div class="p-5 space-y-2"><span class="text-xs font-bold text-emerald-700">${a.kat}</span><h3 class="font-bold text-lg cursor-pointer hover:text-emerald-700" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3><p class="text-xs text-slate-600">${a.ringkasan}</p></div></article>`).join('')}
+                            </div>
                         </div>
                     </section>`;
             } else if (activeTab === 'pengurus') {
@@ -730,11 +737,21 @@
         async function loadPrayerWeather() {
             try {
                 const pRes = await (await fetch('https://api.aladhan.com/v1/timingsByCity?city=Bandung&country=Indonesia&method=20')).json();
-                jadwalSholat = pRes.data.timings;
-                const h = pRes.data.date.hijri;
+                const t = pRes?.data?.timings || {};
+                jadwalSholat = {
+                    Imsak:   (t.Imsak   || '04:05').slice(0, 5),
+                    Fajr:    (t.Fajr    || '04:15').slice(0, 5),
+                    Dhuhr:   (t.Dhuhr   || '11:48').slice(0, 5),
+                    Asr:     (t.Asr     || '15:12').slice(0, 5),
+                    Maghrib: (t.Maghrib || '17:58').slice(0, 5),
+                    Isha:    (t.Isha    || '19:12').slice(0, 5)
+                };
+                const h = pRes?.data?.date?.hijri;
                 if (h) hijriDateStr = `${h.day} ${h.month.en} ${h.year} H`;
                 const wRes = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')).json();
-                weatherCigendingStr = `🌤️ Cigending: ${wRes.current_weather.temperature}°C`;
+                if (wRes?.current_weather?.temperature !== undefined) {
+                    weatherCigendingStr = `🌤️ Cigending: ${wRes.current_weather.temperature}°C`;
+                }
                 if (activeTab === 'beranda') renderView();
             } catch (_) {}
         }
