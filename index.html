@@ -2,9 +2,6 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=4e60a46e-955e-45c7-8879-06858e8d9eeb
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masjid Jami' Al-Barokah 09 — Portal Informasi, Edukasi & Donasi</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -185,10 +182,7 @@
                     </button>
                     <div class="nav-popup absolute left-0 top-full pt-3 w-64 z-50">
                         <div class="bg-white rounded-xl border border-slate-200 shadow-xl p-2 space-y-0.5 max-h-80 overflow-y-auto">
-                            <button onclick="goTab('layanan','akun'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2.5 rounded-lg text-xs font-extrabold text-emerald-700 bg-emerald-50/70 border border-emerald-200/70 flex items-center gap-2 mb-1">
-                                <i data-lucide="user-circle" class="w-4 h-4"></i>
-                                <span>Area Jamaah (Khusus User)</span>
-                            </button>
+                            
                             <div class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase text-slate-400">Guest User (Langsung)</div>
                             <button onclick="goTab('layanan','qurban'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-slate-800 block">Tabungan Qurban</button>
                             <button onclick="goTab('layanan','zakat'); closeAllDropdowns()" class="nav-popup-item w-full text-left px-3 py-2 rounded-lg text-xs text-slate-600 block">Kalkulator Zakat</button>
@@ -230,14 +224,14 @@
                 <button onclick="goTab('kas')" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors nav-wiggle shadow-sm">
                     <span>Donasi Sekarang</span>
                 </button>
-                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden p-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 nav-wiggle" aria-label="Buka menu">
+                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="p-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 nav-wiggle" aria-label="Buka menu">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
         </div>
 
         <!-- MOBILE MENU -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg max-h-[80vh] overflow-y-auto">
+        <div id="mobile-menu" class="hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg max-h-[80vh] overflow-y-auto">
             <button onclick="goTab('beranda'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Beranda</button>
             <div>
                 <button onclick="toggleMobileSub('msub-agenda')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">
@@ -254,7 +248,6 @@
                     <span>Layanan Umat</span><i data-lucide="chevron-down" class="w-4 h-4"></i>
                 </button>
                 <div id="msub-layanan" class="mobile-sub pl-4 space-y-1 border-l-2 border-emerald-200 ml-3">
-                    <button onclick="goTab('layanan','akun'); tutupMobileMenu()" class="block w-full text-left px-3 py-2 text-xs font-extrabold text-emerald-700">👤 Area Jamaah (Khusus User)</button>
                     <button onclick="goTab('layanan','qurban'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs font-bold text-slate-700">Tabungan Qurban</button>
                     <button onclick="goTab('layanan','zakat'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Kalkulator Zakat</button>
                     <button onclick="goTab('layanan','beras'); tutupMobileMenu()" class="block w-full text-left px-3 py-1.5 text-xs text-slate-600">Beras Barokah</button>
@@ -264,6 +257,7 @@
             </div>
             <button onclick="goTab('kas'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Laporan & Donasi</button>
             <button onclick="goTab('profil'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Tentang Kami</button>
+            <button onclick="goTab('layanan','akun'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">👤 Area Jamaah</button>
         </div>
     </header>
 
@@ -292,7 +286,6 @@
                     <li><button onclick="goTab('beranda')" class="hover:text-emerald-400">Beranda</button></li>
                     <li><button onclick="goTab('agenda', null, 'rutinan')" class="hover:text-emerald-400">Program Rutinan Mingguan</button></li>
                     <li><button onclick="goTab('agenda', null, 'phbi')" class="hover:text-emerald-400">Program PHBI (Hari Besar Islam)</button></li>
-                    <li><button onclick="goTab('layanan','akun')" class="hover:text-emerald-400">Area Jamaah (Khusus User)</button></li>
                     <li><button onclick="goTab('kas')" class="hover:text-emerald-400">Laporan Kas & Donasi</button></li>
                 </ul>
             </div>
@@ -399,6 +392,10 @@
             'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=800&q=80'
         ];
 
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         function pickField(obj, keys, fallback = '') {
             for (const k of keys) {
                 if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
@@ -477,8 +474,8 @@
         let activeLayanan = 'qurban';
         let activeAgendaFilter = 'semua';
         let isArtikelFullscreen = false;
-        let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [] };
-        let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
+        let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [], status: 'memuat' };
+        let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Sunrise: '05:33', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
         let hijriDateStr = '10 Rajab 1448 H';
         let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
 
@@ -507,7 +504,6 @@
 
         const USER_STORAGE_KEY = 'albarokah_user_session_v1';
         let currentUser = JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
-        let userQurbanRecord = null;
         let userNoteKey = (wa) => `albarokah_user_notes_${wa}`;
 
         let artikelData = [
@@ -550,6 +546,54 @@
             const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
             const txt = await (await fetch(url)).text();
             return JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+        }
+
+        let jadwalKhutbah = { status: 'memuat', rows: [] };
+        let jadwalTarawih = { status: 'memuat', rows: [] };
+
+        // Kolom dicocokkan lewat judulnya. Jika tab belum dibuat, Google mengirim tab pertama, jadi judul wajib dicek.
+        async function fetchJadwal(tab, kolom) {
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
+            const txt = await (await fetch(url)).text();
+            const { table } = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+            const judul = table.cols.map(c => String(c.label || '').trim().toLowerCase());
+            const posisi = kolom.map(k => judul.indexOf(k.toLowerCase()));
+            if (posisi.includes(-1)) throw new Error(`Judul kolom tab ${tab} tidak sesuai`);
+            return (table.rows || []).map(r => posisi.map(i => {
+                const sel = r.c[i];
+                return { v: sel?.v ?? '', teks: String(sel?.f ?? sel?.v ?? '').trim() };
+            })).filter(baris => baris.some(s => s.teks));
+        }
+
+        async function loadJadwalPetugas() {
+            const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+            const belumLewat = sel => {
+                const m = String(sel.v).match(/^Date\((\d+),(\d+),(\d+)/);
+                return !m || new Date(+m[1], +m[2], +m[3]) >= hariIni;
+            };
+            try {
+                const rows = await fetchJadwal('KHUTBAH', ['Tanggal', 'Khatib', 'Imam', 'Tema']);
+                jadwalKhutbah = { status: 'siap', rows: rows.filter(r => belumLewat(r[0])).slice(0, 4) };
+            } catch (e) { jadwalKhutbah.status = 'gagal'; }
+            try {
+                const rows = await fetchJadwal('TARAWIH', ['Malam', 'Tanggal', 'Imam', 'Penceramah']);
+                jadwalTarawih = { status: 'siap', rows };
+            } catch (e) { jadwalTarawih.status = 'gagal'; }
+            if (activeTab === 'beranda') renderView();
+        }
+
+        function tabelJadwal(judul, kepala, data) {
+            const pesan = data.status === 'memuat' ? 'Memuat jadwal...' : data.status === 'gagal' ? 'Jadwal belum tersedia.' : 'Belum ada jadwal yang akan datang.';
+            const isi = data.rows.length
+                ? data.rows.map(r => `<tr>${r.map(s => `<td class="py-2.5 px-4">${esc(s.teks) || '-'}</td>`).join('')}</tr>`).join('')
+                : `<tr><td colspan="${kepala.length}" class="py-6 px-4 text-center text-slate-400">${pesan}</td></tr>`;
+            return `<div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs">
+                <h3 class="bg-slate-50 px-4 py-3 border-b border-slate-200 font-bold text-slate-900">${judul}</h3>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto"><table class="w-full text-left text-sm">
+                    <thead class="bg-slate-100 text-slate-600 text-xs uppercase"><tr>${kepala.map(k => `<th class="py-2.5 px-4">${k}</th>`).join('')}</tr></thead>
+                    <tbody class="divide-y divide-slate-200">${isi}</tbody>
+                </table></div>
+            </div>`;
         }
 
         async function loadDynamicContent() {
@@ -602,7 +646,7 @@
                                 ]));
 
                                 return {
-                                    id: pickField(item, ['ID', 'id'], idx + 1),
+                                    id: idx + 1,
                                     kat,
                                     tgl: formatTanggalId(tglRaw),
                                     penulis: String(pickField(item, ['Penulis', 'penulis', 'author'], 'DKM Al-Barokah 09')).trim(),
@@ -659,21 +703,10 @@
             e.preventDefault();
             const namaInput = document.getElementById('user-login-nama').value.trim();
             const waInput = normWA(document.getElementById('user-login-wa').value.trim());
-            const btn = document.getElementById('btn-user-login');
             if (!waInput || waInput.length < 9) { toast('Masukkan nomor WhatsApp yang valid.'); return; }
 
-            btn.disabled = true; btn.textContent = 'Mencocokkan data...';
-            userQurbanRecord = null;
-            try {
-                const res = await fetch(`${QURBAN_APPS_SCRIPT_URL}?action=cekUser&wa=${encodeURIComponent(waInput)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.found) userQurbanRecord = data.record || data;
-                }
-            } catch (err) {}
-
             currentUser = {
-                nama: (userQurbanRecord && userQurbanRecord.namaPendaftar) || namaInput || 'Jamaah Al-Barokah',
+                nama: namaInput || 'Jamaah Al-Barokah',
                 wa: waInput,
                 loginAt: new Date().toLocaleDateString('id-ID')
             };
@@ -683,7 +716,7 @@
         }
 
         function logoutAreaJamaah() {
-            currentUser = null; userQurbanRecord = null;
+            currentUser = null;
             localStorage.removeItem(USER_STORAGE_KEY);
             toast('Anda telah keluar dari Area Jamaah.');
             renderView();
@@ -773,21 +806,21 @@
             const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
             const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
             const candidates = buildImgCandidates(a.rawFoto || a.foto, fallbackFoto);
-            const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
+            const fallbackJson = esc(JSON.stringify(candidates.slice(1)));
             return `
                 <div class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all reveal reveal-delay-${(idx % 3) + 1} flex flex-col">
                     <div class="relative h-48 bg-slate-200 overflow-hidden">
-                        <img src="${candidates[0] || fallbackFoto}" alt="${a.judul}" data-raw-src="${a.rawFoto || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
+                        <img src="${esc(candidates[0] || fallbackFoto)}" alt="${esc(a.judul)}" data-raw-src="${esc(a.rawFoto)}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${esc(a.kategori)}</span>
                     </div>
                     <div class="p-6 flex-grow flex flex-col justify-between">
                         <div>
-                            <span class="text-xs font-bold ${textAccent} uppercase">${a.hari}</span>
-                            <h3 class="font-bold text-xl text-slate-900 mt-1.5">${a.judul}</h3>
-                            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${a.ket}</p>
+                            <span class="text-xs font-bold ${textAccent} uppercase">${esc(a.hari)}</span>
+                            <h3 class="font-bold text-xl text-slate-900 mt-1.5">${esc(a.judul)}</h3>
+                            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${esc(a.ket)}</p>
                         </div>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                            <span class="font-semibold text-slate-500">Pengampu: <span class="text-slate-700">${a.pemateri}</span></span>
+                            <span class="font-semibold text-slate-500">Pengampu: <span class="text-slate-700">${esc(a.pemateri)}</span></span>
                             ${a.aksiLabel ? `<button onclick="goTab('${a.aksiTab}','${a.aksiSub}')" class="font-bold text-emerald-700 hover:underline shrink-0">${a.aksiLabel}</button>` : ''}
                         </div>
                     </div>
@@ -798,10 +831,19 @@
             const main = document.getElementById('app-main');
             if (activeTab === 'beranda') {
                 const nextP = getNextPrayerInfo();
+                const t5 = k => String(jadwalSholat[k] || '--:--').slice(0, 5);
+                const tambahMenit = (jam, menit) => {
+                    const [h, m] = jam.split(':').map(Number);
+                    const total = h * 60 + m + menit;
+                    return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+                };
                 const prayerCards = [
-                    { k: 'Imsak', n: 'Imsak', t: jadwalSholat.Imsak }, { k: 'Fajr', n: 'Subuh', t: jadwalSholat.Fajr },
-                    { k: 'Dhuhr', n: 'Dzuhur', t: jadwalSholat.Dhuhr }, { k: 'Asr', n: 'Ashar', t: jadwalSholat.Asr },
-                    { k: 'Maghrib', n: 'Maghrib', t: jadwalSholat.Maghrib }, { k: 'Isha', n: 'Isya', t: jadwalSholat.Isha }
+                    { k: 'Imsak', n: 'Sahur / Imsak', t: t5('Imsak'), c: 'batas sahur' },
+                    { k: 'Fajr', n: 'Subuh', t: t5('Fajr') },
+                    { k: 'Sunrise', n: 'Terbit / Syuruq', t: t5('Sunrise') },
+                    { k: 'Dhuha', n: 'Dhuha', t: tambahMenit(t5('Sunrise'), 28), c: 'perkiraan awal' },
+                    { k: 'Dhuhr', n: 'Dzuhur', t: t5('Dhuhr') }, { k: 'Asr', n: 'Ashar', t: t5('Asr') },
+                    { k: 'Maghrib', n: 'Maghrib / Tenggelam', t: t5('Maghrib') }, { k: 'Isha', n: 'Isya', t: t5('Isha') }
                 ];
 
                 main.innerHTML = `
@@ -819,11 +861,30 @@
                                 </p>
                                 <div class="flex flex-wrap gap-3 pt-2">
                                     <button onclick="goTab('layanan','qurban')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Layanan Umat</button>
-                                    <button onclick="goTab('layanan','akun')" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 nav-wiggle">Area Jamaah</button>
+                                    
                                     <button onclick="goTab('agenda', null, 'phbi')" class="px-6 py-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-bold text-sm border border-amber-400/30 nav-wiggle">Program PHBI</button>
                                 </div>
                             </div>
                             <div class="lg:col-span-5 ramadhan-hero-card text-white p-6 sm:p-7 rounded-2xl text-center space-y-5">
+                                <div class="relative z-10 space-y-3 pb-5 border-b border-white/15">
+                                    <p class="text-[11px] font-bold tracking-widest uppercase text-amber-200">Waktu Sekarang (WIB)</p>
+                                    <div class="grid grid-cols-3 gap-2.5">
+                                    <div class="rc-box rounded-xl py-3 px-1">
+                                        <span id="clk-h" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Jam</span>
+                                    </div>
+                                    <div class="rc-box rounded-xl py-3 px-1">
+                                        <span id="clk-m" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Menit</span>
+                                    </div>
+                                    <div class="rc-box rounded-xl py-3 px-1">
+                                        <span id="clk-s" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
+                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Detik</span>
+                                    </div>
+                                    </div>
+                                    <p id="date-today-label" class="text-sm font-semibold text-white">Hari Ini</p>
+                                    <p id="hijri-bottom-badge" class="text-sm font-bold text-amber-200">${hijriDateStr}</p>
+                                </div>
                                 <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-amber-300/35 text-amber-200 text-[11px] font-bold tracking-widest uppercase">
                                     <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
                                     <span>Menuju Ramadhan 1448 H</span>
@@ -864,44 +925,35 @@
 
                     <section class="bg-white/80 backdrop-blur-sm border-b border-slate-200/80">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
-                                <span class="text-slate-300 hidden sm:inline">|</span>
-                                <span class="font-semibold text-slate-700">WIB: <b id="live-clock" class="font-mono">00:00:00</b></span>
-                                <span class="text-slate-300 hidden sm:inline">|</span>
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-                                    <span>🌙 Ramadhan 1448 H:</span>
-                                    <span id="ramadhan-countdown" class="font-mono">-- Hr -- Jm -- Mnt -- Dtk</span>
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span id="date-today-label" class="text-slate-600 font-medium">Hari Ini</span>
-                                <span class="text-slate-300">•</span>
-                                <span id="hijri-bottom-badge" class="font-bold text-emerald-700">${hijriDateStr}</span>
-                            </div>
+                            <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
                         </div>
                     </section>
 
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 reveal">
                         <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
                             <div>
-                                <h2 class="text-2xl font-extrabold text-slate-900">Jadwal Sholat Kota Bandung</h2>
+                                <h2 class="text-2xl font-extrabold text-slate-900">Jadwal Sholat & Waktu Harian Kota Bandung</h2>
                                 <p class="text-sm text-slate-600 mt-1">Adzan berikutnya: <b class="text-emerald-700">${nextP.label} (${nextP.time})</b> — ${nextP.countdown}</p>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
                             ${prayerCards.map(p => {
                                 const isNext = p.k === nextP.key;
-                                return `<div class="p-4 rounded-xl border text-center shadow-2xs ${isNext ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200/80'}"><span class="text-xs font-bold uppercase ${isNext ? 'text-emerald-100' : 'text-slate-500'}">${p.n}</span><div class="text-2xl font-extrabold font-mono mt-1">${p.t}</div></div>`;
+                                return `<div class="p-4 rounded-xl border text-center shadow-2xs ${isNext ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200/80'}"><span class="text-xs font-bold uppercase ${isNext ? 'text-emerald-100' : 'text-slate-500'}">${p.n}</span><div class="text-2xl font-extrabold font-mono mt-1">${p.t}</div>${p.c ? `<span class="block text-[10px] opacity-70">${p.c}</span>` : ''}</div>`;
                             }).join('')}
                         </div>
+                    </section>
+
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        ${tabelJadwal("Jadwal Khutbah Jum'at", ['Tanggal', 'Khatib', 'Imam', 'Tema'], jadwalKhutbah)}
+                        ${tabelJadwal('Jadwal Imam Tarawih', ['Malam', 'Tanggal', 'Imam', 'Penceramah'], jadwalTarawih)}
                     </section>
 
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 reveal">
                         <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
                             <div>
-                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${siteConfig.subjudul_kegiatan}</span>
-                                <h2 class="text-2xl font-extrabold text-slate-900">${siteConfig.judul_kegiatan}</h2>
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${esc(siteConfig.subjudul_kegiatan)}</span>
+                                <h2 class="text-2xl font-extrabold text-slate-900">${esc(siteConfig.judul_kegiatan)}</h2>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button onclick="slideAgenda(-1)" class="w-9 h-9 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 flex items-center justify-center text-slate-700 font-bold nav-wiggle shadow-2xs">‹</button>
@@ -915,20 +967,20 @@
                                 const textAccent = a.tipe === 'phbi' ? 'text-amber-700' : 'text-emerald-700';
                                 const fallbackFoto = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
                                 const candidates = buildImgCandidates(a.rawFoto || a.foto, fallbackFoto);
-                                const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
+                                const fallbackJson = esc(JSON.stringify(candidates.slice(1)));
                                 return `
                                 <div class="agenda-card min-w-[290px] sm:min-w-[330px] max-w-[330px] bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all shrink-0 flex flex-col">
                                     <div class="relative h-44 bg-slate-200 overflow-hidden">
-                                        <img src="${candidates[0] || fallbackFoto}" alt="${a.judul}" data-raw-src="${a.rawFoto || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
-                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${a.kategori}</span>
+                                        <img src="${esc(candidates[0] || fallbackFoto)}" alt="${esc(a.judul)}" data-raw-src="${esc(a.rawFoto)}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackFoto}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${badgeColor} text-white text-[11px] font-bold shadow">${esc(a.kategori)}</span>
                                     </div>
                                     <div class="p-5 flex-grow flex flex-col justify-between">
                                         <div>
-                                            <span class="text-[11px] font-bold ${textAccent} uppercase block">${a.hari}</span>
-                                            <h3 class="font-bold text-lg text-slate-900 mt-1">${a.judul}</h3>
-                                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${a.ket}</p>
+                                            <span class="text-[11px] font-bold ${textAccent} uppercase block">${esc(a.hari)}</span>
+                                            <h3 class="font-bold text-lg text-slate-900 mt-1">${esc(a.judul)}</h3>
+                                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(a.ket)}</p>
                                         </div>
-                                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-500">Pengampu: <span class="text-slate-700">${a.pemateri}</span></div>
+                                        <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] font-semibold text-slate-500">Pengampu: <span class="text-slate-700">${esc(a.pemateri)}</span></div>
                                     </div>
                                 </div>`;
                             }).join('')}
@@ -940,7 +992,7 @@
                             <div class="lg:col-span-8 space-y-6 reveal">
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-emerald-600 pb-3">
                                     <div>
-                                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${siteConfig.subjudul_artikel}</span>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${esc(siteConfig.subjudul_artikel)}</span>
                                         <h2 class="text-2xl font-extrabold text-slate-900">Artikel Edukasi & Informasi</h2>
                                     </div>
                                     <span class="text-[11px] text-slate-500">Klik judul untuk ubah suasana background</span>
@@ -950,22 +1002,22 @@
                                         const theme = bgThemeMap[a.tema] || bgThemeMap.emerald;
                                         const fallbackUrl = FALLBACK_ARTIKEL_IMGS[idx % FALLBACK_ARTIKEL_IMGS.length];
                                         const candidates = buildImgCandidates(a.rawImgSource || a.gambar, fallbackUrl);
-                                        const fallbackJson = JSON.stringify(candidates.slice(1)).replace(/"/g, '&quot;');
+                                        const fallbackJson = esc(JSON.stringify(candidates.slice(1)));
                                         return `
                                         <article class="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col reveal reveal-delay-${(idx % 3) + 1}">
                                             <div class="relative h-48 bg-slate-200 overflow-hidden cursor-pointer" onclick="bukaModalArtikel(${a.id})">
-                                                <img src="${candidates[0] || fallbackUrl}" alt="${a.judul}" data-raw-src="${a.rawImgSource || ''}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackUrl}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
-                                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${theme.header} text-white text-[11px] font-bold shadow">${a.kat}</span>
+                                                <img src="${esc(candidates[0] || fallbackUrl)}" alt="${esc(a.judul)}" data-raw-src="${esc(a.rawImgSource)}" data-fallbacks="${fallbackJson}" onerror="handleImgFallback(this, '${fallbackUrl}')" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded ${theme.header} text-white text-[11px] font-bold shadow">${esc(a.kat)}</span>
                                             </div>
                                             <div class="p-5 flex-grow flex flex-col justify-between">
                                                 <div>
                                                     <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-semibold uppercase mb-1.5">
-                                                        <span>${a.tgl}</span>
+                                                        <span>${esc(a.tgl)}</span>
                                                         <span>•</span>
-                                                        <span>${a.penulis}</span>
+                                                        <span>${esc(a.penulis)}</span>
                                                     </div>
-                                                    <h3 class="font-bold text-lg text-slate-900 leading-snug hover:text-emerald-700 cursor-pointer" onclick="bukaModalArtikel(${a.id})">${a.judul}</h3>
-                                                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">${a.ringkasan}</p>
+                                                    <h3 class="font-bold text-lg text-slate-900 leading-snug hover:text-emerald-700 cursor-pointer" onclick="bukaModalArtikel(${a.id})">${esc(a.judul)}</h3>
+                                                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">${esc(a.ringkasan)}</p>
                                                 </div>
                                                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                                                     <button onclick="bukaModalArtikel(${a.id})" class="font-bold text-emerald-700 hover:underline nav-wiggle">Baca Selengkapnya →</button>
@@ -978,13 +1030,6 @@
                             </div>
 
                             <aside class="lg:col-span-4 space-y-6 reveal reveal-delay-2">
-                                <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
-                                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">Area Jamaah (Khusus User)</h3>
-                                    <p class="text-xs text-slate-600 mb-3 leading-relaxed">Masuk dengan nomor WhatsApp Anda untuk cek status pribadi tabungan qurban dan catatan infaq rutin.</p>
-                                    <button onclick="goTab('layanan','akun')" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs nav-wiggle">
-                                        ${currentUser ? `Buka Akun (${currentUser.nama}) →` : 'Masuk Area Jamaah →'}
-                                    </button>
-                                </div>
                                 <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-2xs">
                                     <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5">Guest User (Tanpa Login)</h3>
                                     <div class="grid grid-cols-2 gap-2 text-xs font-bold">
@@ -1004,8 +1049,8 @@
                 main.innerHTML = `
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                         <div class="border-b border-slate-200 pb-6 mb-6 reveal">
-                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${siteConfig.subjudul_kegiatan}</span>
-                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">${siteConfig.judul_kegiatan}</h2>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">${esc(siteConfig.subjudul_kegiatan)}</span>
+                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">${esc(siteConfig.judul_kegiatan)}</h2>
                         </div>
                         <div class="flex flex-wrap items-center gap-3 mb-10">
                             <button onclick="goTab('agenda', null, 'semua')" class="px-4 py-2 rounded-lg text-sm font-bold nav-wiggle ${activeAgendaFilter === 'semua' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'}">Semua Program</button>
@@ -1014,12 +1059,12 @@
                         </div>
                         ${(activeAgendaFilter === 'semua' || activeAgendaFilter === 'rutinan') ? `
                         <div class="mb-12">
-                            <div class="flex items-center gap-3 mb-5"><span class="w-1.5 h-6 rounded-full bg-emerald-600"></span><h3 class="text-xl font-extrabold text-slate-900">${siteConfig.subjudul_rutinan}</h3></div>
+                            <div class="flex items-center gap-3 mb-5"><span class="w-1.5 h-6 rounded-full bg-emerald-600"></span><h3 class="text-xl font-extrabold text-slate-900">${esc(siteConfig.subjudul_rutinan)}</h3></div>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">${rutinanList.map((a, idx) => renderAgendaCard(a, idx)).join('')}</div>
                         </div>` : ''}
                         ${(activeAgendaFilter === 'semua' || activeAgendaFilter === 'phbi') ? `
                         <div>
-                            <div class="flex items-center gap-3 mb-5"><span class="w-1.5 h-6 rounded-full bg-amber-600"></span><h3 class="text-xl font-extrabold text-slate-900">${siteConfig.subjudul_phbi}</h3></div>
+                            <div class="flex items-center gap-3 mb-5"><span class="w-1.5 h-6 rounded-full bg-amber-600"></span><h3 class="text-xl font-extrabold text-slate-900">${esc(siteConfig.subjudul_phbi)}</h3></div>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${phbiList.map((a, idx) => renderAgendaCard(a, idx)).join('')}</div>
                         </div>` : ''}
                     </div>`;
@@ -1027,7 +1072,7 @@
                 const tabs = [
                     { id: 'qurban', label: 'Tabungan Qurban' }, { id: 'zakat', label: 'Kalkulator Zakat' },
                     { id: 'beras', label: 'Beras Barokah' }, { id: 'jumat', label: 'Jum\'at Berkah' },
-                    { id: 'infaq', label: 'Infaq & Shodaqoh' }, { id: 'akun', label: '👤 Area Jamaah (Khusus User)' }
+                    { id: 'infaq', label: 'Infaq & Shodaqoh' }
                 ];
                 let body = '';
                 if (activeLayanan === 'akun') {
@@ -1050,20 +1095,13 @@
                         body = `
                             <div class="space-y-6 reveal">
                                 <div class="bg-slate-900 text-white p-6 rounded-xl flex flex-wrap items-center justify-between gap-4">
-                                    <div><span class="text-xs font-bold uppercase text-emerald-400">Area Jamaah • Khusus User</span><h3 class="text-2xl font-extrabold mt-1">Assalamu'alaikum, ${currentUser.nama}</h3><p class="text-xs text-slate-300 mt-1 font-mono">No. WA: ${currentUser.wa}</p></div>
+                                    <div><span class="text-xs font-bold uppercase text-emerald-400">Area Jamaah • Khusus User</span><h3 class="text-2xl font-extrabold mt-1">Assalamu'alaikum, ${esc(currentUser.nama)}</h3><p class="text-xs text-slate-300 mt-1 font-mono">No. WA: ${esc(currentUser.wa)}</p></div>
                                     <button onclick="logoutAreaJamaah()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 nav-wiggle">Keluar Akun</button>
                                 </div>
                                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                     <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
                                         <h4 class="font-bold text-base text-slate-900 border-b border-slate-200 pb-2">Status Tabungan Qurban Pribadi</h4>
-                                        ${userQurbanRecord ? `
-                                            <div class="grid grid-cols-2 gap-3 text-xs">
-                                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Hewan</span><b class="text-slate-900 text-sm">${userQurbanRecord.jenisHewan || '-'}</b></div>
-                                                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Target</span><b class="text-emerald-700 text-sm font-mono">${rp(userQurbanRecord.harga)}</b></div>
-                                                <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200"><span class="text-emerald-700 block">Terkumpul</span><b class="text-emerald-800 text-sm font-mono">${rp(userQurbanRecord.terkumpul || 0)}</b></div>
-                                                <div class="p-3 rounded-lg bg-amber-50 border border-amber-200"><span class="text-amber-800 block">Sisa</span><b class="text-amber-900 text-sm font-mono">${rp(userQurbanRecord.sisa || 0)}</b></div>
-                                            </div>
-                                        ` : `<div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-600">Belum ada data Tabungan Qurban otomatis untuk nomor <b>${currentUser.wa}</b>.</div>`}
+                                        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-600">Demi keamanan data, status tabungan dikonfirmasi langsung oleh Panitia Qurban lewat WhatsApp.</div>
                                         <div class="flex flex-wrap gap-2.5">
                                             <a href="https://wa.me/${WA_PANITIA_QURBAN}?text=${encodeURIComponent(waConfirmMsg)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs nav-wiggle">Konfirmasi Setoran WA</a>
                                             <button onclick="goTab('layanan','qurban')" class="px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 nav-wiggle">Daftar / Simulasi Qurban</button>
@@ -1071,8 +1109,8 @@
                                     </div>
                                     <form onsubmit="simpanCatatanUser(event)" class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
                                         <h4 class="font-bold text-base text-slate-900 border-b border-slate-200 pb-2">Catatan Ibadah & Target Pribadi</h4>
-                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Target Infaq Bulanan</label><input id="un-infaq" type="text" value="${savedNote.targetInfaq || ''}" placeholder="Contoh: Rp 100.000 / bulan" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
-                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Pengingat Kajian / Catatan</label><textarea id="un-pengingat" rows="3" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">${savedNote.pengingat || ''}</textarea></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Target Infaq Bulanan</label><input id="un-infaq" type="text" value="${esc(savedNote.targetInfaq)}" placeholder="Contoh: Rp 100.000 / bulan" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" /></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Pengingat Kajian / Catatan</label><textarea id="un-pengingat" rows="3" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm">${esc(savedNote.pengingat)}</textarea></div>
                                         <button type="submit" class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs nav-wiggle">Simpan Catatan</button>
                                     </form>
                                 </div>
@@ -1146,7 +1184,7 @@
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                         <div class="border-b border-slate-200 pb-6 mb-6 reveal">
                             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Guest User & Khusus User</span>
-                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Layanan Umat & Area Jamaah</h2>
+                            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">${activeLayanan === 'akun' ? 'Area Jamaah' : 'Layanan Umat'}</h2>
                         </div>
                         <div class="flex items-center gap-6 overflow-x-auto no-scrollbar border-b border-slate-200 mb-8 text-sm">
                             ${tabs.map(t => `<button onclick="goTab('layanan','${t.id}')" class="pb-3 whitespace-nowrap font-bold transition-colors nav-wiggle ${activeLayanan === t.id ? 'text-emerald-700 border-b-2 border-emerald-700' : 'text-slate-500 hover:text-slate-900'}">${t.label}</button>`).join('')}
@@ -1158,9 +1196,9 @@
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                         <div class="border-b border-slate-200 pb-6 mb-8 reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Transparansi Keuangan</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">Laporan Kas & Rekening Donasi</h2></div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 reveal">
-                            <div class="bg-slate-900 text-white p-6 rounded-xl shadow-xs"><span class="text-xs text-emerald-400 font-bold uppercase">Saldo Dana Pembangunan</span><div class="text-3xl font-extrabold font-mono mt-2">${rp(kasState.saldo)}</div></div>
-                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pemasukan</span><div class="text-2xl font-extrabold text-emerald-700 font-mono mt-2">${rp(kasState.masuk)}</div></div>
-                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pengeluaran</span><div class="text-2xl font-extrabold text-rose-600 font-mono mt-2">${rp(kasState.keluar)}</div></div>
+                            <div class="bg-slate-900 text-white p-6 rounded-xl shadow-xs"><span class="text-xs text-emerald-400 font-bold uppercase">Saldo Dana Pembangunan</span><div class="text-3xl font-extrabold font-mono mt-2">${kasState.status === 'siap' ? rp(kasState.saldo) : '—'}</div></div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pemasukan</span><div class="text-2xl font-extrabold text-emerald-700 font-mono mt-2">${kasState.status === 'siap' ? rp(kasState.masuk) : '—'}</div></div>
+                            <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pengeluaran</span><div class="text-2xl font-extrabold text-rose-600 font-mono mt-2">${kasState.status === 'siap' ? rp(kasState.keluar) : '—'}</div></div>
                         </div>
                         <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-xl mb-8 flex flex-wrap items-center justify-between gap-4 reveal">
                             <div><span class="text-xs font-bold text-emerald-700 uppercase">Rekening Resmi Donasi (BSI)</span><div class="text-xl font-extrabold text-slate-900 mt-0.5 font-mono">7302 811 959</div><span class="text-xs text-slate-600">a.n. MESJID AL-BAROKAH</span></div>
@@ -1171,7 +1209,7 @@
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-sm">
                                     <thead class="bg-slate-100 text-slate-600 border-b border-slate-200 text-xs uppercase"><tr><th class="py-3 px-6">Tanggal</th><th class="py-3 px-6 text-right">Pemasukan</th><th class="py-3 px-6 text-right">Pengeluaran</th><th class="py-3 px-6">Keterangan / Donatur</th></tr></thead>
-                                    <tbody class="divide-y divide-slate-200">${kasState.mutasi.length ? kasState.mutasi.map(m => `<tr><td class="py-3 px-6 font-medium text-slate-700">${m.tgl}</td><td class="py-3 px-6 text-right font-mono font-bold text-emerald-700">${m.masuk ? rp(m.masuk) : '-'}</td><td class="py-3 px-6 text-right font-mono font-bold text-rose-600">${m.keluar ? rp(m.keluar) : '-'}</td><td class="py-3 px-6 text-slate-600">${m.ket}</td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">Memuat data mutasi...</td></tr>`}</tbody>
+                                    <tbody class="divide-y divide-slate-200">${kasState.mutasi.length ? kasState.mutasi.map(m => `<tr><td class="py-3 px-6 font-medium text-slate-700">${esc(m.tgl)}</td><td class="py-3 px-6 text-right font-mono font-bold text-emerald-700">${m.masuk ? rp(m.masuk) : '-'}</td><td class="py-3 px-6 text-right font-mono font-bold text-rose-600">${m.keluar ? rp(m.keluar) : '-'}</td><td class="py-3 px-6 text-slate-600">${esc(m.ket)}</td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">${kasState.status === 'gagal' ? 'Data kas gagal dimuat. Periksa koneksi lalu muat ulang halaman.' : kasState.status === 'siap' ? 'Belum ada data mutasi.' : 'Memuat data mutasi...'}</td></tr>`}</tbody>
                                 </table>
                             </div>
                         </div>
@@ -1234,10 +1272,20 @@
                 cicilan: Number(String(document.getElementById('q-cicil')?.value || 0).replace(/[^0-9]/g, '')) || 0
             };
             btn.disabled = true; btn.textContent = 'Menyimpan data...';
-            try { await fetch(QURBAN_APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); toast('Data pendaftaran qurban tersimpan!'); } catch (err) {}
+            // Jendela dibuka sebelum menunggu server agar tidak diblokir browser
+            const waWindow = window.open('', '_blank');
+            if (waWindow) waWindow.opener = null;
+            let tersimpan = false;
+            try {
+                const res = await fetch(QURBAN_APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+                const balasan = await res.text();
+                tersimpan = res.ok && !/"(success|ok)"\s*:\s*false|"(status|result)"\s*:\s*"(error|gagal)"/i.test(balasan);
+            } catch (err) {}
+            toast(tersimpan ? 'Data pendaftaran qurban terkirim.' : 'Penyimpanan belum bisa dipastikan. Mohon kirim pesan WhatsApp ke Panitia.');
             const waMsg = `Assalamu'alaikum Panitia Qurban Al-Barokah 09,\nSaya mendaftar Tabungan Qurban:\n• Nama Pendaftar: ${payload.namaPendaftar}\n• Nama Pengurban: ${payload.namaPengurban}\n• No. WA/Telp: ${payload.telepon}\n• Alamat: ${payload.alamat} (${payload.rt})\n• Hewan: ${payload.jenisHewan} (${rp(payload.harga)})\n• Cicilan: ${rp(payload.cicilan)}/bln (${payload.tenor} bulan)`;
             btn.disabled = false; btn.textContent = 'Simpan ke Spreadsheet & Konfirmasi WA Panitia';
-            window.open(`https://wa.me/${WA_PANITIA_QURBAN}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener,noreferrer');
+            const waUrl = `https://wa.me/${WA_PANITIA_QURBAN}?text=${encodeURIComponent(waMsg)}`;
+            if (waWindow) waWindow.location.href = waUrl; else window.location.href = waUrl;
             tutupModalQurban();
         }
         function hitungZakatMaal(val) {
@@ -1294,7 +1342,7 @@
             document.getElementById('ma-header').className = `${theme.header} text-white px-6 py-4 flex items-center justify-between transition-colors duration-500 shrink-0`;
             document.getElementById('ma-kat').textContent = a.kat;
             document.getElementById('ma-judul').textContent = a.judul;
-            document.getElementById('ma-meta').textContent = `${a.penulis} • ${a.tgl}`;
+            document.getElementById('ma-meta').textContent = `${esc(a.penulis)} • ${esc(a.tgl)}`;
             const maImg = document.getElementById('ma-img');
             if (maImg) {
                 const idx = artikelData.findIndex(x => x.id === id);
@@ -1307,7 +1355,7 @@
                 maImg.src = candidates[0] || fallbackUrl;
                 maImg.classList.remove('hidden');
             }
-            document.getElementById('ma-isi').innerHTML = a.isi.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('ma-isi').innerHTML = a.isi.map(p => `<p>${esc(p)}</p>`).join('');
             document.getElementById('artikel-modal').classList.remove('hidden');
         }
 
@@ -1331,9 +1379,12 @@
                     masuk += m; keluar += k;
                     mutasi.push({ tgl, masuk: m, keluar: k, ket: r.c[4]?.v ? String(r.c[4].v) : '-' });
                 });
-                kasState = { saldo: masuk - keluar, masuk, keluar, mutasi };
+                kasState = { saldo: masuk - keluar, masuk, keluar, mutasi, status: 'siap' };
                 if (activeTab === 'beranda' || activeTab === 'kas') renderView();
-            } catch (e) {}
+            } catch (e) {
+                kasState.status = 'gagal';
+                if (activeTab === 'kas') renderView();
+            }
         }
         async function loadPrayerWeather() {
             try {
@@ -1353,7 +1404,7 @@
         }
         function updateLiveClock() {
             const now = new Date();
-            const clk = document.getElementById('live-clock'); if (clk) clk.textContent = now.toTimeString().slice(0, 8);
+            now.toTimeString().slice(0, 8).split(':').forEach((v, i) => { const el = document.getElementById(['clk-h', 'clk-m', 'clk-s'][i]); if (el) el.textContent = v; });
             const lbl = document.getElementById('date-today-label'); if (lbl) lbl.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             const diff = RAMADHAN_TARGET_MS - now.getTime();
             const days = Math.floor(diff / 86400000);
@@ -1361,12 +1412,6 @@
             const minutes = Math.floor((diff / 60000) % 60);
             const seconds = Math.floor((diff / 1000) % 60);
             const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
-
-            const cd = document.getElementById('ramadhan-countdown');
-            if (cd) {
-                if (diff <= 0) cd.textContent = 'Marhaban Ya Ramadhan 1448 H!';
-                else cd.textContent = `${days} Hr ${pad(hours)} Jm ${pad(minutes)} Mnt ${pad(seconds)} Dtk`;
-            }
 
             const heroDays = document.getElementById('rc-hero-days');
             if (heroDays) {
@@ -1395,7 +1440,7 @@
             }
         }
         setInterval(updateLiveClock, 1000);
-        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); };
+        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas(); };
     </script>
 </body>
-</html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="4e60a46e-955e-45c7-8879-06858e8d9eeb" data-app-host="app.netlify.com" data-account-tier="free"></script>
+</html>
