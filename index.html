@@ -596,7 +596,7 @@
         async function loadJadwalPetugas() {
             const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
             try {
-                const rows = await fetchJadwal('KHUTBAH', ['Tanggal', 'Khatib', 'Imam', 'Tema']);
+                const rows = await fetchJadwal('KHUTBAH', ['Tanggal', 'Khatib', 'Imam']);
                 jadwalKhutbah = { status: 'siap', rows: rows.filter(r => !tanggalSel(r[0]) || tanggalSel(r[0]) >= hariIni).slice(0, 4) };
             } catch (e) { if (jadwalKhutbah.status !== 'siap') jadwalKhutbah.status = 'gagal'; }
             try {
@@ -609,8 +609,8 @@
         // Hanya kotak jadwal yang digambar ulang, dan hanya jika isinya berubah
         let jadwalTerakhir = '';
         function htmlJadwal() {
-            return tabelJadwal('🕌', "Jadwal Khutbah Jum'at", ['Tanggal', 'Khatib', 'Imam', 'Tema'], jadwalKhutbah, 'hijau')
-                + tabelJadwal('🌙', 'Jadwal Imam Tarawih', ['Malam', 'Tanggal', 'Imam', 'Penceramah'], jadwalTarawih, 'emas');
+            return tabelJadwal('🕌', "Jadwal Khutbah Jum'at", ['Tanggal', 'Khatib', 'Imam'], jadwalKhutbah, 'hijau')
+                + tabelJadwal('🌙', 'Jadwal Imam Tarawih & Kultum', ['Malam', 'Tanggal', 'Imam', 'Penceramah'], jadwalTarawih, 'emas');
         }
         function perbaruiTampilanJadwal() {
             const box = document.getElementById('jadwal-petugas');
@@ -988,7 +988,7 @@
                         </div>
                     </section>
 
-                    <section id="jadwal-petugas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <section id="jadwal-petugas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
                         ${jadwalTerakhir = htmlJadwal()}
                     </section>
 
