@@ -148,30 +148,34 @@
         @keyframes jdDenyut { 50% { opacity: .3; transform: scale(.7); } }
         @media (prefers-reduced-motion: reduce) { .jd-kartu, .jd-judul, .jd-ikon, .jd-live::before, .jd-baris { animation: none; } }
 
-        /* Cuaca di kotak jam */
-        .cw { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 76px; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); color: #fff; text-align: left; }
-        .cw-cerah { background: linear-gradient(135deg, #0369a1, #0ea5e9); }
-        .cw-berawan { background: linear-gradient(135deg, #475569, #64748b); }
-        .cw-kabut { background: linear-gradient(135deg, #57534e, #78716c); }
-        .cw-hujan { background: linear-gradient(135deg, #1e3a8a, #334155); }
-        .cw-petir { background: linear-gradient(135deg, #1e1b4b, #312e81); animation: cwKilat 4s infinite; }
-        .cw-cerah.cw-malam { background: linear-gradient(135deg, #0f172a, #1e3a8a); }
-        .cw-ikon { position: relative; font-size: 40px; line-height: 1; animation: cwGeser 3.5s ease-in-out infinite; }
-        .cw-cerah .cw-ikon { animation: cwPutar 14s linear infinite; filter: drop-shadow(0 0 12px #fde047); }
-        .cw-cerah.cw-malam .cw-ikon { animation: cwGeser 5s ease-in-out infinite; }
-        .cw-teks { position: relative; }
-        .cw-teks b { display: block; font-size: 16px; } .cw-teks small { display: block; opacity: .85; }
-        .cw-berawan::before, .cw-berawan::after, .cw-kabut::before, .cw-kabut::after { content: ""; position: absolute; width: 130px; height: 34px; border-radius: 99px; background: rgba(255,255,255,.18); filter: blur(6px); top: 8px; animation: cwAwan 11s linear infinite; }
-        .cw-berawan::after, .cw-kabut::after { top: 44px; animation-duration: 16s; animation-delay: -8s; }
-        .cw-tetes { position: absolute; top: -14px; width: 2px; height: 12px; border-radius: 2px; background: rgba(191,219,254,.75); animation: cwJatuh .9s linear infinite; }
-        .cw-bintang { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; top: 18%; animation: cwKedip 2s ease-in-out infinite; }
-        .cw-bintang:nth-of-type(even) { top: 72%; }
+        /* Jam dan tanggal */
+        .jam-panel { text-align: center; padding: 16px 12px; border-radius: 18px; border: 1px solid rgba(252,211,77,.45); background: rgba(255,255,255,.08); }
+        .jam-angka { display: flex; justify-content: center; gap: 6px; margin: 6px 0 10px; font: 800 clamp(38px, 11vw, 56px)/1 ui-monospace, monospace; color: #fde68a; }
+        .jam-angka em { font-style: normal; opacity: .6; animation: cwKedip 1s steps(2, start) infinite; }
+        .jam-tanggal { border-top: 1px solid rgba(255,255,255,.18); padding-top: 10px; }
+
+        /* Pemandangan cuaca */
+        .cw { position: relative; height: 112px; margin: 6px 0; display: flex; align-items: flex-end; justify-content: center; }
+        .cw-langit { position: absolute; inset: 0; overflow: hidden; }
+        .cw-langit i { position: absolute; display: block; }
+        .cw-teks { position: relative; font-size: 12px; font-weight: 700; color: #fff; background: rgba(0,0,0,.25); padding: 3px 12px; border-radius: 99px; }
+        .cw-matahari { left: calc(50% - 26px); top: 18px; width: 52px; height: 52px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 22px 8px rgba(251,191,36,.5); animation: cwSinar 3s ease-in-out infinite; }
+        .cw-matahari::before { content: ""; position: absolute; inset: -16px; border-radius: 50%; background: repeating-conic-gradient(#fde68a 0 8deg, transparent 8deg 30deg); -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%); mask: radial-gradient(circle, transparent 60%, #000 61%); animation: cwPutar 16s linear infinite; }
+        .cw-bulan { left: calc(50% - 22px); top: 16px; width: 46px; height: 46px; border-radius: 50%; box-shadow: -13px 8px 0 0 #fef3c7; transform: translate(10px, -6px); }
+        .cw-awan { width: 84px; height: 26px; border-radius: 99px; background: #e2e8f0; opacity: .92; animation: cwAwan 18s linear infinite; }
+        .cw-awan::before, .cw-awan::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+        .cw-awan::before { width: 38px; height: 38px; left: 14px; top: -18px; }
+        .cw-awan::after { width: 28px; height: 28px; right: 14px; top: -11px; }
+        .cw-awan.a1 { top: 30px; }
+        .cw-awan.a2 { top: 48px; opacity: .65; animation-duration: 26s; animation-delay: -15s; }
+        .cw-awan.a3 { top: 24px; opacity: .5; animation-duration: 22s; animation-delay: -8s; }
+        .cw-tetes { top: 50px; width: 2px; height: 11px; border-radius: 2px; background: #bfdbfe; animation: cwJatuh 1s linear infinite; }
         @keyframes cwPutar { to { transform: rotate(360deg); } }
-        @keyframes cwGeser { 50% { transform: translate(6px, -3px); } }
-        @keyframes cwAwan { from { left: -140px; } to { left: 100%; } }
-        @keyframes cwJatuh { to { transform: translateY(105px); } }
-        @keyframes cwKedip { 50% { opacity: .15; } }
-        @keyframes cwKilat { 0%, 90%, 94%, 100% { filter: brightness(1); } 92%, 96% { filter: brightness(1.8); } }
+        @keyframes cwSinar { 50% { box-shadow: 0 0 34px 14px rgba(251,191,36,.35); } }
+        @keyframes cwAwan { from { left: -100px; } to { left: 100%; } }
+        @keyframes cwJatuh { from { transform: translateY(0); opacity: 1; } to { transform: translateY(62px); opacity: 0; } }
+        @keyframes cwKedip { to { opacity: .15; } }
+        @media (prefers-reduced-motion: reduce) { .jam-angka em, .cw-langit i, .cw-langit i::before { animation: none !important; } .cw-awan.a1 { left: 20%; } .cw-awan.a2 { left: 55%; } }
 
         /* Bingkai waktu sholat */
         .ws-kartu { border-radius: 16px; border: 2px solid #34d399; background: linear-gradient(180deg, #ecfdf5, #fff 60%); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #fcd34d, 0 8px 18px -12px rgba(5,150,105,.7); transition: transform .2s ease; }
@@ -532,14 +536,15 @@
         let cuaca = null; // { jenis, label, suhu, malam }
 
         function htmlCuaca() {
-            if (!cuaca) return '<div class="cw cw-awan"><span class="cw-teks">Memuat cuaca Cigending...</span></div>';
-            const butir = (kelas, n) => Array.from({ length: n }, (_, i) => `<i class="${kelas}" style="left:${(i * 37 + 7) % 100}%;animation-delay:-${(i * 0.23 % 2).toFixed(2)}s"></i>`).join('');
+            if (!cuaca) return '<div class="cw"><span class="cw-teks">Memuat cuaca Cigending...</span></div>';
             const hujan = cuaca.jenis === 'hujan' || cuaca.jenis === 'petir';
-            const efek = hujan ? butir('cw-tetes', 22) : cuaca.jenis === 'cerah' && cuaca.malam ? butir('cw-bintang', 12) : '';
-            const ikon = cuaca.jenis === 'cerah' ? (cuaca.malam ? '🌙' : '☀️') : { berawan: cuaca.malam ? '☁️' : '⛅', kabut: '🌫️', hujan: '🌧️', petir: '⛈️' }[cuaca.jenis];
-            return `<div class="cw cw-${cuaca.jenis} ${cuaca.malam ? 'cw-malam' : ''}">${efek}
-                <span class="cw-ikon">${ikon}</span>
-                <span class="cw-teks"><b>${cuaca.label} • ${esc(cuaca.suhu)}°C</b><small>Cigending, Bandung</small></span>
+            const langit = cuaca.jenis === 'cerah' || cuaca.label === 'Cerah Berawan';
+            const benda = langit ? (cuaca.malam ? '<i class="cw-bulan"></i>' : '<i class="cw-matahari"></i>') : '';
+            const awan = cuaca.jenis === 'cerah' ? '' : '<i class="cw-awan a1"></i><i class="cw-awan a2"></i><i class="cw-awan a3"></i>';
+            const tetes = hujan ? Array.from({ length: 28 }, (_, i) => `<i class="cw-tetes" style="left:${(i * 37 + 5) % 100}%;animation-delay:-${(i * 0.17 % 1).toFixed(2)}s"></i>`).join('') : '';
+            return `<div class="cw">
+                <div class="cw-langit" aria-hidden="true">${benda}${awan}${tetes}</div>
+                <span class="cw-teks">${cuaca.label} • ${esc(cuaca.suhu)}°C • Cigending</span>
             </div>`;
         }
 
@@ -964,26 +969,15 @@
                                 </div>
                             </div>
                             <div class="lg:col-span-5 ramadhan-hero-card text-white p-6 sm:p-7 rounded-2xl text-center space-y-5">
-                                <div class="relative z-10 space-y-3 pb-5 border-b border-white/15">
+                                <div class="jam-panel relative z-10">
                                     <p class="text-[11px] font-bold tracking-widest uppercase text-amber-200">Waktu Sekarang (WIB)</p>
-                                    <div class="grid grid-cols-3 gap-2.5">
-                                    <div class="rc-box rounded-xl py-3 px-1">
-                                        <span id="clk-h" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Jam</span>
+                                    <div class="jam-angka"><span id="clk-h">--</span><em>:</em><span id="clk-m">--</span><em>:</em><span id="clk-s">--</span></div>
+                                    <div class="jam-tanggal">
+                                        <p id="date-today-label" class="text-sm font-semibold text-white">Hari Ini</p>
+                                        <p id="hijri-bottom-badge" class="text-sm font-bold text-amber-200">${hijriDateStr}</p>
                                     </div>
-                                    <div class="rc-box rounded-xl py-3 px-1">
-                                        <span id="clk-m" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Menit</span>
-                                    </div>
-                                    <div class="rc-box rounded-xl py-3 px-1">
-                                        <span id="clk-s" class="block text-2xl sm:text-3xl font-extrabold font-mono text-amber-200 leading-none">--</span>
-                                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Detik</span>
-                                    </div>
-                                    </div>
-                                    <div id="cuaca-box">${htmlCuaca()}</div>
-                                    <p id="date-today-label" class="text-sm font-semibold text-white">Hari Ini</p>
-                                    <p id="hijri-bottom-badge" class="text-sm font-bold text-amber-200">${hijriDateStr}</p>
                                 </div>
+                                <div id="cuaca-box" class="relative z-10">${htmlCuaca()}</div>
                                 <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-amber-300/35 text-amber-200 text-[11px] font-bold tracking-widest uppercase">
                                     <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]"></span>
                                     <span>Menuju Ramadhan 1448 H</span>
