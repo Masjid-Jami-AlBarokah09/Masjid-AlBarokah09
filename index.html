@@ -147,6 +147,37 @@
         @keyframes jdAyun { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
         @keyframes jdDenyut { 50% { opacity: .3; transform: scale(.7); } }
         @media (prefers-reduced-motion: reduce) { .jd-kartu, .jd-judul, .jd-ikon, .jd-live::before, .jd-baris { animation: none; } }
+
+        /* Cuaca di kotak jam */
+        .cw { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 76px; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); color: #fff; text-align: left; }
+        .cw-cerah { background: linear-gradient(135deg, #0369a1, #0ea5e9); }
+        .cw-berawan { background: linear-gradient(135deg, #475569, #64748b); }
+        .cw-kabut { background: linear-gradient(135deg, #57534e, #78716c); }
+        .cw-hujan { background: linear-gradient(135deg, #1e3a8a, #334155); }
+        .cw-petir { background: linear-gradient(135deg, #1e1b4b, #312e81); animation: cwKilat 4s infinite; }
+        .cw-cerah.cw-malam { background: linear-gradient(135deg, #0f172a, #1e3a8a); }
+        .cw-ikon { position: relative; font-size: 40px; line-height: 1; animation: cwGeser 3.5s ease-in-out infinite; }
+        .cw-cerah .cw-ikon { animation: cwPutar 14s linear infinite; filter: drop-shadow(0 0 12px #fde047); }
+        .cw-cerah.cw-malam .cw-ikon { animation: cwGeser 5s ease-in-out infinite; }
+        .cw-teks { position: relative; }
+        .cw-teks b { display: block; font-size: 16px; } .cw-teks small { display: block; opacity: .85; }
+        .cw-berawan::before, .cw-berawan::after, .cw-kabut::before, .cw-kabut::after { content: ""; position: absolute; width: 130px; height: 34px; border-radius: 99px; background: rgba(255,255,255,.18); filter: blur(6px); top: 8px; animation: cwAwan 11s linear infinite; }
+        .cw-berawan::after, .cw-kabut::after { top: 44px; animation-duration: 16s; animation-delay: -8s; }
+        .cw-tetes { position: absolute; top: -14px; width: 2px; height: 12px; border-radius: 2px; background: rgba(191,219,254,.75); animation: cwJatuh .9s linear infinite; }
+        .cw-bintang { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; top: 18%; animation: cwKedip 2s ease-in-out infinite; }
+        .cw-bintang:nth-of-type(even) { top: 72%; }
+        @keyframes cwPutar { to { transform: rotate(360deg); } }
+        @keyframes cwGeser { 50% { transform: translate(6px, -3px); } }
+        @keyframes cwAwan { from { left: -140px; } to { left: 100%; } }
+        @keyframes cwJatuh { to { transform: translateY(105px); } }
+        @keyframes cwKedip { 50% { opacity: .15; } }
+        @keyframes cwKilat { 0%, 90%, 94%, 100% { filter: brightness(1); } 92%, 96% { filter: brightness(1.8); } }
+
+        /* Bingkai waktu sholat */
+        .ws-kartu { border-radius: 16px; border: 2px solid #34d399; background: linear-gradient(180deg, #ecfdf5, #fff 60%); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #fcd34d, 0 8px 18px -12px rgba(5,150,105,.7); transition: transform .2s ease; }
+        .ws-kartu:hover { transform: translateY(-3px); }
+        .ws-aktif { border-color: #f59e0b; background: linear-gradient(180deg, #059669, #047857); box-shadow: inset 0 0 0 3px #047857, inset 0 0 0 4px #fde68a, 0 10px 22px -10px rgba(5,150,105,.9); }
+        @media (prefers-reduced-motion: reduce) { .cw, .cw *, .cw::before, .cw::after { animation: none !important; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
@@ -498,7 +529,31 @@
         let kasState = { saldo: 0, masuk: 0, keluar: 0, mutasi: [], status: 'memuat' };
         let jadwalSholat = { Imsak: '04:05', Fajr: '04:15', Sunrise: '05:33', Dhuhr: '11:48', Asr: '15:12', Maghrib: '17:58', Isha: '19:12' };
         let hijriDateStr = '10 Rajab 1448 H';
-        let weatherCigendingStr = '🌤️ Cigending: 24°C • Berawan';
+        let cuaca = null; // { jenis, label, suhu, malam }
+
+        function htmlCuaca() {
+            if (!cuaca) return '<div class="cw cw-awan"><span class="cw-teks">Memuat cuaca Cigending...</span></div>';
+            const butir = (kelas, n) => Array.from({ length: n }, (_, i) => `<i class="${kelas}" style="left:${(i * 37 + 7) % 100}%;animation-delay:-${(i * 0.23 % 2).toFixed(2)}s"></i>`).join('');
+            const hujan = cuaca.jenis === 'hujan' || cuaca.jenis === 'petir';
+            const efek = hujan ? butir('cw-tetes', 22) : cuaca.jenis === 'cerah' && cuaca.malam ? butir('cw-bintang', 12) : '';
+            const ikon = cuaca.jenis === 'cerah' ? (cuaca.malam ? '🌙' : '☀️') : { berawan: cuaca.malam ? '☁️' : '⛅', kabut: '🌫️', hujan: '🌧️', petir: '⛈️' }[cuaca.jenis];
+            return `<div class="cw cw-${cuaca.jenis} ${cuaca.malam ? 'cw-malam' : ''}">${efek}
+                <span class="cw-ikon">${ikon}</span>
+                <span class="cw-teks"><b>${cuaca.label} • ${esc(cuaca.suhu)}°C</b><small>Cigending, Bandung</small></span>
+            </div>`;
+        }
+
+        async function loadCuaca() {
+            try {
+                const res = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')).json();
+                const cw = res.current_weather, k = cw.weathercode;
+                const [jenis, label] = k >= 95 ? ['petir', 'Hujan Petir'] : k >= 51 ? ['hujan', 'Hujan'] : k >= 45 ? ['kabut', 'Berkabut']
+                    : k >= 2 ? ['berawan', k === 2 ? 'Cerah Berawan' : 'Berawan'] : ['cerah', 'Cerah'];
+                cuaca = { jenis, label, suhu: cw.temperature, malam: cw.is_day === 0 };
+                const box = document.getElementById('cuaca-box');
+                if (box) box.innerHTML = htmlCuaca();
+            } catch (e) {}
+        }
 
         let siteConfig = {
             subjudul_kegiatan: 'Rutinan Mingguan & PHBI',
@@ -900,7 +955,7 @@
                                     Portal Informasi, Edukasi & Donasi Terpercaya
                                 </h1>
                                 <p class="text-slate-300 text-base leading-relaxed max-w-2xl">
-                                    Layanan Umat terbuka untuk umum (Guest User) maupun jamaah terdaftar, lengkap dengan kajian rutinan, PHBI, artikel bertema unik, dan laporan kas transparan.
+                                    Portal resmi informasi ibadah, edukasi keislaman, dan transparansi donasi umat untuk warga RW 09 Cigending dan masyarakat umum.
                                 </p>
                                 <div class="flex flex-wrap gap-3 pt-2">
                                     <button onclick="goTab('layanan','qurban')" class="px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Layanan Umat</button>
@@ -925,6 +980,7 @@
                                         <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-100/80 mt-1.5">Detik</span>
                                     </div>
                                     </div>
+                                    <div id="cuaca-box">${htmlCuaca()}</div>
                                     <p id="date-today-label" class="text-sm font-semibold text-white">Hari Ini</p>
                                     <p id="hijri-bottom-badge" class="text-sm font-bold text-amber-200">${hijriDateStr}</p>
                                 </div>
@@ -966,11 +1022,7 @@
                         </div>
                     </section>
 
-                    <section class="bg-white/80 backdrop-blur-sm border-b border-slate-200/80">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                            <span id="weather-bottom-badge" class="font-semibold text-slate-700">${weatherCigendingStr}</span>
-                        </div>
-                    </section>
+                    
 
                     <section id="petugas-hari-ini" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 grid grid-cols-1 lg:grid-cols-2 gap-5">
                         ${petugasTerakhir = htmlPetugas()}
@@ -986,7 +1038,7 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
                             ${prayerCards.map(p => {
                                 const isNext = p.k === nextP.key;
-                                return `<div class="p-4 rounded-xl border text-center shadow-2xs ${isNext ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-800 border-slate-200/80'}"><span class="text-xs font-bold uppercase ${isNext ? 'text-emerald-100' : 'text-slate-500'}">${p.n}</span><div class="text-2xl font-extrabold font-mono mt-1">${p.t}</div>${p.c ? `<span class="block text-[10px] opacity-70">${p.c}</span>` : ''}</div>`;
+                                return `<div class="ws-kartu p-4 text-center ${isNext ? 'ws-aktif text-white' : 'text-slate-800'}"><span class="text-xs font-bold uppercase ${isNext ? 'text-emerald-100' : 'text-emerald-800'}">${p.n}</span><div class="text-2xl font-extrabold font-mono mt-1">${p.t}</div>${p.c ? `<span class="block text-[10px] opacity-70">${p.c}</span>` : ''}</div>`;
                             }).join('')}
                         </div>
                     </section>
@@ -1484,10 +1536,6 @@
                     const b = ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Sya\'ban', 'Ramadhan', 'Syawal', 'Dzulqa\'dah', 'Dzulhijjah'];
                     hijriDateStr = `${h.day} ${b[(Number(h.month.number)||1)-1] || h.month.en} ${h.year} H`;
                 }
-                const wRes = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.9125&longitude=107.7025&current_weather=true')).json();
-                const cw = wRes.current_weather;
-                const lbl = cw.weathercode === 0 ? '☀️ Cerah' : cw.weathercode <= 3 ? '⛅ Cerah Berawan' : cw.weathercode >= 51 ? '🌧️ Hujan' : '🌤️ Berawan';
-                weatherCigendingStr = `${lbl} • Cigending, Bandung (${cw.temperature}°C)`;
                 if (activeTab === 'beranda') renderView();
             } catch (e) {}
         }
@@ -1533,7 +1581,8 @@
             }
         }
         setInterval(updateLiveClock, 1000);
-        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas();
+        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas(); loadCuaca();
+            setInterval(() => { if (!document.hidden) loadCuaca(); }, 10 * 60 * 1000);
             setInterval(() => { if (!document.hidden) loadJadwalPetugas(); }, JEDA_UPDATE_JADWAL);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) loadJadwalPetugas(); });
         };
