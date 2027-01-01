@@ -37,6 +37,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #pesan{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#0f1f18;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:9;width:max-content;max-width:92vw}
 [hidden]{display:none!important}
 @media(max-width:760px){#panel{display:block}nav{position:static;flex-direction:row;overflow-x:auto;margin-bottom:16px}nav button{flex:none}header{padding:12px 14px}}
+#masuk{animation:muncul .6s cubic-bezier(.2,1.4,.4,1) both;text-align:left}
+#sambut{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,47,36,.72);animation:pudar .3s both}
+#sambut div{background:#fff;border-radius:22px;padding:28px 32px;text-align:center;max-width:340px;width:100%;border:3px solid #f59e0b;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:muncul .7s cubic-bezier(.2,1.5,.4,1) both}
+#sambut svg{width:92px;height:92px;animation:ayun 1.6s ease-in-out .5s 2}
+#sambut h2{color:#065f46;margin:14px 0 4px;font-size:24px}#sambut p{margin:0;color:#64756c}
+#sambut.tutup{animation:pudar .35s reverse forwards}
+@keyframes muncul{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes pudar{from{opacity:0}to{opacity:1}}
+@keyframes ayun{25%{transform:rotate(-8deg) scale(1.08)}75%{transform:rotate(8deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#masuk,#sambut,#sambut *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -46,6 +56,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div id="panel" hidden><nav id="menu"></nav><div id="isi"></div></div>
 </main>
 <div id="pesan" role="status"></div>
+<div id="sambut" hidden onclick="tutupSambut()"><div role="status"><span id="sambut-logo"></span><h2 id="sambut-judul"></h2><p id="sambut-teks"></p></div></div>
 <script>
 // URL Web App Apps Script admin
 const API = 'https://script.google.com/macros/s/AKfycbwGkb5N0Cuh2MODHHHnfDmmgVMVrBpqL_evj1N0JhVSgrTy1a-0Y6etQ7gJ9ybRFQA/exec';
@@ -70,9 +81,22 @@ async function simpan(aksi, isi, tombol) {
   try { await kirim(aksi, isi); pesan('Tersimpan'); await segarkan(); }
   catch (e) { pesan(e.message); if (tombol) tombol.disabled = false; }
 }
+function sambut(judul, teks) {
+  const s = $('sambut');
+  clearTimeout(s.t1); clearTimeout(s.t2);
+  $('sambut-logo').innerHTML = document.querySelector('header svg').outerHTML;
+  $('sambut-judul').textContent = judul; $('sambut-teks').textContent = teks;
+  s.classList.remove('tutup'); s.hidden = false;
+  s.t1 = setTimeout(tutupSambut, 2400);
+}
+function tutupSambut() {
+  const s = $('sambut'); s.classList.add('tutup');
+  s.t2 = setTimeout(() => s.hidden = true, 350);
+}
+sambut('Assalamu\'alaikum', 'Selamat datang di halaman Admin Al-Barokah 09');
 $('masuk').onsubmit = async e => {
   e.preventDefault(); pin = $('pin').value;
-  try { await segarkan(); $('masuk').hidden = true; $('panel').hidden = false; $('keluar').hidden = false; }
+  try { await segarkan(); $('masuk').hidden = true; $('panel').hidden = false; $('keluar').hidden = false; sambut('Ahlan wa Sahlan, Admin', 'Selamat bertugas. Semoga menjadi amal jariyah.'); }
   catch (err) { pesan(err.message); }
 };
 
