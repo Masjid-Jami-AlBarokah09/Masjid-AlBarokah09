@@ -312,7 +312,7 @@
             </div>
             <button onclick="goTab('kas'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Laporan & Donasi</button>
             <button onclick="goTab('profil'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 nav-wiggle">Tentang Kami</button>
-            <button onclick="goTab('layanan','akun'); tutupMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">👤 Area Jamaah</button>
+            <button onclick="location.href='jamaah.html'" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">👤 Halaman Jamaah</button>
         </div>
     </header>
 
@@ -432,10 +432,11 @@
 
     <script>
         const SHEET_ID = '135ZDz6L9AKgm4znvvPPkJxCdtCjy_Qd8EBhEcAVv7D0';
+        const SHEET_JADWAL_ID = '1W42uaK4v6-k5NenyksBLrragfPgTFb-fi8O3PeUqPfM';
         const SHEET_GID = '0';
         const WA_PANITIA_QURBAN = '6285861773945';
         const WA_ADMIN_MASJID = '6288218271505';
-        const QURBAN_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQ-J2vpHGDZeM4AOThg7n9dD4dLzRmbPt29Plnu7YmkgJ-7Tb_qq8ggvmm1tYfGd90/exec';
+        const QURBAN_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwGkb5N0Cuh2MODHHHnfDmmgVMVrBpqL_evj1N0JhVSgrTy1a-0Y6etQ7gJ9ybRFQA/exec';
         const ARTIKEL_CMS_API_URL = 'https://script.google.com/macros/s/AKfycbwKpe6e7JTtc_8ghftQub4yErbz4wBsChx-QSNEIBWoEEidfD4r-EFn33xVGiTUVy2u/exec';
         const RAMADHAN_TARGET_MS = new Date('2027-02-08T00:00:00+07:00').getTime();
         const RAMADHAN_PROGRESS_START_MS = RAMADHAN_TARGET_MS - 100 * 24 * 60 * 60 * 1000;
@@ -634,7 +635,7 @@
 
         // Kolom dicocokkan lewat judulnya. Jika tab belum dibuat, Google mengirim tab pertama, jadi judul wajib dicek.
         async function fetchJadwal(tab, kolom) {
-            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
+            const url = `https://docs.google.com/spreadsheets/d/${SHEET_JADWAL_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
             const txt = await (await fetch(url)).text();
             const { table } = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
             const judul = table.cols.map(c => String(c.label || '').trim().toLowerCase());

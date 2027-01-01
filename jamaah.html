@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamaah Al-Barokah 09</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.5}
+header{background:linear-gradient(120deg,#064e3b,#059669);color:#fff;padding:20px 16px;text-align:center}header a{color:#fde68a}
+main{max-width:760px;margin:auto;padding:16px}.kartu{background:#fff;border:2px solid #a7f3d0;border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:18px;color:#065f46}label{display:block;font-size:12px;font-weight:700;margin:8px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.besar{font-size:30px;font-weight:800;color:#047857}.btn{display:inline-block;margin-top:10px;background:#059669;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1 style="margin:0">Informasi Jamaah</h1><div>Masjid Jami' Al-Barokah 09</div><a href="index.html">← Beranda</a></header>
+<main>
+<section class="kartu"><h2>🔔 Pengingat</h2><div id="pengingat"></div></section>
+<section class="kartu"><h2>🐐 Qurban 1448 H</h2>
+<div>Menuju Idul Adha (perkiraan 17 Mei 2027): <span class="besar" id="hari"></span> hari lagi</div>
+<label>Jenis</label><select id="jenis"><option value="3500000">Kambing Standar - Rp 3.500.000</option><option value="4200000" selected>Kambing Super - Rp 4.200.000</option><option value="4000000">Sapi 1/7 Bagian - Rp 4.000.000</option><option value="28000000">Sapi 1 Ekor - Rp 28.000.000</option></select>
+<label>DP / Akad (Rp)</label><input id="dp" type="number" min="0" value="500000">
+<label>Tenor (bulan)</label><select id="tenor"><option>1</option><option>2</option><option>3</option><option selected>4</option></select>
+<p>Perkiraan cicilan: <span class="besar" id="cicil"></span> / bulan</p>
+<a class="btn" href="index.html">Daftar lewat Beranda → Layanan Umat</a></section>
+<section class="kartu"><h2>🌾 Zakat Fitrah</h2><p>2,5 kg atau 3,5 liter beras per jiwa, ditunaikan sebelum shalat Idul Fitri.</p>
+<label>Jumlah jiwa</label><input id="jiwa" type="number" min="1" value="1"><p>Beras: <span class="besar" id="beras"></span></p></section>
+<section class="kartu"><h2>💰 Zakat Maal</h2><p>2,5% dari harta yang sudah mencapai nisab (senilai 85 gram emas) dan dimiliki satu tahun (haul).</p>
+<a class="btn" target="_blank" rel="noopener" href="https://wa.me/6285861773945?text=Assalamu%27alaikum%2C%20saya%20ingin%20bertanya%20tentang%20zakat.">Tanya lewat WhatsApp</a></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sisa = t => Math.max(0, Math.ceil((new Date(t) - new Date()) / 864e5));
+const ramadhan = sisa('2027-02-08T00:00:00+07:00'), adha = sisa('2027-05-17T00:00:00+07:00');
+$('hari').textContent = adha;
+const jumat = new Date().getDay() === 5;
+$('pengingat').innerHTML = [jumat ? "Hari ini Jum'at: perbanyak shalawat dan bersiap lebih awal ke masjid." : '',
+  ramadhan ? `Ramadhan 1448 H diperkirakan ${ramadhan} hari lagi. Yang punya utang puasa, segera lunasi.` : '',
+  'Setoran tabungan qurban sebaiknya sesuai jadwal agar lunas sebelum Idul Adha.'].filter(Boolean).map(t => `<p>• ${t}</p>`).join('');
+function hitung() {
+  const dp = Math.min(Number($('dp').value) || 0, $('jenis').value);
+  $('cicil').textContent = 'Rp ' + (Math.ceil(($('jenis').value - dp) / $('tenor').value / 1000) * 1000).toLocaleString('id-ID');
+  $('beras').textContent = (Math.max(1, Number($('jiwa').value) || 1) * 2.5).toLocaleString('id-ID') + ' kg';
+}
+document.querySelectorAll('input,select').forEach(e => e.oninput = hitung); hitung();
+</script>
+</body>
+</html>
