@@ -4,22 +4,40 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Admin Al-Barokah 09</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
-header{background:#065f46;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-main{max-width:760px;margin:auto;padding:16px}nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-button,.btn{border:0;border-radius:8px;padding:10px 14px;background:#059669;color:#fff;font-weight:700;cursor:pointer;font-size:14px}
-nav button{background:#fff;color:#065f46;border:1px solid #a7f3d0}nav button.on{background:#059669;color:#fff}
-.kartu{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px}
-label{display:block;font-size:12px;font-weight:700;margin:8px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-.baris{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.baris input{flex:1;min-width:120px;width:auto}
-.merah{color:#b91c1c;font-weight:700}#pesan{position:fixed;left:16px;right:16px;bottom:16px;background:#0f172a;color:#fff;padding:12px;border-radius:10px;display:none}
-[hidden]{display:none!important}h3{margin:0 0 6px;font-size:16px}small{color:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f6f5;color:#14221c;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(110deg,#064e3b,#047857);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header b{font-size:17px}header small{display:block;color:#a7f3d0;font-size:12px}
+main{max-width:1180px;margin:auto;padding:20px 16px 60px}
+button,.btn{display:inline-block;border:0;border-radius:8px;padding:10px 16px;background:#047857;color:#fff;font-weight:600;cursor:pointer;font-size:14px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{filter:brightness(1.1)}button:disabled{opacity:.5}.kecil{padding:7px 12px;font-size:13px}
+#masuk{max-width:360px;margin:60px auto}
+#panel{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}
+nav{position:sticky;top:86px;display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #e3e8e5;border-radius:14px;padding:8px}
+nav button{background:none;color:#334b40;text-align:left}nav button.on{background:#047857;color:#fff}
+.kartu{background:#fff;border:1px solid #e3e8e5;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+h2{font-size:20px;margin:0 0 14px}h3{margin:0 0 12px;font-size:16px}small{color:#64756c}
+label{display:block;font-size:12px;font-weight:600;color:#475a50;margin:0 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cfd8d3;border-radius:8px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #10b981;border-color:transparent}input[readonly]{background:#eef5f1;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.lebar{grid-column:1/-1}
+.aksi{margin-top:14px}
+.angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.angka div{background:#fff;border:1px solid #e3e8e5;border-radius:14px;padding:14px 16px}.angka span{display:block;font-size:12px;color:#64756c}.angka b{font-size:22px}
+.gulir{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#ecf6f1;color:#065f46;font-size:11px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px 8px;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid #edf1ef;vertical-align:middle}tbody tr:hover{background:#f7faf8}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td input{min-width:130px;padding:8px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#e6f4ec;color:#065f46;white-space:nowrap}.tag.kurang{background:#fdecec;color:#b42318}
+.legenda{display:flex;gap:16px;font-size:13px;margin-bottom:8px}.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#pesan{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#0f1f18;color:#fff;padding:12px 18px;border-radius:10px;display:none;z-index:9;width:max-content;max-width:92vw}
+[hidden]{display:none!important}
+@media(max-width:760px){#panel{display:block}nav{position:static;flex-direction:row;overflow-x:auto;margin-bottom:16px}nav button{flex:none}header{padding:12px 14px}}
 </style>
 </head>
 <body>
-<header><b>🕌 Admin Al-Barokah 09</b><button id="keluar" hidden onclick="location.reload()">Keluar</button></header>
+<header><div><b>🕌 Admin Al-Barokah 09</b><small>Pengelola informasi masjid</small></div><button id="keluar" hidden onclick="location.reload()">Keluar</button></header>
 <main>
-<form id="masuk" class="kartu"><label for="pin">PIN Admin</label><input id="pin" type="password" inputmode="numeric" required><div class="baris"><button>Masuk</button></div></form>
+<form id="masuk" class="kartu"><label for="pin">PIN Admin</label><input id="pin" type="password" inputmode="numeric" required><div class="aksi"><button>Masuk</button></div></form>
 <div id="panel" hidden><nav id="menu"></nav><div id="isi"></div></div>
 </main>
 <div id="pesan" role="status"></div>
@@ -67,62 +85,119 @@ const waDari = nama => (data.kontak.find(k => k.sel[0].toLowerCase() === String(
 function linkWa(nomor, teks) { return `https://wa.me/${String(nomor).replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(teks)}`; }
 function tombolWa(nama, teks) {
   const n = waDari(nama);
-  return n ? `<a class="btn" target="_blank" rel="noopener" href="${esc(linkWa(n, teks))}">Ingatkan WA</a>` : '<small>Nomor WA belum ada (isi di menu Kontak)</small>';
+  return n ? `<a class="btn kecil" target="_blank" rel="noopener" href="${esc(linkWa(n, teks))}">Ingatkan WA</a>` : '<small>Isi nomornya di menu Nomor WA</small>';
 }
-function petugas(daftar, kolomTgl, batas, peran, sebutan) {
-  return daftar.filter(r => r.sel[kolomTgl] && selisih(r.sel[kolomTgl]) >= 0 && selisih(r.sel[kolomTgl]) <= batas).map(r => peran.map(([nama, i]) => {
+const tabel = (kepala, baris, kosong = 'Belum ada data.') => `<div class="gulir"><table><thead><tr>${kepala.map(k => `<th class="${k[0] === '>' ? 'n' : ''}">${k.replace('>', '')}</th>`).join('')}</tr></thead><tbody>${baris.join('') || `<tr><td colspan="${kepala.length}">${kosong}</td></tr>`}</tbody></table></div>`;
+const kartu = (judul, isi) => `<section class="kartu"><h3>${judul}</h3>${isi}</section>`;
+const tglPendek = s => /^\d{4}-\d\d-\d\d$/.test(s) ? new Date(s + 'T12:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : esc(s);
+
+function petugas(daftar, t, batas, peran, sebutan) {
+  return daftar.filter(r => r.sel[t] && selisih(r.sel[t]) >= 0 && selisih(r.sel[t]) <= batas).flatMap(r => peran.map(([nama, i]) => {
     const n = r.sel[i]; if (!n) return '';
-    return `<div class="kartu"><h3>${esc(nama)}: ${esc(n)}</h3><small>${tgl(r.sel[kolomTgl])}</small><div class="baris">${tombolWa(n, `Assalamu'alaikum ${n}, mengingatkan jadwal Bapak sebagai ${nama} ${sebutan} di Masjid Al-Barokah pada ${tgl(r.sel[kolomTgl])}. Mohon kabari Seksi Dakwah jika berhalangan. Jazakallahu khairan.`)}</div></div>`;
-  }).join('')).join('');
+    return `<tr><td>${tglPendek(r.sel[t])}</td><td><span class="tag">${nama}</span></td><td>${esc(n)}</td><td>${tombolWa(n, `Assalamu'alaikum ${n}, mengingatkan jadwal Bapak sebagai ${nama} ${sebutan} di Masjid Al-Barokah pada ${tgl(r.sel[t])}. Mohon kabari Seksi Dakwah jika berhalangan. Jazakallahu khairan.`)}</td></tr>`;
+  })).filter(Boolean);
 }
 function hPengingat() {
   const q = data.qurban.map(r => ({ r, kurang: wajibBayar(r.sel) - Number(r.sel[9] || 0) })).filter(x => x.kurang > 0);
-  return `<h2>Khutbah (7 hari ke depan)</h2>${petugas(data.khutbah, 0, 7, [['Khatib', 1], ['Imam', 2]], "Jum'at") || '<p>Tidak ada.</p>'}
-  <h2>Tarawih & Kultum (3 hari ke depan)</h2>${petugas(data.tarawih, 1, 3, [['Imam', 2], ['Penceramah', 3]], 'Ramadhan') || '<p>Tidak ada.</p>'}
-  <h2>Cicilan Qurban jatuh tempo</h2>${q.map(({ r, kurang }) => {
-    const s = r.sel, teks = `Assalamu'alaikum ${s[2] || s[1]}, mengingatkan tabungan qurban a.n. ${s[1]}. Setoran yang sudah jatuh tempo: ${rp(kurang)}. Jazakallahu khairan.`;
-    return `<div class="kartu"><h3>${esc(s[1])}</h3><span class="merah">Kurang ${rp(kurang)}</span><br><small>${s[12] ? 'Terakhir diingatkan ' + tgl(s[12]) : 'Belum pernah diingatkan'}</small>
-      <div class="baris"><a class="btn" target="_blank" rel="noopener" data-baris="${r.baris}" onclick="tandai(this)" href="${esc(linkWa(s[3], teks))}">Ingatkan WA</a></div></div>`;
-  }).join('') || '<p>Tidak ada.</p>'}`;
+  const kepala = ['Tanggal', 'Tugas', 'Nama', 'Pengingat'];
+  return '<h2>Pengingat</h2>'
+    + kartu("Khutbah Jum'at (7 hari ke depan)", tabel(kepala, petugas(data.khutbah, 0, 7, [['Khatib', 1], ['Imam', 2]], "Jum'at"), 'Tidak ada jadwal.'))
+    + kartu('Tarawih & Kultum (3 hari ke depan)', tabel(kepala, petugas(data.tarawih, 1, 3, [['Imam', 2], ['Penceramah', 3]], 'Ramadhan'), 'Tidak ada jadwal.'))
+    + kartu('Cicilan qurban jatuh tempo', tabel(['Pengurban', '>Kurang', 'Terakhir diingatkan', 'Pengingat'], q.map(({ r, kurang }) => {
+      const x = r.sel, teks = `Assalamu'alaikum ${x[2] || x[1]}, mengingatkan tabungan qurban a.n. ${x[1]}. Setoran yang sudah jatuh tempo: ${rp(kurang)}. Jazakallahu khairan.`;
+      return `<tr><td>${esc(x[1])}</td><td class="n"><span class="tag kurang">${rp(kurang)}</span></td><td>${x[12] ? tglPendek(x[12]) : 'Belum pernah'}</td><td><a class="btn kecil" target="_blank" rel="noopener" data-baris="${r.baris}" onclick="tandai(this)" href="${esc(linkWa(x[3], teks))}">Ingatkan WA</a></td></tr>`;
+    }), 'Semua cicilan lancar.'));
 }
 function tandai(a) { kirim('diingatkan', { baris: a.dataset.baris }).catch(e => pesan(e.message)); }
-
 // ---------- Formulir ----------
-const F = (n, l, jenis = 'text', extra = '') => `<label>${l}</label>${jenis === 'area' ? `<textarea name="${n}" rows="7" ${extra}></textarea>` : `<input name="${n}" type="${jenis}" ${extra}>`}`;
-const form = (aksi, judul, isi) => `<form class="kartu" data-aksi="${aksi}"><h3>${judul}</h3>${isi}<div class="baris"><button>Simpan</button></div></form>`;
-const hArtikel = () => form('artikel', 'Artikel baru', F('tanggal', 'Tanggal', 'date', `value="${hariIni()}" required`) + F('judul', 'Judul', 'text', 'required')
-  + '<label>Kategori</label><select name="kategori"><option>Pengumuman</option><option>Artikel</option><option>Kajian</option><option>Kegiatan</option><option>Laporan</option></select>'
-  + F('ringkasan', 'Ringkasan') + F('isi', 'Isi artikel', 'area', 'required') + F('gambar', 'Link gambar Google Drive (akses: siapa saja yang memiliki link)')
-  + '<label><input name="terbit" type="checkbox" checked style="width:auto"> Terbitkan sekarang</label>');
-const hKas = () => form('kas', 'Catat kas', F('tanggal', 'Tanggal', 'date', `value="${hariIni()}" required`) + F('masuk', 'Masuk (Rp)', 'number', 'min="0"') + F('keluar', 'Keluar (Rp)', 'number', 'min="0"') + F('ket', 'Keterangan', 'text', 'required'));
+const F = (n, l, jenis = 'text', extra = '') => `<div class="${jenis === 'area' ? 'lebar' : ''}"><label>${l}</label>${jenis === 'area' ? `<textarea name="${n}" rows="8" ${extra}></textarea>` : `<input name="${n}" type="${jenis}" ${extra}>`}</div>`;
+const S = (n, l, opsi, extra = '') => `<div><label>${l}</label><select name="${n}" ${extra}>${opsi}</select></div>`;
+const form = (aksi, judul, isi, tombol = 'Simpan') => `<form class="kartu" data-aksi="${aksi}"><h3>${judul}</h3><div class="grid">${isi}</div><div class="aksi"><button>${tombol}</button></div></form>`;
+
+const hArtikel = () => '<h2>Artikel</h2>' + form('artikel', 'Artikel baru', F('tanggal', 'Tanggal', 'date', `value="${hariIni()}" required`)
+  + S('kategori', 'Kategori', '<option>Pengumuman</option><option>Artikel</option><option>Kajian</option><option>Kegiatan</option><option>Laporan</option>')
+  + F('judul', 'Judul', 'text', 'required') + F('ringkasan', 'Ringkasan') + F('isi', 'Isi artikel', 'area', 'required')
+  + F('gambar', 'Link gambar Google Drive (akses: siapa saja yang memiliki link)')
+  + '<div class="lebar"><label><input name="terbit" type="checkbox" checked style="width:auto"> Terbitkan sekarang</label><small>Tersimpan otomatis ke spreadsheet CMS Artikel.</small></div>', 'Simpan artikel');
+
+// ---------- Keuangan ----------
+const nilai = v => Number(String(v ?? '').replace(/[^0-9-]/g, '')) || 0;
+function diagram(bulan) {
+  if (!bulan.length) return '<small>Belum ada data untuk digambar.</small>';
+  const W = Math.max(560, bulan.length * 90), H = 240, kiri = 62, bawah = 28, atas = 8;
+  const maks = Math.max(1, ...bulan.flatMap(b => [b.masuk, b.keluar]));
+  const y = v => atas + (H - atas - bawah) * (1 - v / maks), lebar = (W - kiri) / bulan.length;
+  const ringkas = v => v >= 1e6 ? (v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt' : Math.round(v / 1e3) + ' rb';
+  const batang = (x, v, warna, teks) => { const h = y(0) - y(v), r = Math.min(4, h); return v > 0 ? `<path fill="${warna}" d="M${x} ${y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${22 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"><title>${teks}: ${rp(v)}</title></path>` : ''; };
+  return `<div class="legenda"><span><i style="background:#2a78d6"></i>Pemasukan</span><span><i style="background:#eb6834"></i>Pengeluaran</span></div>
+  <div class="gulir"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.min(W, 560)}px;max-height:300px" font-size="11" fill="#64756c" role="img" aria-label="Pemasukan dan pengeluaran per bulan">
+  ${[0, .5, 1].map(f => `<line x1="${kiri}" x2="${W}" y1="${y(maks * f)}" y2="${y(maks * f)}" stroke="#e3e8e5"/><text x="${kiri - 8}" y="${y(maks * f) + 4}" text-anchor="end">${ringkas(maks * f)}</text>`).join('')}
+  ${bulan.map((b, i) => { const x = kiri + lebar * i + lebar / 2; return batang(x - 23, b.masuk, '#2a78d6', `Pemasukan ${b.label}`) + batang(x + 1, b.keluar, '#eb6834', `Pengeluaran ${b.label}`) + `<text x="${x}" y="${H - 8}" text-anchor="middle">${esc(b.label)}</text>`; }).join('')}</svg></div>`;
+}
+function hKas() {
+  const catat = form('kas', 'Catat transaksi', F('tanggal', 'Tanggal', 'date', `value="${hariIni()}" required`) + F('masuk', 'Pemasukan (Rp)', 'number', 'min="0"') + F('keluar', 'Pengeluaran (Rp)', 'number', 'min="0"') + F('ket', 'Keterangan', 'text', 'required'));
+  if (!data.kas) return '<h2>Keuangan</h2>' + kartu('Perlu pembaruan script', 'Tempel Code.gs yang baru lalu deploy sebagai <b>Versi baru</b> agar riwayat dan diagram tampil.') + catat;
+  let saldo = 0, masuk = 0, keluar = 0; const perBulan = {};
+  const baris = data.kas.filter(r => r.sel[0] && r.sel[0].toLowerCase() !== 'tanggal').map(r => {
+    const t = r.sel[0], m = nilai(r.sel[1]), k = nilai(r.sel[2]);
+    saldo += m - k; masuk += m; keluar += k;
+    const iso = /^\d{4}-\d\d/.test(t), key = iso ? t.slice(0, 7) : 'lain';
+    const b = perBulan[key] ??= { label: iso ? new Date(t.slice(0, 7) + '-01T12:00:00').toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }) : 'Lainnya', masuk: 0, keluar: 0 };
+    b.masuk += m; b.keluar += k;
+    return `<tr><td>${tglPendek(t)}</td><td>${esc(r.sel[4])}</td><td class="n">${m ? rp(m) : '-'}</td><td class="n">${k ? rp(k) : '-'}</td><td class="n"><b>${rp(saldo)}</b></td></tr>`;
+  });
+  return `<h2>Keuangan</h2><div class="angka"><div><span>Total pemasukan</span><b>${rp(masuk)}</b></div><div><span>Total pengeluaran</span><b>${rp(keluar)}</b></div><div><span>Saldo</span><b>${rp(saldo)}</b></div></div>`
+    + kartu('Perkembangan per bulan', diagram(Object.keys(perBulan).sort().slice(-12).map(k => perBulan[k]))) + catat
+    + kartu('Riwayat transaksi', tabel(['Tanggal', 'Keterangan', '>Pemasukan', '>Pengeluaran', '>Saldo'], baris.reverse()));
+}
+
+// ---------- Jadwal ----------
 function hJadwal() {
-  const blok = (nama, daftar, t, kol) => `<h2>${nama}</h2>` + (daftar.filter(r => selisih(r.sel[t]) >= 0).slice(0, 8).map(r =>
-    `<div class="kartu" data-tab="${nama}" data-baris="${r.baris}"><b>${tgl(r.sel[t])}</b>${kol.map(([k, i]) => `<label>${k}</label><input data-k="${k}" value="${esc(r.sel[i])}">`).join('')}<div class="baris"><button onclick="simpanJadwal(this)">Simpan</button></div></div>`).join('') || '<p>Belum ada jadwal. Impor tab ke Spreadsheet dulu.</p>');
-  return blok('KHUTBAH', data.khutbah, 0, [['Khatib', 1], ['Imam', 2]]) + blok('TARAWIH', data.tarawih, 1, [['Imam', 2], ['Penceramah', 3]]);
+  const blok = (judul, nama, daftar, t, kol) => kartu(judul, tabel([...(nama === 'TARAWIH' ? ['Malam'] : []), 'Tanggal', ...kol.map(k => k[0]), ''],
+    daftar.filter(r => selisih(r.sel[t]) >= 0).slice(0, 10).map(r => `<tr data-tab="${nama}" data-baris="${r.baris}">${nama === 'TARAWIH' ? `<td>${esc(r.sel[0])}</td>` : ''}<td style="white-space:nowrap">${tglPendek(r.sel[t])}</td>${kol.map(([k, i]) => `<td><input aria-label="${k}" data-k="${k}" value="${esc(r.sel[i])}"></td>`).join('')}<td><button class="kecil" onclick="simpanJadwal(this)">Simpan</button></td></tr>`),
+    'Belum ada jadwal mendatang.'));
+  return '<h2>Jadwal Petugas</h2>' + blok("Khutbah Jum'at", 'KHUTBAH', data.khutbah, 0, [['Khatib', 1], ['Imam', 2]]) + blok('Imam Tarawih & Kultum', 'TARAWIH', data.tarawih, 1, [['Imam', 2], ['Penceramah', 3]]);
 }
 function simpanJadwal(b) {
   const k = b.closest('[data-tab]');
   simpan('jadwal', { tab: k.dataset.tab, baris: k.dataset.baris, nilai: Object.fromEntries([...k.querySelectorAll('[data-k]')].map(i => [i.dataset.k, i.value])) }, b);
 }
+
+// ---------- Qurban ----------
+const HARGA = { 'Kambing Standar': 3500000, 'Kambing Super': 4200000, 'Sapi 1/7 Bagian': 4000000, 'Sapi 1 Ekor': 28000000 };
+function hitungQ(f) {
+  const h = nilai(f.harga.value), t = +f.tenor.value, dp = Math.min(nilai(f.dp.value), h);
+  f.cicilan.value = t ? Math.ceil((h - dp) / t / 1000) * 1000 : 0;
+}
 function hQurban() {
-  return form('qurban', 'Tambah pengurban', F('namaPengurban', 'Nama pengurban (bin/binti)', 'text', 'required') + F('namaPendaftar', 'Nama pendaftar') + F('telepon', 'Nomor WA', 'tel', 'required')
-    + '<label>Jenis</label><select name="jenisHewan"><option>Kambing Standar</option><option>Kambing Super</option><option>Sapi 1/7 Bagian</option><option>Sapi 1 Ekor</option></select>'
-    + F('harga', 'Harga (Rp)', 'number', 'required') + F('dp', 'DP (Rp)', 'number', 'required') + F('tenor', 'Tenor (bulan)', 'number', 'required') + F('cicilan', 'Cicilan per bulan (Rp)', 'number', 'required')
-    + '<small>DP yang sudah diterima dicatat lagi lewat "Catat setoran".</small>')
-  + data.qurban.map(r => `<div class="kartu" data-q="${r.baris}"><h3>${esc(r.sel[1])}</h3><small>${esc(r.sel[4])} • Terbayar ${rp(r.sel[9])} dari ${rp(r.sel[5])}</small>
-    <div class="baris"><input type="number" min="0" placeholder="Jumlah setoran"><button onclick="setor(this)">Catat setoran</button></div></div>`).join('');
+  const total = i => data.qurban.reduce((a, r) => a + nilai(r.sel[i]), 0);
+  const tambah = form('qurban', 'Daftarkan pengurban', F('nama', 'Nama pengurban', 'text', 'required') + S('bin', 'bin / binti', '<option>bin</option><option>binti</option>') + F('ayah', 'Nama ayah', 'text', 'required')
+    + F('namaPendaftar', 'Nama pendaftar') + F('telepon', 'Nomor WA', 'tel', 'required')
+    + S('jenisHewan', 'Jenis qurban', Object.entries(HARGA).map(([k, v]) => `<option value="${k}">${k} - ${rp(v)}</option>`).join(''), 'onchange="this.form.harga.value=HARGA[this.value];hitungQ(this.form)"')
+    + F('harga', 'Harga (Rp)', 'number', `value="${HARGA['Kambing Standar']}" required oninput="hitungQ(this.form)"`) + F('dp', 'DP awal / akad (Rp)', 'number', 'value="500000" required oninput="hitungQ(this.form)"')
+    + S('tenor', 'Tenor', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}" ${n === 4 ? 'selected' : ''}>${n} bulan</option>`).join(''), 'onchange="hitungQ(this.form)"')
+    + F('cicilan', 'Cicilan per bulan (Rp)', 'number', 'value="750000" readonly'), 'Daftarkan');
+  const baris = data.qurban.map(r => {
+    const x = r.sel, sisa = Math.max(0, nilai(x[5]) - nilai(x[9]));
+    return `<tr data-q="${r.baris}"><td><b>${esc(x[1])}</b><br><small>${esc(x[3])}</small></td><td>${esc(x[4])}</td><td class="n">${rp(x[5])}</td><td style="white-space:nowrap">${tglPendek(x[0])}<br><small>DP ${rp(x[6])}</small></td><td>${esc(x[7])} bln<br><small>${rp(x[8])}/bln</small></td><td class="n">${rp(x[9])}</td><td class="n"><span class="tag ${sisa ? 'kurang' : ''}">${sisa ? rp(sisa) : 'Lunas'}</span></td><td><div style="display:flex;gap:6px"><input type="number" min="0" placeholder="Setoran" style="min-width:90px;width:96px"><button class="kecil" onclick="setor(this)">Catat</button></div></td></tr>`;
+  });
+  return `<h2>Tabungan Qurban</h2><div class="angka"><div><span>Pengurban</span><b>${data.qurban.length}</b></div><div><span>Terkumpul</span><b>${rp(total(9))}</b></div><div><span>Sisa</span><b>${rp(Math.max(0, total(5) - total(9)))}</b></div></div>`
+    + kartu('Detail pengurban', tabel(['Pengurban', 'Jenis qurban', '>Harga', 'Akad', 'Tenor', '>Terbayar', '>Sisa', 'Setoran'], baris, 'Belum ada pengurban.')) + tambah
+    + '<small>DP yang sudah diterima dicatat juga lewat kolom Setoran.</small>';
 }
 function setor(b) {
   const k = b.closest('[data-q]');
   simpan('setoran', { baris: k.dataset.q, jumlah: k.querySelector('input').value }, b);
 }
-const hKontak = () => form('kontak', 'Nomor WA petugas', F('nama', 'Nama (sama persis dengan di jadwal)', 'text', 'required list="nm"') + F('wa', 'Nomor WA', 'tel', 'required'))
+
+const hKontak = () => '<h2>Nomor WA Petugas</h2>' + kartu('Untuk apa ini?', 'Daftar nomor WhatsApp khatib, imam, dan penceramah. Dipakai oleh tombol <b>Ingatkan WA</b> di menu Pengingat. Nama harus sama persis dengan yang ada di jadwal.')
+  + form('kontak', 'Tambah atau ubah nomor', F('nama', 'Nama petugas', 'text', 'required list="nm"') + F('wa', 'Nomor WA', 'tel', 'required'))
   + `<datalist id="nm">${[...new Set([...data.khutbah.flatMap(r => [r.sel[1], r.sel[2]]), ...data.tarawih.flatMap(r => [r.sel[2], r.sel[3]])])].filter(Boolean).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`
-  + data.kontak.map(k => `<div class="kartu"><b>${esc(k.sel[0])}</b> • ${esc(k.sel[1])}</div>`).join('');
-const hInfo = () => data.pengaturan.map(r => `<div class="kartu" data-p="${r.baris}"><label>${esc(r.sel[0])}</label><input value="${esc(r.sel[1])}"><div class="baris"><button onclick="simpanInfo(this)">Simpan</button></div></div>`).join('') || '<p>Tab PENGATURAN kosong atau belum ada.</p>';
+  + kartu('Nomor tersimpan', tabel(['Nama', 'Nomor WA'], data.kontak.map(k => `<tr><td>${esc(k.sel[0])}</td><td>${esc(k.sel[1])}</td></tr>`)));
+const hInfo = () => '<h2>Informasi Web</h2>' + kartu('Teks yang tampil di web', tabel(['Bagian', 'Isi', ''], data.pengaturan.map(r => `<tr data-p="${r.baris}"><td>${esc(r.sel[0])}</td><td><input value="${esc(r.sel[1])}"></td><td><button class="kecil" onclick="simpanInfo(this)">Simpan</button></td></tr>`), 'Tab PENGATURAN kosong atau belum ada.'));
 function simpanInfo(b) { const k = b.closest('[data-p]'); simpan('pengaturan', { baris: k.dataset.p, nilai: k.querySelector('input').value }, b); }
 
-const MENU = { pengingat: ['🔔 Pengingat', hPengingat], artikel: ['Artikel', hArtikel], kas: ['Keuangan', hKas], jadwal: ['Jadwal', hJadwal], qurban: ['Qurban', hQurban], kontak: ['Kontak', hKontak], info: ['Informasi', hInfo] };
+const MENU = { pengingat: ['🔔 Pengingat', hPengingat], artikel: ['📰 Artikel', hArtikel], kas: ['💰 Keuangan', hKas], jadwal: ['📅 Jadwal', hJadwal], qurban: ['🐐 Qurban', hQurban], kontak: ['📱 Nomor WA', hKontak], info: ['ℹ️ Informasi', hInfo] };
 function tampil() {
   $('menu').innerHTML = Object.entries(MENU).map(([k, [l]]) => `<button class="${k === menu ? 'on' : ''}" onclick="menu='${k}';tampil()">${l}</button>`).join('');
   $('isi').innerHTML = MENU[menu][1]();
@@ -131,6 +206,7 @@ document.addEventListener('submit', e => {
   const f = e.target.closest('[data-aksi]'); if (!f) return;
   e.preventDefault();
   const isi = Object.fromEntries(new FormData(f));
+  if (f.dataset.aksi === 'qurban') isi.namaPengurban = `${isi.nama.trim()} ${isi.bin} ${isi.ayah.trim()}`;
   simpan(f.dataset.aksi, isi, f.querySelector('button'));
 });
 </script>
