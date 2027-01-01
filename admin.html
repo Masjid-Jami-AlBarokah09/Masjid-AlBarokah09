@@ -42,7 +42,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <body>
 <header><div style="display:flex;align-items:center;gap:10px"><svg width="44" height="44" role="img" aria-label="Logo Admin" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#f59e0b"/><path fill="#fff" d="M33 2a4.500 4.500 0 1 0 3.500 7.300A3.700 3.700 0 0 1 33 2z"/><rect x="31" y="10" width="2" height="6" fill="#fff"/><path fill="#fff" d="M32 14C35 22 55 24 55 39c0 4-1 7-2 9H11c-1-2-2-5-2-9 0-15 20-17 23-25z"/><rect x="8" y="50" width="48" height="10" rx="2" fill="#fff"/><path fill="#052e22" fill-rule="evenodd" d="M28 25h8l10 23h-7l-1.500-4h-11L25 48h-7zM32 31l-3.500 8h7z"/></svg><div><b>Admin Al-Barokah 09</b><small>Pengelola informasi masjid</small></div></div><button id="keluar" hidden onclick="location.reload()">Keluar</button></header>
 <main>
-<form id="masuk" class="kartu"><label for="pin">PIN Admin</label><input id="pin" type="password" inputmode="numeric" required><div class="aksi"><button>Masuk</button></div></form>
+<form id="masuk" class="kartu"><label for="pin">Kata Sandi Admin</label><input id="pin" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><div class="aksi"><button>Masuk</button></div></form>
 <div id="panel" hidden><nav id="menu"></nav><div id="isi"></div></div>
 </main>
 <div id="pesan" role="status"></div>
