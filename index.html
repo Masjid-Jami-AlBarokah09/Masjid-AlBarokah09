@@ -183,6 +183,22 @@
         .ws-kartu:hover { transform: translateY(-3px); }
         .ws-aktif { border-color: #f59e0b; background: linear-gradient(180deg, #059669, #047857); box-shadow: inset 0 0 0 3px #047857, inset 0 0 0 4px #fde68a, 0 10px 22px -10px rgba(5,150,105,.9); }
         @media (prefers-reduced-motion: reduce) { .cw, .cw *, .cw::before, .cw::after { animation: none !important; } }
+
+        /* Laporan pembangunan */
+        .pb-isi { background: linear-gradient(90deg, #047857, #34d399); transition: width 1s ease; }
+        .tm { border-collapse: collapse; }
+        .tm th { background: #ecf6f1; color: #065f46; font-size: 11px; text-transform: uppercase; text-align: left; padding: 10px 14px; }
+        .tm td { padding: 10px 14px; border-top: 1px solid #edf1ef; vertical-align: top; }
+        .tm tbody tr:nth-child(even) { background: #f8faf9; }
+        .tm .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .tm-tgl { white-space: nowrap; font-weight: 600; }
+        @media (max-width: 640px) {
+            .tm thead { display: none; } .tm, .tm tbody, .tm tr, .tm td { display: block; width: 100%; }
+            .tm tr { padding: 10px 14px; border-top: 1px solid #e2e8f0; }
+            .tm td { border: 0; padding: 2px 0; } .tm .n { display: flex; justify-content: space-between; }
+            .tm .n::before { content: attr(data-l); color: #64748b; font-weight: 500; }
+            .tm-tgl { font-size: 12px; color: #047857; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-900">
@@ -634,8 +650,8 @@
         let jadwalTarawih = { status: 'siap', rows: [[{"v":1,"teks":"1"},{"v":"Date(2027,1,7)","teks":"2027-02-07"},{"v":"Bpk. H. Suwandi","teks":"Bpk. H. Suwandi"},{"v":"Bpk. H. Suwandi","teks":"Bpk. H. Suwandi"}],[{"v":2,"teks":"2"},{"v":"Date(2027,1,8)","teks":"2027-02-08"},{"v":"Bpk. H. Agus Gunadi","teks":"Bpk. H. Agus Gunadi"},{"v":"Bpk. H. Agus Gunadi","teks":"Bpk. H. Agus Gunadi"}],[{"v":3,"teks":"3"},{"v":"Date(2027,1,9)","teks":"2027-02-09"},{"v":"Bpk. Arip Gunawan","teks":"Bpk. Arip Gunawan"},{"v":"Bpk. Arip Gunawan","teks":"Bpk. Arip Gunawan"}],[{"v":4,"teks":"4"},{"v":"Date(2027,1,10)","teks":"2027-02-10"},{"v":"Ust. Kasno","teks":"Ust. Kasno"},{"v":"Ust. Kasno","teks":"Ust. Kasno"}],[{"v":5,"teks":"5"},{"v":"Date(2027,1,11)","teks":"2027-02-11"},{"v":"Ust. Yusuf","teks":"Ust. Yusuf"},{"v":"Ust. Yusuf","teks":"Ust. Yusuf"}],[{"v":6,"teks":"6"},{"v":"Date(2027,1,12)","teks":"2027-02-12"},{"v":"Ust. Imam","teks":"Ust. Imam"},{"v":"Ust. Imam","teks":"Ust. Imam"}],[{"v":7,"teks":"7"},{"v":"Date(2027,1,13)","teks":"2027-02-13"},{"v":"Bpk. Beni Alamsyah","teks":"Bpk. Beni Alamsyah"},{"v":"Bpk. Beni Alamsyah","teks":"Bpk. Beni Alamsyah"}],[{"v":8,"teks":"8"},{"v":"Date(2027,1,14)","teks":"2027-02-14"},{"v":"Bpk. Hermawan","teks":"Bpk. Hermawan"},{"v":"Bpk. Hermawan","teks":"Bpk. Hermawan"}],[{"v":9,"teks":"9"},{"v":"Date(2027,1,15)","teks":"2027-02-15"},{"v":"Ust. Asep Komaruddin","teks":"Ust. Asep Komaruddin"},{"v":"Ust. Asep Komaruddin","teks":"Ust. Asep Komaruddin"}],[{"v":10,"teks":"10"},{"v":"Date(2027,1,16)","teks":"2027-02-16"},{"v":"Ust. Aminuddin","teks":"Ust. Aminuddin"},{"v":"Ust. Aminuddin","teks":"Ust. Aminuddin"}],[{"v":11,"teks":"11"},{"v":"Date(2027,1,17)","teks":"2027-02-17"},{"v":"Ust. Robby Ilman","teks":"Ust. Robby Ilman"},{"v":"Ust. Robby Ilman","teks":"Ust. Robby Ilman"}],[{"v":12,"teks":"12"},{"v":"Date(2027,1,18)","teks":"2027-02-18"},{"v":"Sdr. Hisyam","teks":"Sdr. Hisyam"},{"v":"Sdr. Hisyam","teks":"Sdr. Hisyam"}],[{"v":13,"teks":"13"},{"v":"Date(2027,1,19)","teks":"2027-02-19"},{"v":"Bpk. H. Suwandi","teks":"Bpk. H. Suwandi"},{"v":"Bpk. H. Suwandi","teks":"Bpk. H. Suwandi"}],[{"v":14,"teks":"14"},{"v":"Date(2027,1,20)","teks":"2027-02-20"},{"v":"Bpk. H. Agus Gunadi","teks":"Bpk. H. Agus Gunadi"},{"v":"Bpk. H. Agus Gunadi","teks":"Bpk. H. Agus Gunadi"}],[{"v":15,"teks":"15"},{"v":"Date(2027,1,21)","teks":"2027-02-21"},{"v":"Bpk. Arip Gunawan","teks":"Bpk. Arip Gunawan"},{"v":"Bpk. Arip Gunawan","teks":"Bpk. Arip Gunawan"}],[{"v":16,"teks":"16"},{"v":"Date(2027,1,22)","teks":"2027-02-22"},{"v":"Ust. Kasno","teks":"Ust. Kasno"},{"v":"Ust. Kasno","teks":"Ust. Kasno"}],[{"v":17,"teks":"17"},{"v":"Date(2027,1,23)","teks":"2027-02-23"},{"v":"Ust. Yusuf","teks":"Ust. Yusuf"},{"v":"Ust. Yusuf","teks":"Ust. Yusuf"}],[{"v":18,"teks":"18"},{"v":"Date(2027,1,24)","teks":"2027-02-24"},{"v":"Ust. Imam","teks":"Ust. Imam"},{"v":"Ust. Imam","teks":"Ust. Imam"}],[{"v":19,"teks":"19"},{"v":"Date(2027,1,25)","teks":"2027-02-25"},{"v":"Bpk. Beni Alamsyah","teks":"Bpk. Beni Alamsyah"},{"v":"Bpk. Beni Alamsyah","teks":"Bpk. Beni Alamsyah"}],[{"v":20,"teks":"20"},{"v":"Date(2027,1,26)","teks":"2027-02-26"},{"v":"Bpk. Hermawan","teks":"Bpk. Hermawan"},{"v":"Bpk. Hermawan","teks":"Bpk. Hermawan"}],[{"v":21,"teks":"21"},{"v":"Date(2027,1,27)","teks":"2027-02-27"},{"v":"Ust. Asep Komaruddin","teks":"Ust. Asep Komaruddin"},{"v":"Ust. Asep Komaruddin","teks":"Ust. Asep Komaruddin"}],[{"v":22,"teks":"22"},{"v":"Date(2027,1,28)","teks":"2027-02-28"},{"v":"Ust. Aminuddin","teks":"Ust. Aminuddin"},{"v":"Ust. Aminuddin","teks":"Ust. Aminuddin"}],[{"v":23,"teks":"23"},{"v":"Date(2027,2,1)","teks":"2027-03-01"},{"v":"Ust. Robby Ilman","teks":"Ust. Robby Ilman"},{"v":"Ust. Robby Ilman","teks":"Ust. Robby Ilman"}],[{"v":24,"teks":"24"},{"v":"Date(2027,2,2)","teks":"2027-03-02"},{"v":"Sdr. Hisyam","teks":"Sdr. Hisyam"},{"v":"Sdr. Hisyam","teks":"Sdr. Hisyam"}],[{"v":25,"teks":"25"},{"v":"Date(2027,2,3)","teks":"2027-03-03"},{"v":"Bpk. H. Suwandi","teks":"Bpk. H. Suwandi"},{"v":"Bpk. H. Suwandi","teks":"Bpk. H. Suwandi"}],[{"v":26,"teks":"26"},{"v":"Date(2027,2,4)","teks":"2027-03-04"},{"v":"Bpk. H. Agus Gunadi","teks":"Bpk. H. Agus Gunadi"},{"v":"Bpk. H. Agus Gunadi","teks":"Bpk. H. Agus Gunadi"}],[{"v":27,"teks":"27"},{"v":"Date(2027,2,5)","teks":"2027-03-05"},{"v":"Bpk. Arip Gunawan","teks":"Bpk. Arip Gunawan"},{"v":"Bpk. Arip Gunawan","teks":"Bpk. Arip Gunawan"}],[{"v":28,"teks":"28"},{"v":"Date(2027,2,6)","teks":"2027-03-06"},{"v":"Ust. Kasno","teks":"Ust. Kasno"},{"v":"Ust. Kasno","teks":"Ust. Kasno"}],[{"v":29,"teks":"29"},{"v":"Date(2027,2,7)","teks":"2027-03-07"},{"v":"","teks":""},{"v":"","teks":""}],[{"v":30,"teks":"30"},{"v":"Date(2027,2,8)","teks":"2027-03-08"},{"v":"","teks":""},{"v":"","teks":""}]] };
 
         // Kolom dicocokkan lewat judulnya. Jika tab belum dibuat, Google mengirim tab pertama, jadi judul wajib dicek.
-        async function fetchJadwal(tab, kolom) {
-            const url = `https://docs.google.com/spreadsheets/d/${SHEET_JADWAL_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
+        async function fetchJadwal(tab, kolom, id = SHEET_JADWAL_ID) {
+            const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}&_=${Date.now()}`;
             const txt = await (await fetch(url)).text();
             const { table } = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
             const judul = table.cols.map(c => String(c.label || '').trim().toLowerCase());
@@ -1022,6 +1038,8 @@
                         ${petugasTerakhir = htmlPetugas()}
                     </section>
 
+                    <section id="progres-ringkas" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">${htmlProgresRingkas()}</section>
+
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 reveal">
                         <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
                             <div>
@@ -1291,7 +1309,8 @@
             } else if (activeTab === 'kas') {
                 main.innerHTML = `
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                        <div class="border-b border-slate-200 pb-6 mb-8 reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Transparansi Keuangan</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">Laporan Kas & Rekening Donasi</h2></div>
+                        <div class="border-b border-slate-200 pb-6 mb-8 reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Transparansi Keuangan</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">Laporan Pembangunan & Donasi</h2></div>
+                        ${htmlProgresLengkap()}
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 reveal">
                             <div class="bg-slate-900 text-white p-6 rounded-xl shadow-xs"><span class="text-xs text-emerald-400 font-bold uppercase">Saldo Dana Pembangunan</span><div class="text-3xl font-extrabold font-mono mt-2">${kasState.status === 'siap' ? rp(kasState.saldo) : '—'}</div></div>
                             <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pemasukan</span><div class="text-2xl font-extrabold text-emerald-700 font-mono mt-2">${kasState.status === 'siap' ? rp(kasState.masuk) : '—'}</div></div>
@@ -1301,14 +1320,10 @@
                             <div><span class="text-xs font-bold text-emerald-700 uppercase">Rekening Resmi Donasi (BSI)</span><div class="text-xl font-extrabold text-slate-900 mt-0.5 font-mono">7302 811 959</div><span class="text-xs text-slate-600">a.n. MESJID AL-BAROKAH</span></div>
                             <button onclick="copyText('7302811959','No. Rekening BSI')" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm nav-wiggle">Salin Rekening</button>
                         </div>
-                        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs reveal">
-                            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 font-bold text-slate-900">Mutasi Keuangan Pembangunan (Google Sheets)</div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left text-sm">
-                                    <thead class="bg-slate-100 text-slate-600 border-b border-slate-200 text-xs uppercase"><tr><th class="py-3 px-6">Tanggal</th><th class="py-3 px-6 text-right">Pemasukan</th><th class="py-3 px-6 text-right">Pengeluaran</th><th class="py-3 px-6">Keterangan / Donatur</th></tr></thead>
-                                    <tbody class="divide-y divide-slate-200">${kasState.mutasi.length ? kasState.mutasi.map(m => `<tr><td class="py-3 px-6 font-medium text-slate-700">${esc(m.tgl)}</td><td class="py-3 px-6 text-right font-mono font-bold text-emerald-700">${m.masuk ? rp(m.masuk) : '-'}</td><td class="py-3 px-6 text-right font-mono font-bold text-rose-600">${m.keluar ? rp(m.keluar) : '-'}</td><td class="py-3 px-6 text-slate-600">${esc(m.ket)}</td></tr>`).join('') : `<tr><td colspan="4" class="py-8 text-center text-slate-400">${kasState.status === 'gagal' ? 'Data kas gagal dimuat. Periksa koneksi lalu muat ulang halaman.' : kasState.status === 'siap' ? 'Belum ada data mutasi.' : 'Memuat data mutasi...'}</td></tr>`}</tbody>
-                                </table>
-                            </div>
+                        ${diagramKas()}
+                        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-2xs">
+                            <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 font-bold text-slate-900">Mutasi Keuangan Pembangunan</div>
+                            ${tabelMutasi()}
                         </div>
                     </div>`;
             } else if (activeTab === 'profil') {
@@ -1500,6 +1515,82 @@
             setBodyTheme(null);
         }
 
+        let tandaKas = '';
+        let pembangunan = { status: 'memuat', rows: [] };
+
+        async function loadPembangunan() {
+            try {
+                const rows = await fetchJadwal('PEMBANGUNAN', ['Tanggal', 'Progres', 'Uraian', 'Foto'], SHEET_ID);
+                const data = { status: 'siap', rows: rows.map(([t, p, u, f], i) => {
+                    let persen = Number(String(p.v).replace(',', '.').replace('%', '')) || 0;
+                    if (String(p.teks).includes('%') && persen <= 1) persen *= 100;
+                    const d = tanggalSel(t), id = extractDriveId(f.teks);
+                    return { i, waktu: d ? d.getTime() : 0, tgl: d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : t.teks,
+                        persen: Math.max(0, Math.min(100, Math.round(persen))), uraian: u.teks,
+                        foto: id ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : /^https:\/\//.test(f.teks) ? f.teks : '' };
+                }).sort((a, b) => b.waktu - a.waktu || b.i - a.i) };
+                if (JSON.stringify(data) === JSON.stringify(pembangunan)) return;
+                pembangunan = data;
+            } catch (e) {
+                if (pembangunan.status === 'siap') return;
+                pembangunan = { status: 'gagal', rows: [] };
+            }
+            const kotak = document.getElementById('progres-ringkas');
+            if (kotak) kotak.innerHTML = htmlProgresRingkas();
+            if (activeTab === 'kas') renderView();
+        }
+
+        function batangProgres(persen) {
+            return `<div class="flex items-center gap-3"><div class="flex-1 h-4 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuenow="${persen}" aria-valuemin="0" aria-valuemax="100"><div class="pb-isi h-full rounded-full" style="width:${persen}%"></div></div><b class="text-2xl font-extrabold font-mono text-emerald-700">${persen}%</b></div>`;
+        }
+        function htmlProgresRingkas() {
+            const u = pembangunan.rows[0];
+            return `<div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-2xs space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-extrabold text-lg text-slate-900">🏗️ Progres Pembangunan Masjid</h3>
+                <button onclick="goTab('kas')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Lihat laporan lengkap →</button></div>
+                ${u ? batangProgres(u.persen) + `<p class="text-sm text-slate-600"><b>${esc(u.tgl)}:</b> ${esc(u.uraian)}</p>` : `<p class="text-sm text-slate-500">${pembangunan.status === 'memuat' ? 'Memuat progres...' : 'Update progres belum tersedia.'}</p>`}
+            </div>`;
+        }
+        function htmlProgresLengkap() {
+            const daftar = pembangunan.rows;
+            return `<div class="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 mb-8 shadow-2xs space-y-4">
+                <h3 class="font-bold text-lg text-slate-900">🏗️ Progres & Update Pembangunan</h3>
+                ${daftar.length ? batangProgres(daftar[0].persen) + `<ol class="border-l-2 border-emerald-200 pl-4 space-y-5">${daftar.slice(0, 6).map(u => `<li><div class="text-xs font-bold text-emerald-700">${esc(u.tgl)} • ${u.persen}%</div><p class="text-sm text-slate-700 mt-1">${esc(u.uraian)}</p>${u.foto ? `<img src="${esc(u.foto)}" alt="Foto progres ${esc(u.tgl)}" loading="lazy" onerror="this.remove()" class="mt-2 rounded-lg w-full max-w-sm" />` : ''}</li>`).join('')}</ol>`
+                    : `<p class="text-sm text-slate-500">${pembangunan.status === 'memuat' ? 'Memuat progres...' : 'Update progres belum tersedia.'}</p>`}
+            </div>`;
+        }
+
+        const rpKas = v => v ? rp(v) : '-';
+        function diagramKas() {
+            const bulan = {};
+            kasState.mutasi.forEach(m => {
+                if (!m.waktu) return;
+                const key = m.waktu.getFullYear() * 12 + m.waktu.getMonth();
+                const b = bulan[key] ??= { key, label: m.waktu.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }), masuk: 0, keluar: 0 };
+                b.masuk += m.masuk; b.keluar += m.keluar;
+            });
+            const data = Object.values(bulan).sort((a, b) => a.key - b.key).slice(-6);
+            if (!data.length) return '';
+            const maks = Math.max(1, ...data.flatMap(b => [b.masuk, b.keluar]));
+            const batang = (v, warna, nama) => `<div class="w-5 sm:w-7 rounded-t" style="height:${v ? Math.max(3, v / maks * 160) : 0}px;background:${warna}" title="${nama}: ${rp(v)}"></div>`;
+            return `<div class="bg-white border border-slate-200/80 rounded-xl p-5 mb-8 shadow-2xs">
+                <h3 class="font-bold text-slate-900 mb-2">Perkembangan per Bulan</h3>
+                <div class="flex gap-4 text-xs text-slate-600 mb-4"><span><i class="inline-block w-3 h-3 rounded-sm mr-1" style="background:#2a78d6"></i>Pemasukan</span><span><i class="inline-block w-3 h-3 rounded-sm mr-1" style="background:#eb6834"></i>Pengeluaran</span><span>Tertinggi: ${rp(maks)}</span></div>
+                <div class="flex items-end justify-around gap-2 border-b border-slate-200" style="height:165px">${data.map(b => `<div class="flex items-end gap-0.5">${batang(b.masuk, '#2a78d6', 'Pemasukan ' + b.label)}${batang(b.keluar, '#eb6834', 'Pengeluaran ' + b.label)}</div>`).join('')}</div>
+                <div class="flex justify-around gap-2 text-xs text-slate-500 mt-2">${data.map(b => `<span>${b.label}</span>`).join('')}</div>
+            </div>`;
+        }
+        function tabelMutasi() {
+            let saldo = 0;
+            const baris = kasState.mutasi.map(m => ({ ...m, saldo: saldo += m.masuk - m.keluar })).reverse();
+            const pesan = kasState.status === 'gagal' ? 'Data kas gagal dimuat. Periksa koneksi lalu muat ulang halaman.' : kasState.status === 'siap' ? 'Belum ada data mutasi.' : 'Memuat data mutasi...';
+            const tgl = m => m.waktu ? m.waktu.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : esc(m.tgl);
+            return `<div class="overflow-x-auto"><table class="tm w-full text-sm">
+                <thead><tr><th>Tanggal</th><th>Keterangan / Donatur</th><th class="n">Pemasukan</th><th class="n">Pengeluaran</th><th class="n">Saldo</th></tr></thead>
+                <tbody>${baris.length ? baris.map(m => `<tr><td class="tm-tgl">${tgl(m)}</td><td class="tm-ket">${esc(m.ket)}</td><td class="n text-emerald-700" data-l="Pemasukan">${rpKas(m.masuk)}</td><td class="n text-rose-600" data-l="Pengeluaran">${rpKas(m.keluar)}</td><td class="n font-bold" data-l="Saldo">${rp(m.saldo)}</td></tr>`).join('') : `<tr><td colspan="5" class="text-center text-slate-400">${pesan}</td></tr>`}</tbody>
+            </table></div>`;
+        }
+
         async function loadKasSheets() {
             try {
                 const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&_=${Date.now()}`;
@@ -1512,11 +1603,13 @@
                     const m = typeof r.c[1]?.v === 'number' ? r.c[1].v : Number(String(r.c[1]?.v || 0).replace(/[^0-9-]/g, '')) || 0;
                     const k = typeof r.c[2]?.v === 'number' ? r.c[2].v : Number(String(r.c[2]?.v || 0).replace(/[^0-9-]/g, '')) || 0;
                     masuk += m; keluar += k;
-                    mutasi.push({ tgl, masuk: m, keluar: k, ket: r.c[4]?.v ? String(r.c[4].v) : '-' });
+                    mutasi.push({ tgl, waktu: tanggalSel({ v: r.c[0]?.v }), masuk: m, keluar: k, ket: r.c[4]?.v ? String(r.c[4].v) : '-' });
                 });
                 kasState = { saldo: masuk - keluar, masuk, keluar, mutasi, status: 'siap' };
-                if (activeTab === 'beranda' || activeTab === 'kas') renderView();
+                const tanda = JSON.stringify(kasState);
+                if (tanda !== tandaKas) { tandaKas = tanda; if (activeTab === 'kas') renderView(); }
             } catch (e) {
+                if (kasState.status === 'siap') return;
                 kasState.status = 'gagal';
                 if (activeTab === 'kas') renderView();
             }
@@ -1575,7 +1668,8 @@
             }
         }
         setInterval(updateLiveClock, 1000);
-        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas(); loadCuaca();
+        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas(); loadCuaca(); loadPembangunan();
+            setInterval(() => { if (!document.hidden) { loadKasSheets(); loadPembangunan(); } }, JEDA_UPDATE_JADWAL);
             setInterval(() => { if (!document.hidden) loadCuaca(); }, 10 * 60 * 1000);
             setInterval(() => { if (!document.hidden) loadJadwalPetugas(); }, JEDA_UPDATE_JADWAL);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) loadJadwalPetugas(); });
