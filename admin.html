@@ -115,7 +115,7 @@ const waDari = nama => (data.kontak.find(k => k.sel[0].toLowerCase() === String(
 function linkWa(nomor, teks) { return `https://wa.me/${String(nomor).replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(teks)}`; }
 function tombolWa(nama, teks) {
   const n = waDari(nama);
-  return n ? `<a class="btn kecil" target="_blank" rel="noopener" href="${esc(linkWa(n, teks))}">Ingatkan WA</a>` : '<small>Isi nomornya di menu Nomor WA</small>';
+  return n ? `<a class="btn kecil" target="_blank" rel="noopener" href="${esc(linkWa(n, teks))}">Ingatkan WA</a>` : '<small>Isi nomornya di menu Pengurus & WA</small>';
 }
 const tabel = (kepala, baris, kosong = 'Belum ada data.') => `<div class="gulir"><table><thead><tr>${kepala.map(k => `<th class="${k[0] === '>' ? 'n' : ''}">${k.replace('>', '')}</th>`).join('')}</tr></thead><tbody>${baris.join('') || `<tr><td colspan="${kepala.length}">${kosong}</td></tr>`}</tbody></table></div>`;
 const kartu = (judul, isi) => `<section class="kartu"><h3>${judul}</h3>${isi}</section>`;
@@ -227,14 +227,22 @@ function setor(b) {
   simpan('setoran', { baris: k.dataset.q, jumlah: k.querySelector('input').value }, b);
 }
 
-const hKontak = () => '<h2>Nomor WA Petugas</h2>' + kartu('Untuk apa ini?', 'Daftar nomor WhatsApp khatib, imam, dan penceramah. Dipakai oleh tombol <b>Ingatkan WA</b> di menu Pengingat. Nama harus sama persis dengan yang ada di jadwal.')
-  + form('kontak', 'Tambah atau ubah nomor', F('nama', 'Nama petugas', 'text', 'required list="nm"') + F('wa', 'Nomor WA', 'tel', 'required'))
-  + `<datalist id="nm">${[...new Set([...data.khutbah.flatMap(r => [r.sel[1], r.sel[2]]), ...data.tarawih.flatMap(r => [r.sel[2], r.sel[3]])])].filter(Boolean).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`
-  + kartu('Nomor tersimpan', tabel(['Nama', 'Nomor WA'], data.kontak.map(k => `<tr><td>${esc(k.sel[0])}</td><td>${esc(k.sel[1])}</td></tr>`)));
+const KATEGORI = ['Pengurus', 'Khatib & Imam', 'Imam & Kultum Ramadhan'];
+function hKontak() {
+  const nama = [...new Set([...data.khutbah.flatMap(r => [r.sel[1], r.sel[2]]), ...data.tarawih.flatMap(r => [r.sel[2], r.sel[3]])])].filter(Boolean);
+  const blok = (judul, daftar) => kartu(`${judul} (${daftar.length})`, tabel(['Nama', 'Jabatan / catatan', 'Nomor WA'],
+    daftar.map(k => `<tr><td>${esc(k.sel[0])}</td><td>${esc(k.sel[3]) || '-'}</td><td><a href="${esc(linkWa(k.sel[1], ''))}" target="_blank" rel="noopener">${esc(k.sel[1])}</a></td></tr>`)));
+  const lain = data.kontak.filter(k => !KATEGORI.includes(k.sel[2]));
+  return '<h2>Data Pengurus & Petugas</h2>'
+    + form('kontak', 'Tambah atau ubah data', S('kategori', 'Kategori', KATEGORI.map(k => `<option>${esc(k)}</option>`).join('')) + F('nama', 'Nama (petugas: sama persis dengan di jadwal)', 'text', 'required list="nm"') + F('jabatan', 'Jabatan / catatan') + F('wa', 'Nomor WA', 'tel', 'required'))
+    + `<datalist id="nm">${nama.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`
+    + KATEGORI.map(k => blok(k, data.kontak.filter(x => x.sel[2] === k))).join('')
+    + (lain.length ? blok('Belum dikategorikan', lain) : '');
+}
 const hInfo = () => '<h2>Informasi Web</h2>' + kartu('Teks yang tampil di web', tabel(['Bagian', 'Isi', ''], data.pengaturan.map(r => `<tr data-p="${r.baris}"><td>${esc(r.sel[0])}</td><td><input value="${esc(r.sel[1])}"></td><td><button class="kecil" onclick="simpanInfo(this)">Simpan</button></td></tr>`), 'Tab PENGATURAN kosong atau belum ada.'));
 function simpanInfo(b) { const k = b.closest('[data-p]'); simpan('pengaturan', { baris: k.dataset.p, nilai: k.querySelector('input').value }, b); }
 
-const MENU = { pengingat: ['🔔 Pengingat', hPengingat], artikel: ['📰 Artikel', hArtikel], kas: ['💰 Keuangan', hKas], bangun: ['🏗️ Pembangunan', hBangun], jadwal: ['📅 Jadwal', hJadwal], qurban: ['🐐 Qurban', hQurban], kontak: ['📱 Nomor WA', hKontak], info: ['ℹ️ Informasi', hInfo] };
+const MENU = { pengingat: ['🔔 Pengingat', hPengingat], artikel: ['📰 Artikel', hArtikel], kas: ['💰 Keuangan', hKas], bangun: ['🏗️ Pembangunan', hBangun], jadwal: ['📅 Jadwal', hJadwal], qurban: ['🐐 Qurban', hQurban], kontak: ['👥 Pengurus & WA', hKontak], info: ['ℹ️ Informasi', hInfo] };
 function tampil() {
   $('menu').innerHTML = Object.entries(MENU).map(([k, [l]]) => `<button class="${k === menu ? 'on' : ''}" onclick="menu='${k}';tampil()">${l}</button>`).join('');
   $('isi').innerHTML = MENU[menu][1]();
