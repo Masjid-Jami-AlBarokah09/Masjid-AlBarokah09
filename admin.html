@@ -180,6 +180,11 @@ function hKas() {
     + kartu('Riwayat transaksi', tabel(['Tanggal', 'Keterangan', '>Pemasukan', '>Pengeluaran', '>Saldo'], baris.reverse()));
 }
 
+// ---------- Pembangunan ----------
+const hBangun = () => '<h2>Pembangunan</h2>' + form('progres', 'Update progres', F('tanggal', 'Tanggal', 'date', `value="${hariIni()}" required`) + F('persen', 'Progres (%)', 'number', 'min="0" max="100" required') + F('uraian', 'Uraian pekerjaan', 'area', 'required') + F('foto', 'Link foto Google Drive (akses: siapa saja yang memiliki link)'))
+  + kartu('Riwayat update', tabel(['Tanggal', '>Progres', 'Uraian'], (data.pembangunan || []).slice().reverse().map(r => `<tr><td style="white-space:nowrap">${tglPendek(r.sel[0])}</td><td class="n">${esc(r.sel[1])}%</td><td>${esc(r.sel[2])}</td></tr>`)))
+  + '<small>Pemasukan dan pengeluaran pembangunan dicatat di menu Keuangan.</small>';
+
 // ---------- Jadwal ----------
 function hJadwal() {
   const blok = (judul, nama, daftar, t, kol) => kartu(judul, tabel([...(nama === 'TARAWIH' ? ['Malam'] : []), 'Tanggal', ...kol.map(k => k[0]), ''],
@@ -226,7 +231,7 @@ const hKontak = () => '<h2>Nomor WA Petugas</h2>' + kartu('Untuk apa ini?', 'Daf
 const hInfo = () => '<h2>Informasi Web</h2>' + kartu('Teks yang tampil di web', tabel(['Bagian', 'Isi', ''], data.pengaturan.map(r => `<tr data-p="${r.baris}"><td>${esc(r.sel[0])}</td><td><input value="${esc(r.sel[1])}"></td><td><button class="kecil" onclick="simpanInfo(this)">Simpan</button></td></tr>`), 'Tab PENGATURAN kosong atau belum ada.'));
 function simpanInfo(b) { const k = b.closest('[data-p]'); simpan('pengaturan', { baris: k.dataset.p, nilai: k.querySelector('input').value }, b); }
 
-const MENU = { pengingat: ['🔔 Pengingat', hPengingat], artikel: ['📰 Artikel', hArtikel], kas: ['💰 Keuangan', hKas], jadwal: ['📅 Jadwal', hJadwal], qurban: ['🐐 Qurban', hQurban], kontak: ['📱 Nomor WA', hKontak], info: ['ℹ️ Informasi', hInfo] };
+const MENU = { pengingat: ['🔔 Pengingat', hPengingat], artikel: ['📰 Artikel', hArtikel], kas: ['💰 Keuangan', hKas], bangun: ['🏗️ Pembangunan', hBangun], jadwal: ['📅 Jadwal', hJadwal], qurban: ['🐐 Qurban', hQurban], kontak: ['📱 Nomor WA', hKontak], info: ['ℹ️ Informasi', hInfo] };
 function tampil() {
   $('menu').innerHTML = Object.entries(MENU).map(([k, [l]]) => `<button class="${k === menu ? 'on' : ''}" onclick="menu='${k}';tampil()">${l}</button>`).join('');
   $('isi').innerHTML = MENU[menu][1]();
