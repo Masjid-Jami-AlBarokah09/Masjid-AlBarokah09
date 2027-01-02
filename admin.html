@@ -47,6 +47,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes pudar{from{opacity:0}to{opacity:1}}
 @keyframes ayun{25%{transform:rotate(-8deg) scale(1.08)}75%{transform:rotate(8deg) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){#masuk,#sambut,#sambut *{animation:none!important}}
+button,.btn{transition:transform .3s cubic-bezier(.22,1,.36,1),background-color .3s,filter .3s}button:hover,.btn:hover{transform:translateY(-1px)}
 </style>
 </head>
 <body>
@@ -182,6 +183,8 @@ function hKas() {
 
 // ---------- Pembangunan ----------
 const hBangun = () => '<h2>Pembangunan</h2>' + form('progres', 'Update progres', F('tanggal', 'Tanggal', 'date', `value="${hariIni()}" required`) + F('persen', 'Progres (%)', 'number', 'min="0" max="100" required') + F('uraian', 'Uraian pekerjaan', 'area', 'required') + F('foto', 'Link foto Google Drive (akses: siapa saja yang memiliki link)'))
+  + form('anggaran', 'Rencana anggaran (RAB)', F('pekerjaan', 'Nama pekerjaan (nama sama = diperbarui)', 'text', 'required') + F('biaya', 'Anggaran (Rp)', 'number', 'min="1" required') + F('target', 'Target selesai', 'date') + F('persen', 'Progres (%)', 'number', 'min="0" max="100" value="0"'))
+  + kartu('Daftar anggaran', tabel(['Pekerjaan', '>Anggaran', 'Target', '>Progres'], (data.anggaran || []).map(r => `<tr><td>${esc(r.sel[0])}</td><td class="n">${rp(nilai(r.sel[1]))}</td><td>${tglPendek(r.sel[2])}</td><td class="n">${esc(r.sel[3])}%</td></tr>`)))
   + kartu('Riwayat update', tabel(['Tanggal', '>Progres', 'Uraian'], (data.pembangunan || []).slice().reverse().map(r => `<tr><td style="white-space:nowrap">${tglPendek(r.sel[0])}</td><td class="n">${esc(r.sel[1])}%</td><td>${esc(r.sel[2])}</td></tr>`)))
   + '<small>Pemasukan dan pengeluaran pembangunan dicatat di menu Keuangan.</small>';
 
