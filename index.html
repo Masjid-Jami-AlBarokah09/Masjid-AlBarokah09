@@ -58,14 +58,9 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        @keyframes wiggleSoft {
-            0% { transform: rotate(0deg) scale(1); }
-            20% { transform: rotate(-3deg) scale(1.04); }
-            45% { transform: rotate(3deg) scale(1.04); }
-            70% { transform: rotate(-2deg) scale(1.02); }
-            100% { transform: rotate(0deg) scale(1); }
-        }
-        .nav-wiggle:hover, .nav-wiggle:active, .nav-dropdown.open > button { animation: wiggleSoft 0.42s ease-in-out; }
+        .nav-wiggle { transition: transform .35s cubic-bezier(.22,1,.36,1), color .3s ease, background-color .3s ease, box-shadow .35s ease; }
+        .nav-wiggle:hover { transform: translateY(-2px); }
+        .nav-wiggle:active { transform: translateY(0) scale(.97); }
 
         .nav-dropdown { position: relative; }
         .nav-popup {
@@ -1310,7 +1305,8 @@
                 main.innerHTML = `
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                         <div class="border-b border-slate-200 pb-6 mb-8 reveal"><span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Transparansi Keuangan</span><h2 class="text-3xl font-extrabold text-slate-900 mt-1">Laporan Pembangunan & Donasi</h2></div>
-                        ${htmlProgresLengkap()}
+                        ${tombolLaporan()}
+                        ${laporanSub === 'bangun' ? htmlTarget() + htmlProgresLengkap() : `
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 reveal">
                             <div class="bg-slate-900 text-white p-6 rounded-xl shadow-xs"><span class="text-xs text-emerald-400 font-bold uppercase">Saldo Dana Pembangunan</span><div class="text-3xl font-extrabold font-mono mt-2">${kasState.status === 'siap' ? rp(kasState.saldo) : '—'}</div></div>
                             <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-2xs"><span class="text-xs text-slate-500 font-bold uppercase">Total Pemasukan</span><div class="text-2xl font-extrabold text-emerald-700 font-mono mt-2">${kasState.status === 'siap' ? rp(kasState.masuk) : '—'}</div></div>
@@ -1325,6 +1321,7 @@
                             <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 font-bold text-slate-900">Mutasi Keuangan Pembangunan</div>
                             ${tabelMutasi()}
                         </div>
+                        `}
                     </div>`;
             } else if (activeTab === 'profil') {
                 main.innerHTML = `
@@ -1540,6 +1537,49 @@
             if (activeTab === 'kas') renderView();
         }
 
+        let anggaran = { status: 'memuat', rows: [] };
+        let laporanSub = 'bangun';
+
+        async function loadAnggaran() {
+            try {
+                const angkaSel = x => typeof x.v === 'number' ? x.v : Number(String(x.v).replace(/[^0-9]/g, '')) || 0;
+                const rows = await fetchJadwal('ANGGARAN', ['Pekerjaan', 'Anggaran', 'Target Selesai', 'Progres'], SHEET_ID);
+                const data = { status: 'siap', rows: rows.map(([p, a, t, g]) => {
+                    let persen = angkaSel(g);
+                    if (g.teks.includes('%') && persen <= 1) persen *= 100;
+                    const d = tanggalSel(t);
+                    return { nama: p.teks, biaya: angkaSel(a), target: d ? d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) : t.teks, persen: Math.min(100, Math.round(persen)) };
+                }) };
+                if (JSON.stringify(data) === JSON.stringify(anggaran)) return;
+                anggaran = data;
+            } catch (e) {
+                if (anggaran.status === 'siap') return;
+                anggaran = { status: 'gagal', rows: [] };
+            }
+            if (activeTab === 'kas') renderView();
+        }
+
+        function htmlTarget() {
+            const total = anggaran.rows.reduce((n, r) => n + r.biaya, 0);
+            if (!total) return `<div class="bg-white border border-slate-200 rounded-xl p-5 mb-8 text-sm text-slate-500">${anggaran.status === 'memuat' ? 'Memuat rencana anggaran...' : 'Rencana anggaran belum tersedia.'}</div>`;
+            const siap = kasState.status === 'siap', masuk = siap ? kasState.masuk : 0;
+            const persen = Math.round(masuk / total * 100);
+            const kotak = (l, v, w) => `<div class="bg-white border border-slate-200/80 rounded-xl p-5"><span class="text-xs font-bold uppercase text-slate-500">${l}</span><div class="text-xl font-extrabold font-mono mt-1 ${w}">${v}</div></div>`;
+            return `<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">${kotak('Target dana (total RAB)', rp(total), 'text-slate-900')}${kotak('Dana terkumpul', siap ? rp(masuk) : '—', 'text-emerald-700')}${kotak('Masih dibutuhkan', siap ? rp(Math.max(0, total - masuk)) : '—', 'text-rose-600')}</div>
+                <div class="bg-white border border-slate-200/80 rounded-xl p-5 mb-8 space-y-2"><b class="text-sm text-slate-700">Ketercapaian target dana</b>${siap ? batangProgres(Math.min(100, persen)) : ''}</div>
+                <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden mb-8">
+                    <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 font-bold text-slate-900">Rencana Anggaran Biaya (RAB)</div>
+                    <div class="overflow-x-auto"><table class="tm rab w-full text-sm"><thead><tr><th>Pekerjaan</th><th class="n">Anggaran</th><th>Target selesai</th><th>Progres</th></tr></thead>
+                    <tbody>${anggaran.rows.map(r => `<tr><td class="font-semibold">${esc(r.nama)}</td><td class="n" data-l="Anggaran">${rp(r.biaya)}</td><td>${esc(r.target) || '-'}</td><td><div class="flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden" style="min-width:90px"><div class="pb-isi h-full" style="width:${r.persen}%"></div></div><b class="text-xs">${r.persen}%</b></div></td></tr>`).join('')}
+                    <tr><td class="font-extrabold">Total</td><td class="n font-extrabold" data-l="Anggaran">${rp(total)}</td><td></td><td></td></tr></tbody></table></div>
+                </div>`;
+        }
+
+        function pilihLaporan(sub) { laporanSub = sub; renderView(); }
+        function tombolLaporan() {
+            return `<div class="flex flex-wrap gap-2 mb-8">${[['bangun', '🏗️ Perkembangan Pembangunan'], ['kas', '💰 Kas & Donasi']].map(([k, l]) => `<button onclick="pilihLaporan('${k}')" aria-pressed="${laporanSub === k}" class="nav-wiggle px-5 py-2.5 rounded-full text-sm font-bold border ${laporanSub === k ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200'}">${l}</button>`).join('')}</div>`;
+        }
+
         function batangProgres(persen) {
             return `<div class="flex items-center gap-3"><div class="flex-1 h-4 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuenow="${persen}" aria-valuemin="0" aria-valuemax="100"><div class="pb-isi h-full rounded-full" style="width:${persen}%"></div></div><b class="text-2xl font-extrabold font-mono text-emerald-700">${persen}%</b></div>`;
         }
@@ -1547,7 +1587,7 @@
             const u = pembangunan.rows[0];
             return `<div class="bg-white border-2 border-emerald-200 rounded-2xl p-5 shadow-2xs space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-extrabold text-lg text-slate-900">🏗️ Progres Pembangunan Masjid</h3>
-                <button onclick="goTab('kas')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Lihat laporan lengkap →</button></div>
+                <button onclick="laporanSub = 'bangun'; goTab('kas')" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Lihat laporan lengkap →</button></div>
                 ${u ? batangProgres(u.persen) + `<p class="text-sm text-slate-600"><b>${esc(u.tgl)}:</b> ${esc(u.uraian)}</p>` : `<p class="text-sm text-slate-500">${pembangunan.status === 'memuat' ? 'Memuat progres...' : 'Update progres belum tersedia.'}</p>`}
             </div>`;
         }
@@ -1668,8 +1708,8 @@
             }
         }
         setInterval(updateLiveClock, 1000);
-        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas(); loadCuaca(); loadPembangunan();
-            setInterval(() => { if (!document.hidden) { loadKasSheets(); loadPembangunan(); } }, JEDA_UPDATE_JADWAL);
+        window.onload = () => { goTab('beranda'); loadKasSheets(); loadDynamicContent(); loadPrayerWeather(); loadJadwalPetugas(); loadCuaca(); loadPembangunan(); loadAnggaran();
+            setInterval(() => { if (!document.hidden) { loadKasSheets(); loadPembangunan(); loadAnggaran(); } }, JEDA_UPDATE_JADWAL);
             setInterval(() => { if (!document.hidden) loadCuaca(); }, 10 * 60 * 1000);
             setInterval(() => { if (!document.hidden) loadJadwalPetugas(); }, JEDA_UPDATE_JADWAL);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) loadJadwalPetugas(); });
