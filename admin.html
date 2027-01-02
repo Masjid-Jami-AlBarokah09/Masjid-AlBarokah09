@@ -227,6 +227,11 @@ function setor(b) {
   simpan('setoran', { baris: k.dataset.q, jumlah: k.querySelector('input').value }, b);
 }
 
+function namaLain(sel) {
+  const input = sel.form.namaBaru, lain = sel.value === '__lain';
+  input.closest('div').hidden = !lain; input.required = lain;
+  if (lain) input.focus();
+}
 const KATEGORI = ['Pengurus', 'Khatib & Imam', 'Imam & Kultum Ramadhan'];
 function hKontak() {
   const nama = [...new Set([...data.khutbah.flatMap(r => [r.sel[1], r.sel[2]]), ...data.tarawih.flatMap(r => [r.sel[2], r.sel[3]])])].filter(Boolean);
@@ -234,8 +239,7 @@ function hKontak() {
     daftar.map(k => `<tr><td>${esc(k.sel[0])}</td><td>${esc(k.sel[3]) || '-'}</td><td><a href="${esc(linkWa(k.sel[1], ''))}" target="_blank" rel="noopener">${esc(k.sel[1])}</a></td></tr>`)));
   const lain = data.kontak.filter(k => !KATEGORI.includes(k.sel[2]));
   return '<h2>Data Pengurus & Petugas</h2>'
-    + form('kontak', 'Tambah atau ubah data', S('kategori', 'Kategori', KATEGORI.map(k => `<option>${esc(k)}</option>`).join('')) + F('nama', 'Nama (petugas: sama persis dengan di jadwal)', 'text', 'required list="nm"') + F('jabatan', 'Jabatan / catatan') + F('wa', 'Nomor WA', 'tel', 'required'))
-    + `<datalist id="nm">${nama.map(n => `<option value="${esc(n)}">`).join('')}</datalist>`
+    + form('kontak', 'Tambah atau ubah data', S('kategori', 'Kategori', KATEGORI.map(k => `<option>${esc(k)}</option>`).join('')) + S('nama', 'Nama', '<option value="">Pilih nama</option>' + nama.map(n => `<option>${esc(n)}</option>`).join('') + '<option value="__lain">Lainnya (ketik nama baru)</option>', 'required onchange="namaLain(this)"') + '<div hidden><label>Nama baru</label><input name="namaBaru"></div>' + F('jabatan', 'Jabatan / catatan') + F('wa', 'Nomor WA', 'tel', 'required'))
     + KATEGORI.map(k => blok(k, data.kontak.filter(x => x.sel[2] === k))).join('')
     + (lain.length ? blok('Belum dikategorikan', lain) : '');
 }
@@ -251,6 +255,7 @@ document.addEventListener('submit', e => {
   const f = e.target.closest('[data-aksi]'); if (!f) return;
   e.preventDefault();
   const isi = Object.fromEntries(new FormData(f));
+  if (isi.nama === '__lain') isi.nama = isi.namaBaru.trim();
   if (f.dataset.aksi === 'qurban') isi.namaPengurban = `${isi.nama.trim()} ${isi.bin} ${isi.ayah.trim()}`;
   simpan(f.dataset.aksi, isi, f.querySelector('button'));
 });
